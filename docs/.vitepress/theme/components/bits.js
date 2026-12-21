@@ -1,0 +1,104 @@
+// 几个小组件放在一起，免得文件太碎。
+import { computed, defineComponent, h, ref } from 'vue'
+import { useData, withBase } from 'vitepress'
+
+// <Shape>(3, 4)</Shape>：shape 徽章
+export const Shape = defineComponent({
+  setup(_, { slots }) { return () => h('code', { class: 'az-shape' }, slots.default?.()) }
+})
+
+// <Kicker>问题 1</Kicker>：小标题，终端模式下前面带 //
+export const Kicker = defineComponent({
+  setup(_, { slots }) { return () => h('p', { class: 'az-kicker' }, slots.default?.()) }
+})
+
+// <Note title="shape · 形状">...</Note>：页边批注，宽屏放右边，窄屏跟在段落后面
+export const Note = defineComponent({
+  props: { title: { type: String, default: '' } },
+  setup(props, { slots }) {
+    return () => h('aside', { class: 'az-note' }, [
+      props.title ? h('strong', { class: 'az-note-title' }, props.title) : null,
+      h('span', slots.default?.())
+    ])
+  }
+})
+
+// <Spoiler>答案</Spoiler>：黑幕，点一下才看得到
+export const Spoiler = defineComponent({
+  setup(_, { slots }) {
+    const open = ref(false)
+    return () => h('button', {
+      type: 'button', class: 'az-spoiler', 'data-open': String(open.value),
+      'aria-label': open.value ? '收起答案' : '揭晓答案', 'aria-expanded': open.value,
+      onClick: () => { open.value = !open.value }
+    }, slots.default?.())
+  }
+})
+
+// <Goals />：开头的"读完这页，你能"，内容来自 frontmatter 的 goals
+export const Goals = defineComponent({
+  setup() {
+    const { frontmatter } = useData()
+    const goals = computed(() => frontmatter.value.goals ?? [])
+    return () => h('div', { class: 'az-goals' }, [
+      h('p', { class: 'az-goals-title' }, '读完这页，你能：'),
+      h('ol', goals.value.map((g) => h('li', g)))
+    ])
+  }
+})
+
+// <Learned />：结尾的"这一页你学会了"，和开头的 goals 一一对应，可以打勾
+export const Learned = defineComponent({
+  setup() {
+    const { frontmatter } = useData()
+    const goals = computed(() => frontmatter.value.goals ?? [])
+    const ticked = ref([])
+    const toggle = (i) => { ticked.value = { ...ticked.value, [i]: !ticked.value[i] } }
+    return () => {
+      const all = goals.value.length > 0 && goals.value.every((_, i) => ticked.value[i])
+      return h('div', { class: 'az-learned' }, [
+        h('p', { class: 'az-learned-title' }, '这一页你学会了'),
+        h('p', { class: 'az-learned-sub' }, '对照开头的几条，能做到就打个勾。'),
+        ...goals.value.map((g, i) => h('button', {
+          type: 'button', class: 'az-learned-item', 'aria-pressed': String(!!ticked.value[i]), onClick: () => toggle(i)
+        }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value[i] ? '✓' : ''), g])),
+        all ? h('p', { class: 'az-learned-done' }, '都能做到，可以去下一页了。') : null
+      ])
+    }
+  }
+})
+
+// <Pitfall thought="..." actually="..." found="..." />：我踩过的坑
+export const Pitfall = defineComponent({
+  props: { thought: String, actually: String, found: String },
+  setup(props) {
+    const row = (cls, label, text) => h('div', { class: 'az-pit-row' }, [
+      h('span', { class: `az-pit-label ${cls}` }, label), h('span', text)
+    ])
+    return () => h('div', { class: 'az-pit' }, [
+      row('is-bad', '当时以为', props.thought),
+      row('is-ok', '实际上', props.actually),
+      row('is-how', '怎么发现的', props.found)
+    ])
+  }
+})
+
+// <NextQuestion link="/02-vectorize" title="向量化">问题</NextQuestion>
+export const NextQuestion = defineComponent({
+  props: { link: { type: String, required: true }, title: { type: String, required: true } },
+  setup(props, { slots }) {
+    return () => h('div', { class: 'az-next' }, [
+      h('p', { class: 'az-kicker' }, '留给下一页的问题'),
+      h('p', { class: 'az-next-q' }, slots.default?.()),
+      h('a', { class: 'az-btn is-primary', href: withBase(props.link) }, `下一页：${props.title} →`)
+    ])
+  }
+})
+
+// <Draft>写作提示</Draft>：还没写的地方，上线前要全部换成正文
+export const Draft = defineComponent({
+  setup(_, { slots }) {
+    return () => h('div', { class: 'az-draft' }, [h('strong', '待写　'), slots.default?.()])
+  }
+})
+

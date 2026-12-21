@@ -1,0 +1,67 @@
+# 零基础学 AI 底层
+
+不调包，从 NumPy 一路手写到回归。用费曼学习法，把 [ai-foundation](https://github.com/yschannel/ai-foundation) 里学过的东西重新讲一遍。
+
+## 本地预览
+
+需要 Node.js 18 以上（LTS 版就行）。
+
+```bash
+npm install          # 第一次运行，装依赖
+npm run docs:dev     # 本地预览，改了文件会自动刷新
+npm test             # 检查 demo 的计算和 NumPy 是否一致
+npm run docs:build   # 构建一遍，确认没有报错
+```
+
+## 目录
+
+```
+docs/
+  index.md                首页（内容在 theme/components/HomePage.vue）
+  01-numpy-shape.md       第 1 页
+  02 ~ 05                 占位页，写好一页替换一页
+  public/                 头像、图标
+  .vitepress/
+    config.mts            站点设置
+    theme/
+      style.css           主题：终端风默认，日间版在 :root
+      roadmap.js          首页学习地图的数据（状态改这里）
+      components/         页面组件
+demos/
+  axis/                   每个 demo 一个目录：math.js 纯计算，view.js 画界面
+  broadcast/
+  fixtures/               NumPy 生成的参考答案
+scripts/make_reference.py 重新生成参考答案：python scripts/make_reference.py
+```
+
+## 写一页时能用的组件
+
+| 写法 | 效果 |
+| --- | --- |
+| `<Goals />` | 开头的"读完这页，你能"，内容来自 frontmatter 的 `goals` |
+| `<Kicker>问题 1</Kicker>` | 小标题，终端模式下前面带 `//` |
+| `<Note title="术语">解释</Note>` | 页边批注，宽屏在右边，手机上跟在段落后 |
+| `<Shape>(3, 4)</Shape>` | shape 徽章 |
+| `<Demo name="axis" caption="图 1 ..." />` | 挂载 `demos/axis/view.js` |
+| `<Predict :options="['A', 'B']" answer="B">运行后显示的内容</Predict>` | 预测卡：先猜才能运行 |
+| `<ShapeAlign :a="[3, 4]" :b="[3, 1]" />` | 广播对齐图，自动算能不能广播 |
+| `<Pitfall thought="" actually="" found="" />` | 我踩过的坑 |
+| `<Spoiler>答案</Spoiler>` | 黑幕 |
+| `<Learned />` | 结尾"这一页你学会了"，和 `goals` 对应 |
+| `<NextQuestion link="/02-vectorize" title="向量化">问题</NextQuestion>` | 留给下一页的问题 |
+| `<Draft>提示</Draft>` | 还没写的地方，上线前全部换成正文 |
+
+公式直接写 `$...$` 或 `$$...$$`，构建时渲染，不依赖外部 CDN。
+
+## 部署到 GitHub Pages
+
+1. 在 GitHub 新建仓库，把这个文件夹推上去（分支用 `main`）。
+2. 仓库 Settings → Pages → Source 选 **GitHub Actions**。
+3. 之后每次 push 到 main，都会自动测试、构建、发布。网址是 `https://yschannel.github.io/<仓库名>/`。
+
+## 四条硬规矩
+
+1. 所有资源放在仓库里，不从外部 CDN 加载字体或脚本。
+2. 公开仓库，不放个人日程之类的信息。
+3. 每页写完就能单独上线。
+4. 手机屏幕要适配：任何东西都不能把整页撑宽。
