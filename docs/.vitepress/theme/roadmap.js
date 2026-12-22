@@ -3,11 +3,12 @@
 //   done  = 这一页写好了，可以读
 //   doing = 正在写
 //   todo  = 还没开始
-// 小块有 link 才能点进去。
+// 能不能点由状态决定：todo 的不能点；开始写了就改成 doing，有 link 就能点进去。
+// short 是曲线下面的短名字。
 
 export const roadmap = [
   {
-    tag: 'stage 0',
+    short: '地基',
     title: '地基：从 NumPy 到手写回归',
     sub: 'NumPy、向量化、梯度、最大似然，最后不调包写出线性回归和逻辑回归',
     status: 'doing',
@@ -20,7 +21,7 @@ export const roadmap = [
     ]
   },
   {
-    tag: 'stage 1',
+    short: '神经网络',
     title: '手搓神经网络',
     sub: '写一个能自动求导的小引擎，用它训练一个小的多层网络',
     status: 'todo',
@@ -31,7 +32,7 @@ export const roadmap = [
     ]
   },
   {
-    tag: 'stage 2',
+    short: 'Transformer',
     title: 'Transformer',
     sub: '读懂注意力机制，自己实现一个能生成文本的小 Transformer',
     status: 'todo',
@@ -42,8 +43,8 @@ export const roadmap = [
     ]
   },
   {
-    tag: 'stage 3',
-    title: 'CS336：从零做语言模型',
+    short: '语言模型',
+    title: '从零做语言模型',
     sub: '分词、架构、GPU 与并行、扩展规律、数据、后训练',
     status: 'todo',
     items: [
@@ -55,5 +56,8 @@ export const roadmap = [
     ]
   }
 ]
+
+/** 没写的页面不给点。首页地图和顶部目录都用这一条规则。 */
+export const canRead = (item) => Boolean(item.link) && item.status !== 'todo'
 
 export const statusLabel = { done: '已完结', doing: '正在更新', todo: '未开始' }

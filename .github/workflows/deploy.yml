@@ -32,6 +32,8 @@ jobs:
         env:
           # 网址是 https://<用户名>.github.io/<仓库名>/，仓库改名也不用改这里
           SITE_BASE: /${{ github.event.repository.name }}/
+          # 分享图和分享链接要用完整网址
+          SITE_ORIGIN: https://${{ github.repository_owner }}.github.io
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
