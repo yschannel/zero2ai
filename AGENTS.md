@@ -17,7 +17,7 @@ npm run docs:build   # 构建，结束前必须跑通
 ## 技术栈和目录
 
 - VitePress 1.x（稳定版，不要升级到 2.0 alpha）。
-- `docs/`：页面。`docs/.vitepress/theme/` 是主题和组件，`roadmap.js` 是首页学习地图的数据。
+- `docs/`：页面。`docs/.vitepress/theme/` 是主题和组件，`roadmap.js` 是首页学习地图的数据，`progress.js` 管读者进度（只存浏览器，按目标的原文记，改了 `goals` 的文字旧勾就作废）。
 - `demos/<名字>/`：每个交互 demo 一个目录。`math.js` 只做纯计算，`view.js` 只管界面，导出 `mount(el)` 并返回清理函数。demo 不依赖 Vue，由 `Demo.vue` 挂载。
 - `demos/fixtures/numpy-reference.json`：用 `python scripts/make_reference.py` 由 NumPy 生成。新 demo 的计算必须写测试，和 NumPy 的结果对照。
 - 部署：push 到 main 后 `.github/workflows/deploy.yml` 自动测试、构建、发布到 GitHub Pages。base 路径由环境变量 `SITE_BASE` 决定，不要写死仓库名。

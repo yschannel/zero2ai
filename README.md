@@ -28,10 +28,13 @@ docs/
     theme/
       style.css           主题：终端风默认，日间版在 :root
       roadmap.js          首页学习地图的数据（状态改这里）
+      progress.js         读者进度：清单的勾存在读者浏览器里，首页的棋子跟着走
+      goals.data.js       构建时收集每页的 goals，首页靠它滤掉作废的勾
       components/         页面组件
 demos/
   axis/                   每个 demo 一个目录：math.js 纯计算，view.js 画界面
   broadcast/
+  flatten/                拍扁香蕉，banana.json 是那张 28×24 的数字图
   fixtures/               NumPy 生成的参考答案
 scripts/make_reference.py 重新生成参考答案：python scripts/make_reference.py
 ```
@@ -49,7 +52,7 @@ scripts/make_reference.py 重新生成参考答案：python scripts/make_referen
 | `<ShapeAlign :a="[3, 4]" :b="[3, 1]" />` | 广播对齐图，自动算能不能广播 |
 | `<Pitfall thought="" actually="" found="" />` | 我踩过的坑 |
 | `<Spoiler>答案</Spoiler>` | 黑幕 |
-| `<Learned />` | 结尾"这一页你学会了"，和 `goals` 对应 |
+| `<Learned />` | 结尾"这一页你学会了"，和 `goals` 对应；打的勾会让首页的棋子往下滚 |
 | `<NextQuestion link="/02-vectorize" title="向量化">问题</NextQuestion>` | 留给下一页的问题 |
 | `<Draft>提示</Draft>` | 还没写的地方，上线前全部换成正文 |
 

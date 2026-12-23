@@ -254,6 +254,13 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-curve-dot.is-done { border-color: var(--az-green); background: var(--az-green); }
 .az-curve-dot.is-doing { width: 16px; height: 16px; border-color: var(--az-doing); background: var(--az-doing); }
 .az-curve-now { position: absolute; margin: -22px 0 0 14px; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; color: var(--az-doing); }
+.az-curve-plot path.is-me { stroke: var(--vp-c-text-1); }
+/* 读者的棋子：和 logo 同一颗，暗色主题白子，日间黑子 */
+.az-stone { display: inline-block; flex: none; width: 14px; height: 14px; background: url('/stone-black.svg') center / contain no-repeat; }
+.dark .az-stone { background-image: url('/stone-white.svg'); }
+.az-curve-me { position: absolute; width: 20px; height: 20px; transform: translate(-50%, -50%); }
+.az-me { margin: 12px 0 0; font-size: 15px; line-height: 1.8; color: var(--vp-c-text-2); }
+.az-me button { min-height: 44px; margin-left: 8px; padding: 0 4px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--vp-c-brand-1); cursor: pointer; }
 .az-curve-axis { position: absolute; top: 0; right: 0; font-family: var(--vp-font-family-mono); font-size: 14px; color: var(--vp-c-text-2); }
 .az-curve-stages { position: relative; height: 34px; font-size: 14px; font-weight: 600; color: var(--vp-c-text-2); }
 .az-curve-stages span { position: absolute; top: 8px; padding-left: 6px; white-space: nowrap; }
@@ -271,6 +278,7 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-stage-side { flex: none; display: flex; gap: 14px; margin-left: 24px; font-size: 13px; line-height: 32px; color: var(--vp-c-text-2); }
 .az-stage.is-doing .az-stage-status { color: var(--az-doing); }
 .az-stage.is-done .az-stage-status { color: var(--az-green); }
+.az-stage.is-doing .az-stage-num { color: var(--az-doing); }
 .az-stage.is-todo .az-stage-num { color: var(--vp-c-text-3); }
 .az-stage.is-todo .az-stage-title { color: var(--vp-c-text-2); }
 .az-items { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 14px 0 0 var(--num); }
@@ -374,6 +382,8 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 }
 .az-learned-item[aria-pressed='true'] .az-box { background: #5B47C8; border-color: #5B47C8; }
 .az-learned-done { margin: 10px 0 0 !important; color: var(--az-ok-fg); font-weight: 600; }
+
+.az-chapter .vp-doc .az-learned-map { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none; }
 
 /* 黑幕 */
 .az-spoiler {
@@ -497,6 +507,10 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
   font-size: 14px;
 }
 .az-cell.is-answer { background: var(--az-answer-bg); color: var(--az-answer-fg); font-weight: 600; }
+
+/* 拍扁香蕉 */
+.az-flatten { display: block; flex: 1 1 280px; min-width: 0; max-width: 360px; aspect-ratio: 29 / 33; }
+.az-flatten-read { min-height: 1.8em; }
 
 /* 广播对齐图 */
 .az-chapter .vp-doc .az-align-title,

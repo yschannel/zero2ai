@@ -1,6 +1,7 @@
 // 几个小组件放在一起，免得文件太碎。
-import { computed, defineComponent, h, ref } from 'vue'
+import { computed, defineComponent, h, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
+import { loadProgress, saveProgress, tickedOn, toggleGoal } from '../progress.js'
 
 // <Shape>(3, 4)</Shape>：shape 徽章
 export const Shape = defineComponent({
@@ -47,22 +48,30 @@ export const Goals = defineComponent({
   }
 })
 
-// <Learned />：结尾的"这一页你学会了"，和开头的 goals 一一对应，可以打勾
+// <Learned />：结尾的"这一页你学会了"，和开头的 goals 一一对应，可以打勾。
+// 勾会记在读者的浏览器里，首页的棋子跟着它走。
 export const Learned = defineComponent({
   setup() {
-    const { frontmatter } = useData()
+    const { frontmatter, page } = useData()
     const goals = computed(() => frontmatter.value.goals ?? [])
-    const ticked = ref([])
-    const toggle = (i) => { ticked.value = { ...ticked.value, [i]: !ticked.value[i] } }
+    const link = computed(() => `/${page.value.relativePath.replace(/\.md$/, '')}`)
+    const progress = ref({})
+    const ticked = computed(() => tickedOn(progress.value, link.value, goals.value))
+    onMounted(() => { progress.value = loadProgress() })
+    const toggle = (g) => {
+      progress.value = toggleGoal(loadProgress(), link.value, goals.value, g)
+      saveProgress(progress.value)
+    }
     return () => {
-      const all = goals.value.length > 0 && goals.value.every((_, i) => ticked.value[i])
+      const all = goals.value.length > 0 && ticked.value.length === goals.value.length
       return h('div', { class: 'az-learned' }, [
         h('p', { class: 'az-learned-title' }, '这一页你学会了'),
         h('p', { class: 'az-learned-sub' }, '对照开头的几条，能做到就打个勾。'),
-        ...goals.value.map((g, i) => h('button', {
-          type: 'button', class: 'az-learned-item', 'aria-pressed': String(!!ticked.value[i]), onClick: () => toggle(i)
-        }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value[i] ? '✓' : ''), g])),
-        all ? h('p', { class: 'az-learned-done' }, '都能做到，可以去下一页了。') : null
+        ...goals.value.map((g) => h('button', {
+          type: 'button', class: 'az-learned-item', 'aria-pressed': String(ticked.value.includes(g)), onClick: () => toggle(g)
+        }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value.includes(g) ? '✓' : ''), g])),
+        all ? h('p', { class: 'az-learned-done' }, '都能做到，可以去下一页了。') : null,
+        ticked.value.length ? h('a', { class: 'az-learned-map', href: withBase('/#map') }, '看看你的棋子滚到哪了 →') : null
       ])
     }
   }

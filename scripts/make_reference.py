@@ -15,6 +15,15 @@ sums = {
     "axis1": a.sum(axis=1).tolist(),
 }
 
+# 拍扁香蕉：banana.json 就是 demo 里那张 28×24 的数字图
+root = Path(__file__).resolve().parent.parent
+img = np.array(json.loads((root / "demos" / "flatten" / "banana.json").read_text(encoding="utf-8")))
+banana = {
+    "shape": list(img.shape),
+    "axis0": img.sum(axis=0).tolist(),
+    "axis1": img.sum(axis=1).tolist(),
+}
+
 shape_cases = []
 for shape in [(3, 4), (2, 5), (1, 7), (4, 1, 3)]:
     x = np.zeros(shape)
@@ -36,7 +45,7 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-out = {"numpy": np.__version__, "sums": sums, "reduce": shape_cases, "broadcast": broadcast_cases}
-path = Path(__file__).resolve().parent.parent / "demos" / "fixtures" / "numpy-reference.json"
+out = {"numpy": np.__version__, "sums": sums, "banana": banana, "reduce": shape_cases, "broadcast": broadcast_cases}
+path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

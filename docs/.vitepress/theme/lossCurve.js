@@ -7,13 +7,14 @@ export function lossAt(u) {
   return 0.06 + 0.86 * Math.exp(-3.1 * u) + 0.04 * (1 - 0.8 * u) * wobble;
 }
 
-const point = (u) => ({ x: u * 100, y: (1 - lossAt(u)) * 100 });
+/** 曲线上 u 处的点。 */
+export const pointAt = (u) => ({ x: u * 100, y: (1 - lossAt(u)) * 100 });
 
 /** 从 0 画到 end 的折线路径。 */
 export function curvePath(end = 1) {
   const n = Math.max(1, Math.round(500 * end));
   return Array.from({ length: n + 1 }, (_, i) => {
-    const { x, y } = point((i / n) * end);
+    const { x, y } = pointAt((i / n) * end);
     return `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
   }).join('');
 }
@@ -26,7 +27,7 @@ export function placeOnCurve(roadmap) {
   for (const stage of roadmap) {
     stages.push({ short: stage.short, status: stage.status, x: (i / total) * 100 });
     for (const item of stage.items) {
-      dots.push({ ...point((i + 0.5) / total), tag: item.tag, title: item.title, status: item.status });
+      dots.push({ ...pointAt((i + 0.5) / total), tag: item.tag, title: item.title, status: item.status });
       i++;
     }
   }
