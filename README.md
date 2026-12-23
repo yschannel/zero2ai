@@ -2,6 +2,8 @@
 
 不调包，从 NumPy 一路手写到回归。用费曼学习法，把 [ai-foundation](https://github.com/yschannel/ai-foundation) 里学过的东西重新讲一遍。
 
+**在线阅读：https://yschannel.github.io/zero2ai/**
+
 ## 本地预览
 
 需要 Node.js 18 以上（LTS 版就行）。
