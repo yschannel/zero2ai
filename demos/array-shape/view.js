@@ -1,22 +1,22 @@
-// 1.1 数组和 shape 的四个 demo。在页面里写 <Demo name="array-shape/split" />。
+// 1.1 数组和 shape 的 demo。在页面里写 <Demo name="array-shape/split" />。
 import { linspace01, pickIndex } from '../shelf/math.js';
 import { make, setup, stepper, stepperHtml } from '../shelf/dom.js';
 
-// ---------- 能点的书柜：分一次，多一维 ----------
+// ---------- 能点的书柜：从没分过的整个柜子开始，分一次，多一维 ----------
 function split(root) {
   const SHAPE = [2, 3, 4], NUMS = '795130264887316094528173';
   const $ = setup(root, `
     <div class="top"><div class="shape" id="shape"></div><span class="dim" id="dims" aria-live="polite"></span></div>
-    <div class="case d1" id="case"></div>
+    <div class="case d0" id="case"></div>
     <div class="top"><button class="act" id="split" type="button"></button><span class="dim">点 shape 里的数，看它说的是哪一层</span></div>`);
-  let d = 1, on = -1;
+  let d = 0, on = -1;
   const range = (n) => Array.from({ length: n }, (_, i) => i);
   $('case').innerHTML = range(2).map((r) => `<div class="shelf">${range(3).map((c) => `<div class="box">${range(4).map((k) => `<span class="num">${NUMS[r * 12 + c * 4 + k]}</span>`).join('')}</div>`).join('')}</div>`).join('');
 
   function render() {
     $('case').className = `case d${d} on${on}`;
-    $('dims').textContent = `分了 ${d} 次，${d} 维`;
-    $('split').textContent = d < 3 ? '再分一次' : '重来';
+    $('dims').textContent = d ? `分了 ${d} 次，${d} 维` : '还没分，只装一个数，0 维';
+    $('split').textContent = ['分一次', '再分一次', '再分一次', '重来'][d];
     $('split').classList.toggle('again', d === 3);
     $('shape').replaceChildren('(', ...SHAPE.slice(0, d).flatMap((n, i) => {
       const b = make('', n, () => {
@@ -28,8 +28,15 @@ function split(root) {
       return i ? [',', b] : [b];
     }), d === 1 ? ',)' : ')');
   }
-  $('split').addEventListener('click', () => { d = d < 3 ? d + 1 : 1; on = -1; render(); });
+  $('split').addEventListener('click', () => { d = (d + 1) % (SHAPE.length + 1); on = -1; render(); });
   render();
+}
+
+// ---------- shape 里每个数管哪一次分 ----------
+function dims(root) {
+  const SHAPE = [2, 3, 4];
+  setup(root, [['第一次分', '切成 2 层'], ['第二次分', '每层切成 3 格'], ['第三次分', '每格切成 4 小格']]
+    .map(([when, what], i) => `<div><span class="src">(${SHAPE.map((n, k) => k === i ? `<b>${n}</b>` : n).join(', ')})</span><span><small>${when}</small>${what}</span><b>长度 ${SHAPE[i]}</b></div>`).join(''), 'dims');
 }
 
 // ---------- np.array：一对里层方括号就是一层 ----------
@@ -78,4 +85,4 @@ function line(root) {
   });
 }
 
-export const mounts = { split, array, fill, line };
+export const mounts = { split, dims, array, fill, line };
