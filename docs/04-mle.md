@@ -10,7 +10,7 @@ next:
   link: /05-regression
 ---
 
-<p class="az-kicker">第 4 页 · 共 5 页</p>
+<p class="az-kicker">第 4 章 · 共 5 章</p>
 
 # 最大似然就是交叉熵
 

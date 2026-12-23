@@ -26,6 +26,11 @@ describe('读者进度', () => {
     expect(tickCount(now)).toBe(1)
     expect(readerAt(map, now)).toBe((0.5 + 1 / 4) / 4)
   })
+  it('有子页的一章，学完几个子页就走几分之几', () => {
+    const nested = [{ items: [{ link: '/ch', children: [{ link: '/c1' }, { link: '/c2' }, {}] }, {}] }]
+    expect(readerAt(nested, {})).toBe(0.5 / 2)
+    expect(readerAt(nested, { '/c1': { ticked: ['x'], total: 1 } })).toBeCloseTo((0.5 + 1 / 3) / 2)
+  })
   it('地图上没有的页不影响位置', () => {
     expect(readerAt(map, { '/gone': { ticked: ['x'], total: 1 } })).toBe(0.5 / 4)
   })

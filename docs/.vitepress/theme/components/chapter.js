@@ -1,0 +1,81 @@
+// 章节页用的几个小组件：banana 和 Kagami 说话、严谨地说、先猜再看解释、子页入口。
+import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import { withBase } from 'vitepress'
+import Demo from './Demo.vue'
+import { canRead, roadmap, statusLabel } from '../roadmap.js'
+
+// <Say text="你好" />：banana 发来的消息，一个字一个字打出来。
+// 整句一直在页面里，没打到的部分只是先看不见，所以排版不会跳。
+export const Say = defineComponent({
+  props: { text: { type: String, required: true } },
+  setup(props) {
+    const n = ref(props.text.length)
+    let timer = 0
+    const type = () => {
+      if (n.value >= props.text.length) return
+      timer = setTimeout(type, '，！'.includes(props.text[n.value]) ? 220 : 65)
+      n.value++
+    }
+    onMounted(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      n.value = 0
+      type()
+    })
+    onBeforeUnmount(() => clearTimeout(timer))
+    return () => h('div', { class: 'az-say' }, [
+      h('img', { src: withBase('/banana.svg'), alt: '', width: 52, height: 52 }),
+      h('div', [
+        h('span', { class: 'az-say-who' }, 'banana'),
+        h('div', { class: 'az-say-text' }, [h('span', props.text.slice(0, n.value)), h('span', { class: 'az-say-rest' }, props.text.slice(n.value))])
+      ])
+    ])
+  }
+})
+
+// <Kagami>我踩过的坑……</Kagami>：这一章由 banana 讲，踩坑的地方 Kagami 本人插话。
+export const Kagami = defineComponent({
+  setup(_, { slots }) {
+    return () => h('div', { class: 'az-say is-human' }, [
+      h('img', { src: withBase('/avatar.jpg'), alt: '', width: 52, height: 52 }),
+      h('div', [h('span', { class: 'az-say-who' }, 'Kagami，插一句'), h('div', { class: 'az-say-text' }, slots.default?.())])
+    ])
+  }
+})
+
+// <Def><Term name="shape">……</Term></Def>：每个重要概念最后的“严谨地说”
+export const Def = defineComponent({
+  setup(_, { slots }) {
+    return () => h('section', { class: 'az-def' }, [h('p', { class: 'az-def-title' }, '严谨地说'), h('dl', slots.default?.())])
+  }
+})
+export const Term = defineComponent({
+  props: { name: { type: String, required: true } },
+  setup(props, { slots }) { return () => [h('dt', props.name), h('dd', slots.default?.())] }
+})
+
+// <Guess name="masking/view-guess">解释</Guess>：先猜再运行的 demo，猜完才显示解释
+export const Guess = defineComponent({
+  props: { name: { type: String, required: true } },
+  setup(props, { slots }) {
+    const done = ref(false)
+    return () => h('div', { 'onAz-guessed': () => { done.value = true } }, [
+      h(Demo, { name: props.name }),
+      done.value ? slots.default?.() : h('p', { class: 'az-wait' }, '猜完，我再告诉你为什么。')
+    ])
+  }
+})
+
+// <SubPages link="/01-numpy" />：一章的子页入口，内容来自 roadmap.js 的 children
+export const SubPages = defineComponent({
+  props: { link: { type: String, required: true } },
+  setup(props) {
+    const pages = roadmap.flatMap((s) => s.items).find((it) => it.link === props.link)?.children ?? []
+    return () => h('ol', { class: 'az-subs' }, pages.map((p) => h('li', { class: `is-${p.status}` }, [
+      h(canRead(p) ? 'a' : 'div', { class: 'az-sub', href: canRead(p) ? withBase(p.link) : undefined }, [
+        h('span', { class: 'az-sub-no' }, p.tag),
+        h('span', { class: 'az-sub-what' }, [h('b', p.title), h('small', p.sub)]),
+        h('span', { class: 'az-sub-state' }, p.status === 'done' ? '去读 →' : statusLabel[p.status])
+      ])
+    ])))
+  }
+})

@@ -8,7 +8,7 @@ prev:
 next: false
 ---
 
-<p class="az-kicker">第 5 页 · 共 5 页</p>
+<p class="az-kicker">第 5 章 · 共 5 章</p>
 
 # 从零训练线性回归和逻辑回归
 

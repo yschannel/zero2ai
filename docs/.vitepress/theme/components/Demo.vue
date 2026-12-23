@@ -1,5 +1,6 @@
 <script setup>
 // 薄壳：按名字把 demos/<name>/view.js 挂到页面上。
+// 一个目录里有好几个 demo 时写成 目录/名字，比如 indexing/find，对应 view.js 导出的 mounts.find。
 // demo 本身不依赖 Vue，以后换框架也能原样搬走。
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -14,10 +15,13 @@ const failed = ref(false)
 let cleanup = null
 
 onMounted(async () => {
-  const load = views[`../../../../demos/${props.name}/view.js`]
+  const [dir, part] = props.name.split('/')
+  const load = views[`../../../../demos/${dir}/view.js`]
   if (!load) { failed.value = true; return }
   const mod = await load()
-  cleanup = mod.mount(el.value)
+  const mount = part ? mod.mounts?.[part] : mod.mount
+  if (!mount) { failed.value = true; return }
+  if (el.value) cleanup = mount(el.value)
 })
 onBeforeUnmount(() => { if (typeof cleanup === 'function') cleanup() })
 </script>

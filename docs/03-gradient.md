@@ -10,7 +10,7 @@ next:
   link: /04-mle
 ---
 
-<p class="az-kicker">第 3 页 · 共 5 页</p>
+<p class="az-kicker">第 3 章 · 共 5 章</p>
 
 # 梯度和数值梯度检验
 

@@ -19,6 +19,9 @@ npm run docs:build   # 构建，结束前必须跑通
 - VitePress 1.x（稳定版，不要升级到 2.0 alpha）。
 - `docs/`：页面。`docs/.vitepress/theme/` 是主题和组件，`roadmap.js` 是首页学习地图的数据，`progress.js` 管读者进度（只存浏览器，按目标的原文记，改了 `goals` 的文字旧勾就作废）。
 - `demos/<名字>/`：每个交互 demo 一个目录。`math.js` 只做纯计算，`view.js` 只管界面，导出 `mount(el)` 并返回清理函数。demo 不依赖 Vue，由 `Demo.vue` 挂载。
+- 第 1 章的 demo 按页分目录（`array-shape`、`indexing`、`masking`），一个 `view.js` 导出 `mounts = { 名字: mount }`，页面里写 `<Demo name="indexing/find" />`。共用的数据和计算在 `demos/shelf/math.js`，界面小工具在 `demos/shelf/dom.js`，样式在 `theme/shelf.css`（都写在 `.nb` 下面）。题目写在 `demos/shelf/cases.json`，`make_reference.py` 会用 NumPy 把每题跑一遍当答案，加题后要重新生成。
+- 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
+- `drafts/`：不上线的旧稿。旧的第 1 页在里面，写 1.5、1.6 时可以取用（`axis`、`flatten`、`ShapeAlign`）。
 - `demos/fixtures/numpy-reference.json`：用 `python scripts/make_reference.py` 由 NumPy 生成。新 demo 的计算必须写测试，和 NumPy 的结果对照。
 - 部署：push 到 main 后 `.github/workflows/deploy.yml` 自动测试、构建、发布到 GitHub Pages。base 路径由环境变量 `SITE_BASE` 决定，不要写死仓库名。
 
@@ -33,29 +36,26 @@ npm run docs:build   # 构建，结束前必须跑通
 
 - 默认终端风（深色），日间版在 `:root`。颜色变量都在 `theme/style.css` 顶部，不要在组件里写死颜色。
 - 原则：简约、直观、让读者觉得学到了东西。
-- 强调色只有两种用途：紫色（#5B47C8）标能点的东西和 shape，黄色标答案。其余用黑、白、灰。
+- 强调色只有两种用途：紫色（#5B47C8）标能点的东西和 shape，黄色标答案。其余用黑、白、灰。例外：书柜里“切两刀”用紫色表示层、蓝色表示格，两刀都切中的是黄色。
+- 划重点统一用 `<mark>`，显示成一条黄色下划线。
 - 不加漫画风、发光、渐变之类的装饰。
 
-## 每一页的结构
+## 每一页怎么写
 
-1. 读完这页你能……（frontmatter 里的 `goals`，用 `<Goals />` 显示）
-2. 从一个问题开始（`<Kicker>问题 1</Kicker>` + 标题）
-3. 先猜（`<Predict>` 或 demo 里的预测）
-4. 看结果（`<Demo>`）
-5. 为什么（讲解配图）
-6. 总结成规则
-7. 我踩过的坑（`<Pitfall>`）
-8. 自检（`<Spoiler>` 黑幕）
-9. 这一页你学会了（`<Learned />`，和 goals 对应）
-10. 留给下一页的问题（`<NextQuestion>`，引出下一页）
-
-一页里可以有两三轮"问题 → 猜 → 看 → 为什么"，后一个问题要从前一个自然引出。组件用法见 README。
+- 少写字，多用能直观理解的图。概念自然的一两句带过，容易踩坑的才多讲。
+- 读者要带走两样东西：直观的理解，和一句较为严谨的表述。顺序是先看图，再自然地讲，最后用 `<Def>`「严谨地说」给定义。
+- 一问接一问：后一个问题从前一个自然引出，有过渡，不跳脱。页尾留一个问题引出下一页。新写法出现之前，先交代它从哪来。
+- 每页配「考考我」小测：在图上点或拖，当场告诉对错。
+- “先猜再运行”用 `<Guess>`，猜完才显示解释，不要剧透。
+- 重点思想：一对方括号就是一步操作，下一步接着上一步的结果做。后面遇到连着写的地方要呼应。
+- 第 1 章由 banana（一个 AI）用“我”的口气讲，比喻是带格子的书柜。踩坑的地方用 `<Kagami>` 让他本人插话。
+- 结尾用 `<Learned />`，内容来自 frontmatter 的 `goals`，打的勾会让首页的棋子往下滚。
 
 ## 写作规矩（重要）
 
-- 讲解正文、踩坑、自检答案都由 Kagami 自己写，这是费曼学习法的核心。AI 不要替他写正文，也不要把 `<Draft>` 待写框替换成自己写的内容。
-- AI 可以做的：指出知识性错误、搭页面结构、做 demo 和组件、修 bug、调样式。
-- 指出错误时只说哪里错、为什么错，改法让他自己决定。
+- 讲什么、按什么顺序讲，由 Kagami 定。他口述内容，AI 可以直接出优化版，改完告诉他改了什么。
+- 他没讲到的内容不要自己加进正文；想加就先提出来。替他本人说的话（`<Kagami>`）必须有笔记依据，并让他过目。
+- 发现知识性错误要直说：哪里错、为什么错。
 
 ## 排查小提示
 

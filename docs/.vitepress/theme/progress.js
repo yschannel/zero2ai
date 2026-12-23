@@ -1,6 +1,6 @@
 // 读者的进度：每页末尾的清单勾了哪几条。只存在读者自己的浏览器里。
 // 前半部分是纯计算，后半部分读写 localStorage（可能被禁用，所以都包了 try）。
-// 存的样子：{ '/01-numpy-shape': { ticked: ['学会的那一条'], total: 3 } }
+// 存的样子：{ '/01-1-array-shape': { ticked: ['学会的那一条'], total: 3 } }
 
 /** 勾上或取消一条，返回新的进度。 */
 export function toggleGoal(progress, link, goals, goal) {
@@ -23,11 +23,16 @@ function fraction(progress, link) {
   return p?.total ? Math.min(1, p.ticked.length / p.total) : 0
 }
 
-/** 读者在 loss 曲线上的位置（0~1）。起点是第一页的点，每学完一页走一格。 */
+/** 地图上的一章学会了多少：有子页就取子页的平均，没写的子页算 0。 */
+const learned = (progress, item) => item.children
+  ? item.children.reduce((sum, p) => sum + fraction(progress, p.link), 0) / item.children.length
+  : fraction(progress, item.link)
+
+/** 读者在 loss 曲线上的位置（0~1）。起点是第一章的点，每学完一章走一格。 */
 export function readerAt(roadmap, progress) {
   const items = roadmap.flatMap((s) => s.items)
-  const learned = items.reduce((sum, it) => sum + (it.link ? fraction(progress, it.link) : 0), 0)
-  return Math.min(1, (0.5 + learned) / items.length)
+  const sum = items.reduce((n, it) => n + learned(progress, it), 0)
+  return Math.min(1, (0.5 + sum) / items.length)
 }
 
 /** 一共勾了多少条。 */

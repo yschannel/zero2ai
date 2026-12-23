@@ -66,7 +66,7 @@ export const Learned = defineComponent({
       const all = goals.value.length > 0 && ticked.value.length === goals.value.length
       return h('div', { class: 'az-learned' }, [
         h('p', { class: 'az-learned-title' }, '这一页你学会了'),
-        h('p', { class: 'az-learned-sub' }, '对照开头的几条，能做到就打个勾。'),
+        h('p', { class: 'az-learned-sub' }, '能做到就打个勾。'),
         ...goals.value.map((g) => h('button', {
           type: 'button', class: 'az-learned-item', 'aria-pressed': String(ticked.value.includes(g)), onClick: () => toggle(g)
         }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value.includes(g) ? '✓' : ''), g])),

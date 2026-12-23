@@ -34,6 +34,54 @@ for shape in [(3, 4), (2, 5), (1, 7), (4, 1, 3)]:
                 "result": list(x.sum(axis=axis, keepdims=keep).shape),
             })
 
+# 第 1 章的书柜：题目都写在 cases.json 里，这里用 NumPy 真的跑一遍
+cases = json.loads((root / "demos" / "shelf" / "cases.json").read_text(encoding="utf-8"))
+m0, x = np.array(cases["matrix"]), np.array(cases["row"])
+
+
+def run(lines):
+    """跑几行代码，返回 m 有没有变，以及第一行取出来的数。"""
+    scope = {"m": m0.copy(), "np": np}
+    exec(lines[0], scope)
+    name = lines[0].split(" = ")[0]
+    taken = scope[name].tolist() if name in scope and len(lines) > 1 else None
+    for line in lines[1:]:
+        exec(line, scope)
+    return {"changes": bool((scope["m"] != m0).any()), "taken": taken}
+
+
+def part(p, n):
+    if isinstance(p, int):
+        return str(p)
+    return f"{p[0] or ''}:{'' if p[1] == n else p[1]}"
+
+
+def spans(n):
+    return [[a, b] for a in range(n) for b in range(a + 1, n + 1)] + list(range(n))
+
+
+cuts = []
+for a in spans(3):
+    for b in spans(4):
+        if isinstance(a, int) and isinstance(b, int):
+            continue
+        code = f"m[{part(a, 3)}, {part(b, 4)}]"
+        cuts.append({"cut": [a, b], "code": code, "shape": list(eval(code, {"m": m0}).shape)})
+
+shelf = {
+    "arange": [{"step": k, "result": np.arange(2, 10, k).tolist()} for k in range(1, 6)],
+    "linspace": [{"n": n, "result": np.linspace(0, 1, n).tolist()} for n in range(2, 7)],
+    "slices": [{"args": [a, b, k], "result": x[a:b:k].tolist()} for a in range(8) for b in range(1, 9) for k in range(1, 5)],
+    "cuts": cuts,
+    "comma": m0[:2, 1].tolist(),
+    "chain": m0[:2][1].tolist(),
+    "filters": [m0[eval(c, {"m": m0})].tolist() for c in cases["filters"]],
+    "nonzero": [i.tolist() for i in np.nonzero(m0 > 8)],
+    "maskShape": list((m0 > 6).shape),
+    "changes": [run(c)["changes"] for c in cases["changes"]],
+    "experiments": [run(c) for c in cases["experiments"]],
+}
+
 broadcast_cases = []
 pairs = [((3, 4), (3,)), ((3, 4), (3, 1)), ((3, 4), (4,)), ((3, 1), (4,)),
          ((3, 2), (3,)), ((2, 1, 3), (4, 1)), ((5,), (5,)), ((1,), (3, 4))]
@@ -45,7 +93,7 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-out = {"numpy": np.__version__, "sums": sums, "banana": banana, "reduce": shape_cases, "broadcast": broadcast_cases}
+out = {"numpy": np.__version__, "sums": sums, "banana": banana, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)
