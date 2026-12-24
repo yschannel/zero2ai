@@ -388,15 +388,21 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .sp.col .spc small { --from: translateX(-20px); }
 .az-chapter .nb .sp.col[data-step='1'] .spc small { animation-name: az-spread-x; }
 @keyframes az-spread-x { from { opacity: 0; transform: translateX(-20px); } }
-/* 两个 shape 上下对齐 */
-.az-chapter .nb .ali { display: grid; justify-content: start; align-items: center; gap: 8px; margin: 16px 0 12px; }
-.az-chapter .nb .ali em { padding-right: 10px; font-style: normal; font-size: 15px; color: var(--dim); }
-.az-chapter .nb .ali span { display: grid; place-items: center; height: 46px; border: 2px solid transparent; border-radius: 8px; background: var(--cell); font: 700 21px/1 var(--mono); }
-.az-chapter .nb .ali .none { background: none; }
-.az-chapter .nb .ali .pad { border: 2px dashed var(--on); background: none; color: var(--on); }
-.az-chapter .nb .ali .grow { border-color: var(--on); color: var(--on); }
-.az-chapter .nb .ali .clash { border-color: var(--az-bad-bd); color: var(--az-bad-fg); }
-.az-chapter .nb .ali .res { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+/* 两个 shape 上下对齐：括号、数、逗号各占固定的宽度 */
+.az-chapter .nb .ali { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; margin: 16px 0 12px; }
+.az-chapter .nb .ali em { font-style: normal; font-size: 15px; color: var(--dim); }
+.az-chapter .nb .tuple { --num: 40px; --sep: 24px; display: flex; align-items: center; min-height: 44px; font: 700 28px/1 var(--mono); transform: translateX(calc(var(--back, 0) * -1 * (var(--num) + var(--sep)))); transition: transform 0.45s ease-in-out; }
+.az-chapter .nb .tuple i { width: var(--sep); text-align: center; color: var(--dim); }
+.az-chapter .nb .tuple i:last-child { width: auto; padding-left: 4px; }
+.az-chapter .nb .tuple b { display: grid; place-items: center; width: var(--num); height: 40px; border: 2px solid transparent; border-radius: 8px; }
+.az-chapter .nb .tuple small { width: var(--num); font: 600 13px/1 var(--vp-font-family-base); text-align: center; white-space: nowrap; color: var(--dim); }
+.az-chapter .nb .tuple .pad { border: 2px dashed var(--on); color: var(--on); }
+.az-chapter .nb .tuple .grow { color: var(--on); background: var(--az-shape-bg); }
+.az-chapter .nb .tuple .clash { color: var(--az-bad-fg); }
+.az-chapter .nb .tuple b.clash { border-color: var(--az-bad-bd); }
+.az-chapter .nb .tuple span.clash { padding-left: var(--sep); font: 700 20px/1 var(--vp-font-family-base); }
+.az-chapter .nb .tuple .res { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb .ali em:nth-of-type(3) + .tuple { min-height: 22px; }
 .az-chapter .nb .errline { font: 600 14px/1.7 var(--mono); color: var(--az-bad-fg); overflow-wrap: anywhere; }
 /* 标准化：每个数一根柱子，负的朝下 */
 .az-chapter .nb .two-rows { display: grid; gap: 18px; max-width: 420px; margin: 16px 0 12px; }

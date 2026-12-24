@@ -79,15 +79,25 @@ function align(root) {
   const draw = () => {
     const [a, b] = PAIRS[q], { ok, result, columns } = broadcastShapes(a, b), n = columns.length;
     [...$('stages').children].forEach((li, i) => { li.className = i + 1 === step ? 'now' : i + 1 < step ? 'past' : ''; });
+    // 每一行都写成 shape 的样子：括号、数、逗号各占一列，上下才对得齐。没对齐之前，短的那个先靠左放着
     const line = (name, s, key) => {
-      const cells = Array.from({ length: n }, (_, i) => {
-        const v = step ? columns[i][key] : s[i], st = step === 3 ? columns[i].status : '';
-        return v == null ? `<span class="${step >= 2 ? 'pad' : 'none'}">${step >= 2 ? 1 : ''}</span>` : `<span class="${st === 'stretch' && v === 1 ? 'grow' : st === 'clash' ? 'clash' : ''}">${v}</span>`;
+      const first = step >= 2 ? 0 : n - s.length, one = step < 2 && s.length === 1;
+      const cells = columns.map((c, i) => {
+        const v = c[key] ?? (step >= 2 ? 1 : null), st = step === 3 ? c.status : '';
+        const cls = [c[key] == null && step >= 2 ? 'pad' : '', st === 'clash' ? 'clash' : st === 'stretch' && (v ?? 1) === 1 ? 'grow' : ''].join(' ');
+        return `<i>${i < first ? '' : i === first ? '(' : ','}</i><b class="${cls}">${v ?? ''}</b>`;
       });
-      return `<em>${name}</em>${cells.join('')}`;
+      return `<em>${name}</em><div class="tuple" style="--back:${step ? 0 : first}">${cells.join('')}<i>${one ? ',)' : ')'}</i></div>`;
     };
-    $('out').style.gridTemplateColumns = `auto repeat(${n}, 56px)`;
-    $('out').innerHTML = line('第一个', a, 'a') + line('第二个', b, 'b') + (step === 3 ? `<em>结果</em>${columns.map((c) => `<span class="${c.status === 'clash' ? 'clash' : 'res'}">${c.out ?? '✗'}</span>`).join('')}` : `<em>结果</em>${'<span class="none"></span>'.repeat(n)}`);
+    const verdict = columns.map((c) => `<i></i><small class="${c.status === 'clash' ? 'clash' : ''}">${{ same: '相等', stretch: '铺开', clash: '不行' }[c.status]}</small>`).join('');
+    const answer = ok ? columns.map((c, i) => `<i>${i ? ',' : '('}</i><b class="res">${c.out}</b>`).join('') + '<i>)</i>' : '<span class="clash">报错</span>';
+    $('out').innerHTML = `${line('第一个', a, 'a')}${line('第二个', b, 'b')}<em></em><div class="tuple">${step === 3 ? verdict : ''}</div><em>结果</em><div class="tuple">${step === 3 ? answer : ''}</div>`;
+    // 第一步要看得见它滑过去：先放回靠左的位置，再松手
+    if (step === 1) [...$('out').querySelectorAll('.tuple[style]')].forEach((el, i) => {
+      el.style.setProperty('--back', n - [a, b][i].length);
+      el.getBoundingClientRect();
+      el.style.setProperty('--back', 0);
+    });
     const bad = columns.filter((c) => c.status === 'clash').map((c) => `${c.a} 和 ${c.b}`).join('，');
     $('note').className = `note tall ${step === 3 ? (ok ? 'good' : 'bad') : ''}`;
     $('note').textContent = [`${formatShape(a)} 和 ${formatShape(b)}，能放在一起算吗？`, '从最右边一位开始，上下对齐。', a.length === b.length ? '位数一样多，不用补。' : '短的那个，左边空出来的地方补上 1。',
