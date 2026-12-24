@@ -1,8 +1,10 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
 import './shelf.css'
 import HomePage from './components/HomePage.vue'
 import Demo from './components/Demo.vue'
+import Lookback from './components/Lookback.vue'
 import NavToc from './components/NavToc.vue'
 import Predict from './components/Predict.vue'
 import ShapeAlign from './components/ShapeAlign.vue'
@@ -11,6 +13,7 @@ import { Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoi
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, { 'layout-bottom': () => h(Lookback) }),
   enhanceApp({ app }) {
     const components = { HomePage, NavToc, Demo, Predict, ShapeAlign, Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoiler, Brief, Def, Guess, Kagami, Say, SubPages, Term }
     for (const [name, c] of Object.entries(components)) app.component(name, c)

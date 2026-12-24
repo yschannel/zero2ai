@@ -22,7 +22,9 @@ npm run docs:build   # 构建，结束前必须跑通
 - 第 1 章的 demo 按页分目录（`array-shape`、`indexing`、`masking`），一个 `view.js` 导出 `mounts = { 名字: mount }`，页面里写 `<Demo name="indexing/find" />`。共用的数据和计算在 `demos/shelf/math.js`，界面小工具在 `demos/shelf/dom.js`，样式在 `theme/shelf.css`（都写在 `.nb` 下面）。题目写在 `demos/shelf/cases.json`，`make_reference.py` 会用 NumPy 把每题跑一遍当答案，加题后要重新生成。
 - 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
 - `demos/practice/`（1.7）：读者手写代码，在浏览器里用 Pyodide 跑真的 NumPy。`worker.mjs` 在后台线程里跑，`check.py` 负责对答案，`math.js` 的 `why()` 把报错翻成一句人话。Python 的文件由 `scripts/copy-python.mjs` 从 npm 包和 `vendor/python/` 复制到 `docs/public/py/`（不进仓库）。测试用同一份 `check.py`，加题要补上“写错会怎样”的用例。
+- 往回翻：`theme/lookback.js` 和 `Lookback.vue` 会记下读者从哪一段离开，屏幕底下给一个“回到 1.7 刚才的位置”。正文里提到前面讲过的内容，要链接到那一小节（`/01-3-masking#自己列一张单子`），不要只写“1.3 说过”；改了小节标题，测试会提醒哪些链接断了。
 - 一章的附录写在 `roadmap.js` 的 `extra` 里，不算读者进度。
+- 新 demo 的样式要限定在自己的范围里（`.nb.workshop .xxx`），不要直接写 `.nb .row` 或 `#note` 这种通用的名字，会改到别的图。
 - `drafts/`：不上线的旧稿。旧的第 1 页在里面，写 1.5、1.6 时可以取用（`axis`、`flatten`、`ShapeAlign`）。
 - `demos/fixtures/numpy-reference.json`：用 `python scripts/make_reference.py` 由 NumPy 生成。新 demo 的计算必须写测试，和 NumPy 的结果对照。
 - 部署：push 到 main 后 `.github/workflows/deploy.yml` 自动测试、构建、发布到 GitHub Pages。base 路径由环境变量 `SITE_BASE` 决定，不要写死仓库名。

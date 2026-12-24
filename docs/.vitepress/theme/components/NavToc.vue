@@ -9,16 +9,19 @@ defineProps({ screenMenu: { type: Boolean, default: false } })
 
 const route = useRoute()
 const path = computed(() => route.path.replace(/\.html$/, ''))
-const isHere = (it) => canRead(it) && [it, ...[...(it.children ?? []), it.extra ?? {}].filter(canRead)].some((p) => withBase(p.link) === path.value)
+const subs = (it) => [...(it.children ?? []), ...(it.extra ? [it.extra] : [])].filter(canRead)
+const isPage = (p) => withBase(p.link) === path.value
+const isHere = (it) => canRead(it) && [it, ...subs(it)].some(isPage)
 
 const root = ref(null)
 const button = ref(null)
 const open = ref(false)
 
-// 每个阶段单独展开，默认全部收起；目录关掉再打开，也回到全部收起
-const expanded = ref(roadmap.map(() => false))
+// 每个阶段单独展开。打开目录时，只展开正在读的那个阶段，方便往回翻
+const reading = () => roadmap.map((st) => st.items.some(isHere))
+const expanded = ref(reading())
 const toggle = (i) => { expanded.value[i] = !expanded.value[i] }
-watch(open, (v) => { if (!v) expanded.value = roadmap.map(() => false) })
+watch([open, path], () => { expanded.value = reading() })
 
 const closeScreen = inject('close-screen', () => {})
 const close = () => { open.value = false; closeScreen() }
@@ -31,7 +34,7 @@ const onKey = (e) => {
   open.value = false
   button.value?.focus()
 }
-const onBlur = (e) => { if (e.relatedTarget && !root.value.contains(e.relatedTarget)) open.value = false }
+const onBlur = (e) => { if (e.relatedTarget && root.value && !root.value.contains(e.relatedTarget)) open.value = false }
 onMounted(() => {
   document.addEventListener('pointerdown', onPointer)
   document.addEventListener('keydown', onKey)
@@ -61,16 +64,25 @@ onBeforeUnmount(() => {
             <component
               :is="canRead(it) ? 'a' : 'span'"
               class="az-toc-item"
-              :class="{ 'is-here': isHere(it) }"
+              :class="{ 'is-here': isPage(it) }"
               :href="canRead(it) ? withBase(it.link) : undefined"
-              :aria-current="isHere(it) ? 'page' : undefined"
+              :aria-current="isPage(it) ? 'page' : undefined"
               @click="canRead(it) && close()"
             >
               <i class="az-dot" :class="`is-${it.status}`" :title="statusLabel[it.status]"></i>
               <span class="az-toc-tag">{{ it.tag }}</span>
               <span class="az-toc-title">{{ it.title }}</span>
-              <small v-if="isHere(it)">在读</small>
+              <small v-if="isPage(it)">在读</small>
             </component>
+            <ul v-if="isHere(it) && subs(it).length" class="az-toc-subs">
+              <li v-for="p in subs(it)" :key="p.link">
+                <a class="az-toc-item" :class="{ 'is-here': isPage(p) }" :href="withBase(p.link)" :aria-current="isPage(p) ? 'page' : undefined" @click="close()">
+                  <span class="az-toc-tag">{{ p.tag }}</span>
+                  <span class="az-toc-title">{{ p.title }}</span>
+                  <small v-if="isPage(p)">在读</small>
+                </a>
+              </li>
+            </ul>
           </li>
         </ul>
       </section>

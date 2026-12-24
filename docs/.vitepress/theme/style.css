@@ -152,6 +152,18 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-toc-title { flex: 1; min-width: 0; }
 .az-toc.is-screen .az-toc-panel { position: static; width: auto; max-height: none; padding: 0; border: 0; background: none; }
 
+/* 正在读的那一章的小节 */
+.az-toc .az-toc-subs { margin-left: 4px; padding: 0 0 6px 17px; border-left: 1px solid var(--az-line-strong); }
+.az-toc-subs .az-toc-item { font-weight: 500; }
+.az-toc-subs .az-toc-tag { min-width: 1.8em; font-family: var(--vp-font-family-mono); }
+
+/* 往回翻以后，底下那个“回到刚才的位置” */
+.az-back { position: fixed; z-index: 15; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; border-radius: 24px; background: #5B47C8; color: #FFFFFF; box-shadow: 0 2px 12px rgb(0 0 0 / 0.35); }
+.az-back button { min-height: 48px; border: 0; background: none; color: inherit; font-family: inherit; white-space: nowrap; cursor: pointer; }
+.az-back-go { padding: 0 6px 0 20px; font-size: 16px; font-weight: 600; }
+.az-back-no { width: 48px; font-size: 20px; opacity: 0.8; }
+.az-back button:focus-visible { outline: 2px solid var(--vp-c-text-1); outline-offset: 2px; border-radius: 24px; }
+
 /* ---------- 首页 ---------- */
 .az-home { max-width: 1104px; margin: 0 auto; padding: 0 24px 80px; }
 

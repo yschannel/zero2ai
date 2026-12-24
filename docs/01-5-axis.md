@@ -56,7 +56,7 @@ next:
 
 <Demo name="reduce/kinds" />
 
-最后那个很常用。1.3 里问完 `m > 6`，得到的是一堆 True 和 False，<mark>对它求和，就是在数有几个 True</mark>。
+最后那个很常用。[1.3](/01-3-masking#第一步-挨个问) 里问完 `m > 6`，得到的是一堆 True 和 False，<mark>对它求和，就是在数有几个 True</mark>。
 
 <Def>
 <Term name="axis（轴）">维度的编号，从 0 开始，也可以用负数从后往前数。沿 axis=k 求和，就是把其他下标固定住，只让第 k 维的下标变化，把这些元素加起来；结果的 shape 里不再有第 k 维。</Term>

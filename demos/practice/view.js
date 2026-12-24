@@ -13,10 +13,10 @@ const shapeOf = (v) => (Array.isArray(v[0]) ? [v.length, v[0].length] : [v.lengt
 const KEYS = ['(', ')', '[', ']', ':', ',', '.', '=', '>', '%', '-', 'axis='];
 const LIMIT = 8000; // 一次最多跑 8 秒
 
-// ---------- 后台的 Python：第一次用到才下载，离开页面就关掉 ----------
-function python(onState) {
-  let worker = null, state = 'off', wait = null;
-  const set = (s, k) => { state = s; onState(s, k); };
+// ---------- 后台的 Python：第一次用到才下载。读者翻去别的页再回来，还是同一个，不用重新等 ----------
+function python() {
+  let worker = null, state = 'off', wait = null, onState = () => {}, far = 0;
+  const set = (s, k = 0) => { state = s; far = k; onState(s, k); };
   const stop = (s) => { worker?.terminate(); worker = null; clearTimeout(wait?.timer); wait = null; set(s); };
   const clock = () => { if (wait && state === 'ready') wait.timer = setTimeout(() => { const { done } = wait; stop('off'); done({ slow: true }); }, LIMIT); };
   function start() {
@@ -44,9 +44,11 @@ function python(onState) {
       worker.postMessage({ code, name: task.name, tests: task.tests });
       clock();
     },
-    stop: () => { worker?.terminate(); clearTimeout(wait?.timer); }
+    /** 换一个界面来听消息；没有界面时传空，正在跑的结果就不要了 */
+    listen(f) { onState = f ?? (() => {}); if (wait) wait.done = () => {}; onState(state, far); }
   };
 }
+let shared = null;
 
 // 写过的代码记在读者自己的浏览器里，刷新不会丢
 const KEY = 'zero2ai:practice';
@@ -59,26 +61,28 @@ function workshop(root) {
     <div class="io" id="io"></div>
     <textarea class="editor" id="code" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <div class="keys" id="keys"></div>
-    <div class="row"><button class="act" id="go" type="button">运行</button><button class="btn" id="hint" type="button"></button></div>
+    <div class="acts"><button class="act" id="go" type="button">运行</button><button class="btn" id="hint" type="button"></button></div>
     <div class="tip" id="tip" aria-live="polite"></div>
     <p class="note" id="state" aria-live="polite"></p>
     <div class="tests" id="tests" aria-live="polite"></div>
     <p class="note" id="note" aria-live="polite"></p>
-    <div class="row"><button class="act" id="next" type="button">下一个</button><button class="btn" id="copy" type="button">复制我写的六个函数</button></div>`);
+    <div class="acts"><button class="act" id="next" type="button">下一个</button><button class="btn" id="copy" type="button">复制我写的六个函数</button></div>`, 'workshop');
   const old = load(), box = $('code');
   const codes = TASKS.map((t) => old[t.name]?.code ?? starter(t)), won = TASKS.map((t) => Boolean(old[t.name]?.won));
   const tips = TASKS.map(() => 0), results = TASKS.map(() => null);
-  let q = Math.max(0, won.indexOf(false)), busy = false;
-  const keep = () => save(Object.fromEntries(TASKS.map((t, i) => [t.name, { code: codes[i], won: won[i] }])));
+  let q = Math.max(0, TASKS.findIndex((t) => t.name === old.at)), busy = false;
+  if (!old.at) q = Math.max(0, won.indexOf(false));
+  const keep = () => save({ ...Object.fromEntries(TASKS.map((t, i) => [t.name, { code: codes[i], won: won[i] }])), at: TASKS[q].name });
 
-  const py = python((s, k) => {
+  const py = (shared ??= python());
+  const heard = (s, k) => {
     if (s === 'failed') busy = false;
     $('state').textContent = s === 'loading' ? (k < 1 ? `正在请 Python 过来…… ${Math.round(k * 100)}%` : 'Python 到了，正在热身……') : s === 'failed' ? 'Python 没请过来，可能是网络断了。再点一次“运行”试试。' : '';
     $('state').className = `note ${s === 'failed' ? 'bad' : ''}`;
     buttons();
-  });
+  };
 
-  const pips = TASKS.map((t, i) => make('pip', '', () => { q = i; draw(); }));
+  const pips = TASKS.map((t, i) => make('pip', '', () => { q = i; keep(); draw(); }));
   $('pips').append(...pips);
   const type = (text) => {
     box.focus();
@@ -98,6 +102,7 @@ function workshop(root) {
     $('hint').hidden = tips[q] > 1;
     $('hint').textContent = tips[q] ? '看答案' : '给点提示';
   }
+  const url = (link) => new URL(import.meta.env.BASE_URL + link.slice(1), document.baseURI).href;
   function show() {
     const t = TASKS[q], r = results[q], ok = r && passed(r);
     const said = (e) => `<span class="errline">${esc(e.error)}${e.line ? `（第 ${e.line} 行）` : ''}</span>`;
@@ -113,7 +118,7 @@ function workshop(root) {
     $('copy').textContent = '复制我写的六个函数';
   }
   function tip() {
-    $('tip').innerHTML = tips[q] ? `<p>${esc(TASKS[q].hint)}</p>${tips[q] > 1 ? `<pre class="fn">${esc(solution(TASKS[q]))}</pre><p>看懂以后，自己敲一遍。写法不止这一种，能过就行。</p>` : ''}` : '';
+    $('tip').innerHTML = tips[q] ? `<p>${esc(TASKS[q].hint)} <a href="${url(TASKS[q].see.link)}">回 ${TASKS[q].see.tag} 看看</a></p>${tips[q] > 1 ? `<pre class="fn">${esc(solution(TASKS[q]))}</pre><p>看懂以后，自己敲一遍。写法不止这一种，能过就行。</p>` : ''}` : '';
   }
   function marks() {
     pips.forEach((b, i) => {
@@ -166,13 +171,15 @@ function workshop(root) {
   $('next').addEventListener('click', () => {
     const after = won.findIndex((w, i) => !w && i > q);
     q = after < 0 ? won.indexOf(false) : after;
+    keep();
     draw();
   });
   $('copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(bundle(codes)); $('copy').textContent = '复制好了'; } catch { $('copy').textContent = '这个浏览器不让复制'; }
   });
   draw();
-  return py.stop;
+  py.listen(heard);
+  return () => py.listen(null);
 }
 
 export const mounts = { workshop };
