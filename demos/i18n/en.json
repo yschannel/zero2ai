@@ -445,7 +445,6 @@
  "进度，拖动可以来回看": "Progress. Drag to move back and forth",
  "停一下": "Pause",
  "连起来看": "Play it all",
- "两排各管各的数：q 有 3 个，x 有 4 个。": "Two separate rows of numbers: 3 in q, 4 in x.",
  "把 q 转过来": "Turn q",
  "q 转成一列，x 还躺着，只是前面多了一个 1。": "q turns into a column. x stays flat and only gains a 1 in front.",
  "q 往右铺，x 往下铺，现在一样大了。": "q spreads right, x spreads down. Now they are the same size.",
@@ -459,5 +458,6 @@
  "每一条压成一个数，4 没有了。": "Each strip is pressed into one number. The 4 is gone.",
  "这就是距离矩阵。黄色的，是每张新图最像的那一张。": "This is the distance matrix. Yellow marks the best match for each new picture.",
  "一层就是一张图。Q 有 2 层，是 2 张新图；X 有 3 层，是 3 张见过的图。": "One shelf is one picture. Q has 2 shelves, 2 new pictures. X has 3 shelves, 3 known ones.",
- "一张图整条一起转，竖过来。新图排成一列，见过的图排成一排。": "Each picture turns as one whole strip. The new ones line up in a column, the known ones in a row."
+ "一张图整条一起转，竖过来。新图排成一列，见过的图排成一排。": "Each picture turns as one whole strip. The new ones line up in a column, the known ones in a row.",
+ "一个数就是一张图。q 是 3 张新图，x 是 4 张见过的图。": "One number is one picture. q is 3 new pictures, x is 4 known ones."
 }

@@ -48,9 +48,9 @@ What about writing `Q - X`, as in the last section? No good. In `(6, 528)` and `
 
 ## A column minus a row {#一列减一排}
 
-Start simpler: every picture has just 1 cell. The new ones are 3 numbers `q`, the known ones 4 numbers `x`. Every `q` has to subtract every `x`, like filling in a multiplication table.
+Start simpler: <mark>every picture has just 1 cell, so one number is one picture</mark>. `q` has 3 numbers, 3 new pictures. `x` has 4 numbers, 4 known pictures.
 
-At first they are just two unrelated rows of numbers. Use [`None`](/en/01-4-reshape#一排数-是横的还是竖的) to turn `q` into a column, and the rest follows. Tap to go one step at a time, or drag to move back and forth:
+Every new picture has to subtract every known one, like filling in a multiplication table. At first they are just two unrelated rows of numbers. Use [`None`](/en/01-4-reshape#一排数-是横的还是竖的) to turn `q` into a column, and the rest follows. Tap to go one step at a time, or drag to move back and forth:
 
 <Demo name="pairs/spread" />
 
