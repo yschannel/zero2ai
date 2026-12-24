@@ -34,10 +34,10 @@ const table = (self) => (root) => {
     grid.querySelectorAll('.hd.r').forEach((el, k) => el.classList.toggle('on', k === i));
     grid.querySelectorAll('.hd.c').forEach((el, k) => el.classList.toggle('on', k === j));
     $('note').textContent = self
-      ? i === j ? tr`${name}和它自己，距离是 0。` : tr`${tr(FRUITS[i][0])}到${name}是 ${d}，反过来，${name}到${tr(FRUITS[i][0])}也是 ${d}。`
+      ? i === j ? tr`${name}和它自己，距离是 0。` : tr`${tr(FRUITS[i][0])}和${name}差 ${d}。对角线另一边框出来的那格，是同一对图。`
       : j === argmin(data[i]) ? tr`第 ${i} 张新图和${name}差 ${d}，是这一层里最小的，所以我猜它是${name}。` : tr`第 ${i} 张新图和${name}差 ${d}。这一层里还有更小的。`;
   };
-  if (self) $('note').textContent = tr`点一格看看。`;
+  if (self) $('note').textContent = tr`点一格，看看这两张图差多少。`;
   else pick(0, 0);
 };
 

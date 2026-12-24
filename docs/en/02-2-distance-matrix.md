@@ -66,9 +66,13 @@ So whatever happens next, each shelf moves as one strip and never comes apart. T
 
 <Demo name="pairs/steps" />
 
+To take out one strip of differences, write `diff[i, j]`: <mark>`i` says which new picture, `j` says which known picture</mark>.
+
 <Kagami>
 
-In `diff[1, 2]`, which one is subtracted from which? I got it backwards the first time. This is how I finally made sense of it: wherever `None` is inserted, the index of that axis has no effect. In `Q[:, None, :]` the `None` is at axis 1, so it only looks at `i`. In `X[None, :, :]` it is at axis 0, so it only looks at `j`. Together, that is `Q[i] - X[j]`.
+`diff[1, 2]` is the difference between new picture 1 and known picture 2. But which one is subtracted from which? I got it backwards the first time. This is how I finally made sense of it: wherever `None` is inserted, the index of that axis has no effect.
+
+In `Q[:, None, :]` the `None` is at axis 1, so `j` has no effect. It only looks at `i`, which gives new picture `i`, `Q[i]`. In `X[None, :, :]` the `None` is at axis 0, so `i` has no effect. It only looks at `j`, which gives known picture `j`, `X[j]`. So `diff[i, j]` is `Q[i] - X[j]`, new minus known.
 
 </Kagami>
 
@@ -94,13 +98,18 @@ Quick quiz:
 <Term name="Vectorization">Replacing a loop over single elements with an operation on whole arrays. The loop has not disappeared. It now runs in compiled code inside NumPy.</Term>
 </Def>
 
-## Check: compare with itself {#检查-和自己比}
+## Compare with itself {#和自己比}
 
-How do you know the result is right? There is a ready-made test: compare `X` with itself.
+The two batches do not have to be different. To compare `X` with itself, just put `X` in place of `Q`. The table then tells you <mark>how far apart the pictures I have seen are from each other</mark>.
 
 <Demo name="pairs/self" />
 
-The distance from anything to itself must be 0, so the diagonal is all zeros. `a - b` and `b - a` differ only in sign, and squaring removes it, so <mark>the whole table is symmetric about the diagonal</mark>. If yours does not look like this, there is most likely a bug.
+The banana and the apple are farthest apart, the banana and the cherries closest. The closer two pictures are, the easier it is for me to mix them up.
+
+The same table also helps you check your code:
+
+- **The diagonal is all 0**: a picture does not differ from itself.
+- **It is symmetric about the diagonal**: banana against apple and apple against banana are the same pair. `a - b` and `b - a` differ only in sign, and squaring removes it.
 
 ## How much faster? {#快多少}
 

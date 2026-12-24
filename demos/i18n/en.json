@@ -416,10 +416,8 @@
  "哪一张离 x 最近？点它。": "Which picture is nearest to x? Tap it.",
  "第 {0} 层第 {1} 格，{2}": "Row {0}, column {1}: {2}",
  "{0}和它自己，距离是 0。": "The {0} and itself: the distance is 0.",
- "{0}到{1}是 {2}，反过来，{3}到{4}也是 {5}。": "From {0} to {1} it is {2}. The other way round, from {3} to {4}, it is also {5}.",
  "第 {0} 张新图和{1}差 {2}，是这一层里最小的，所以我猜它是{3}。": "New picture {0} vs {1}: {2}, the smallest in this row. So my guess is {3}.",
  "第 {0} 张新图和{1}差 {2}。这一层里还有更小的。": "New picture {0} vs {1}: {2}. There is a smaller one in this row.",
- "点一格看看。": "Tap a cell.",
  "每一格各算各的，shape 不变。": "Each cell is squared on its own. The shape stays the same.",
  "沿 axis=2 加起来": "Add up along axis=2",
  "Q 的下标在前面，X 的在后面，最后一维是那 528 格的差。": "Q's index comes first, X's second, and the last axis holds the 528 differences.",
@@ -459,5 +457,7 @@
  "这就是距离矩阵。黄色的，是每张新图最像的那一张。": "This is the distance matrix. Yellow marks the best match for each new picture.",
  "一层就是一张图。Q 有 2 层，是 2 张新图；X 有 3 层，是 3 张见过的图。": "One shelf is one picture. Q has 2 shelves, 2 new pictures. X has 3 shelves, 3 known ones.",
  "一张图整条一起转，竖过来。新图排成一列，见过的图排成一排。": "Each picture turns as one whole strip. The new ones line up in a column, the known ones in a row.",
- "一个数就是一张图。q 是 3 张新图，x 是 4 张见过的图。": "One number is one picture. q is 3 new pictures, x is 4 known ones."
+ "一个数就是一张图。q 是 3 张新图，x 是 4 张见过的图。": "One number is one picture. q is 3 new pictures, x is 4 known ones.",
+ "{0}和{1}差 {2}。对角线另一边框出来的那格，是同一对图。": "{0} and {1}: {2} apart. The outlined cell across the diagonal is the same pair.",
+ "点一格，看看这两张图差多少。": "Tap a cell to see how far apart the two pictures are."
 }

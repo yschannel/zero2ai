@@ -20,6 +20,10 @@ describe('两张距离表', () => {
     SELF.forEach((row, i) => row.forEach((d, j) => { expect(d).toBeCloseTo(ref.nearest.between[i][j], 9); expect(d).toBe(SELF[j][i]); }));
     FLAT_FRUITS.forEach((_, i) => expect(SELF[i][i]).toBe(0));
   });
+  it('正文里说的：香蕉和苹果最远，香蕉和樱桃最近', () => {
+    const [apple, cherry, other] = [SELF[0][1], SELF[0][2], SELF[1][2]];
+    expect([Math.max(apple, cherry, other), Math.min(apple, cherry, other)]).toEqual([apple, cherry]);
+  });
 });
 
 it('内存：和 nbytes 一致', () => {

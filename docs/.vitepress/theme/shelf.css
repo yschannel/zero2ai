@@ -18,6 +18,7 @@
 .az-say.is-human .az-say-who { text-align: right; }
 .az-say.is-human .az-say-text { border-radius: 18px 4px 18px 18px; font-size: 16px; line-height: 1.8; font-weight: 400; }
 .az-chapter .vp-doc .az-say.is-human p { margin: 0; font-size: 16px; line-height: 1.8; }
+.az-chapter .vp-doc .az-say.is-human p + p { margin-top: 12px; }
 
 /* 严谨地说 */
 .az-def { margin: 28px 0; padding: 18px 22px 20px; border: 1px solid var(--az-line); border-radius: 12px; background: var(--az-surface); }
