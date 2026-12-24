@@ -71,7 +71,7 @@ export const Learned = defineComponent({
           type: 'button', class: 'az-learned-item', 'aria-pressed': String(ticked.value.includes(g)), onClick: () => toggle(g)
         }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value.includes(g) ? '✓' : ''), g])),
         all ? h('p', { class: 'az-learned-done' }, '都能做到，可以去下一页了。') : null,
-        ticked.value.length ? h('a', { class: 'az-learned-map', href: withBase('/#map') }, '看看你的小香蕉滑到哪了 →') : null
+        ticked.value.length ? h('a', { class: 'az-learned-map', href: withBase('/#map') }, '看看 banana 滑到哪了 →') : null
       ])
     }
   }

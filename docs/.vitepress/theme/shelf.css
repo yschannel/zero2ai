@@ -9,6 +9,8 @@
 /* 对话气泡 */
 .az-say { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 56px; }
 .az-say img { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--az-shape-bg); }
+/* banana 是整个人，留点边，别让圆框切到手脚 */
+.az-say.is-banana img { padding: 4px; object-fit: contain; }
 .az-say-who { display: block; font-size: 14px; line-height: 1.6; font-weight: 700; color: var(--vp-c-text-2); }
 .az-say-text { margin-top: 4px; padding: 14px 20px; border: 1px solid var(--az-line); border-radius: 4px 18px 18px 18px; background: var(--az-surface); font-size: clamp(19px, 4.8vw, 23px); line-height: 1.7; font-weight: 600; }
 .az-say-rest { opacity: 0; }

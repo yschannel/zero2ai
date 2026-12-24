@@ -23,7 +23,7 @@ const mood = computed(() => moving.value || me.value > 0.96 ? 'happy' : ticks.va
 const plot = ref(null)
 let raf = 0, seen = null
 
-// 站在曲线上；和“正在写”的黄点挨得近时再抬高一点，免得盖住它
+// 站在曲线上；和“正在写”的紫点挨得近时再抬高一点，免得盖住它
 const lift = (u) => {
   const near = current ? Math.max(0, 1 - Math.abs(pointAt(u).x - current.x) / 3) : 0
   return { ...at(pointAt(u)), marginTop: `${-6 * near}px` }
@@ -78,7 +78,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); seen?.disconnect() })
       <span><i class="az-dot is-done"></i>{{ statusLabel.done }}</span>
       <span><i class="az-dot is-doing"></i>{{ statusLabel.doing }}</span>
       <span><i class="az-dot is-todo"></i>{{ statusLabel.todo }}</span>
-      <span><i class="az-nana is-smile"></i>你的小香蕉</span>
+      <span><i class="az-nana is-smile"></i>你的进度</span>
     </div>
 
     <!-- 曲线里的信息下面的清单都有，读屏软件跳过它 -->
@@ -102,7 +102,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); seen?.disconnect() })
 
     <p class="az-me">
       <template v-if="ticks">你已经学会了 {{ ticks }} 条。进度只存在这个浏览器里。<button type="button" @click="reset">清空进度</button></template>
-      <template v-else>每页末尾有一份清单，学会一条就打个勾，你的小香蕉会跟着往下滑。</template>
+      <template v-else>每页末尾有一份清单，学会一条就打个勾，banana 会跟着往下滑。</template>
     </p>
 
     <div class="az-stages">

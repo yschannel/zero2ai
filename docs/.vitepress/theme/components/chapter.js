@@ -23,8 +23,8 @@ export const Say = defineComponent({
       type()
     })
     onBeforeUnmount(() => clearTimeout(timer))
-    return () => h('div', { class: 'az-say' }, [
-      h('img', { src: withBase('/banana.svg'), alt: '', width: 52, height: 52 }),
+    return () => h('div', { class: 'az-say is-banana' }, [
+      h('img', { src: withBase('/nana-smile.svg'), alt: '', width: 52, height: 52 }),
       h('div', [
         h('span', { class: 'az-say-who' }, 'banana'),
         h('div', { class: 'az-say-text' }, [h('span', props.text.slice(0, n.value)), h('span', { class: 'az-say-rest' }, props.text.slice(n.value))])
