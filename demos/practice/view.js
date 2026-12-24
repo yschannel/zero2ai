@@ -1,101 +1,178 @@
-// 1.7 动手练习：拼代码，跑测试。在页面里写 <Demo name="practice/workshop" />。
+// 1.7 动手练习：自己写代码，在浏览器里用真的 NumPy 跑测试。在页面里写 <Demo name="practice/workshop" />。
 import { book, esc, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
-import { TASKS, fill, hint, inputOf, passed, run, source, wanted } from './math.js';
+import { TASKS, bundle, passed, solution, starter, why } from './math.js';
 
-const num = (v) => (typeof v === 'number' ? String(+v.toFixed(1)).replace('-', '−') : v ? 'True' : 'False');
+const num = (v) => (typeof v === 'number' ? String(+v.toFixed(1)).replace('-', '−') : v === true ? 'True' : v === false ? 'False' : esc(v));
 const shapeText = (r) => (r.shape.length ? formatShape(r.shape) : '一个数');
 /** 一个结果画成什么样：一个数、一排数、一张表 */
-const picture = (value, cls) => (!Array.isArray(value) ? `<div class="plain"><span class="${cls}">${num(value)}</span></div>`
-  : !Array.isArray(value[0]) ? `<div class="plain">${value.map((v) => `<span class="${cls}">${num(v)}</span>`).join('')}</div>`
-    : Array.isArray(value[0][0]) ? picture(value[0], cls) : book(value, () => cls, num));
+const picture = (v, cls) => (!Array.isArray(v) ? `<div class="plain"><span class="${cls}">${num(v)}</span></div>`
+  : !Array.isArray(v[0]) ? `<div class="plain">${v.map((n) => `<span class="${cls}">${num(n)}</span>`).join('')}</div>`
+    : Array.isArray(v[0][0]) ? v.map((t) => picture(t, cls)).join('') : book(v, () => cls, num));
 const shapeOf = (v) => (Array.isArray(v[0]) ? [v.length, v[0].length] : [v.length]);
+const KEYS = ['(', ')', '[', ']', ':', ',', '.', '=', '>', '%', '-', 'axis='];
+const LIMIT = 8000; // 一次最多跑 8 秒
+
+// ---------- 后台的 Python：第一次用到才下载，离开页面就关掉 ----------
+function python(onState) {
+  let worker = null, state = 'off', wait = null;
+  const set = (s, k) => { state = s; onState(s, k); };
+  const stop = (s) => { worker?.terminate(); worker = null; clearTimeout(wait?.timer); wait = null; set(s); };
+  const clock = () => { if (wait && state === 'ready') wait.timer = setTimeout(() => { const { done } = wait; stop('off'); done({ slow: true }); }, LIMIT); };
+  function start() {
+    if (worker) return;
+    try { worker = new Worker(new URL(`${import.meta.env.BASE_URL}py/worker.mjs`, document.baseURI), { type: 'module' }); } catch { set('failed'); return; }
+    set('loading', 0);
+    worker.onerror = () => stop('failed');
+    worker.onmessage = ({ data }) => {
+      if (data.failed) stop('failed');
+      else if (data.ready) { set('ready'); clock(); } else if (data.result) {
+        clearTimeout(wait?.timer);
+        const done = wait?.done;
+        wait = null;
+        done?.(data.result);
+      } else if (state === 'loading') set('loading', data.progress);
+    };
+  }
+  return {
+    start,
+    get state() { return state; },
+    run(task, code, done) {
+      start();
+      if (!worker) return;
+      wait = { done };
+      worker.postMessage({ code, name: task.name, tests: task.tests });
+      clock();
+    },
+    stop: () => { worker?.terminate(); clearTimeout(wait?.timer); }
+  };
+}
+
+// 写过的代码记在读者自己的浏览器里，刷新不会丢
+const KEY = 'zero2ai:practice';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
+const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* 存不了就算了 */ } };
 
 function workshop(root) {
   const $ = setup(root, `<div class="pips" id="pips"></div>
     <p class="todo" id="ask"></p>
     <div class="io" id="io"></div>
-    <pre class="fn" id="code" aria-live="polite"></pre>
-    <div id="blanks"></div>
-    <button class="act" id="go" type="button"></button>
+    <textarea class="editor" id="code" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <div class="keys" id="keys"></div>
+    <div class="row"><button class="act" id="go" type="button">运行</button><button class="btn" id="hint" type="button"></button></div>
+    <div class="tip" id="tip" aria-live="polite"></div>
+    <p class="note" id="state" aria-live="polite"></p>
     <div class="tests" id="tests" aria-live="polite"></div>
     <p class="note" id="note" aria-live="polite"></p>
-    <button class="act" id="next" type="button" hidden></button>`);
-  const picks = TASKS.map((t) => t.blanks.map(() => null)), tested = TASKS.map(() => false);
-  const won = TASKS.map(() => false);
-  let q = 0;
+    <div class="row"><button class="act" id="next" type="button">下一个</button><button class="btn" id="copy" type="button">复制我写的六个函数</button></div>`);
+  const old = load(), box = $('code');
+  const codes = TASKS.map((t) => old[t.name]?.code ?? starter(t)), won = TASKS.map((t) => Boolean(old[t.name]?.won));
+  const tips = TASKS.map(() => 0), results = TASKS.map(() => null);
+  let q = Math.max(0, won.indexOf(false)), busy = false;
+  const keep = () => save(Object.fromEntries(TASKS.map((t, i) => [t.name, { code: codes[i], won: won[i] }])));
+
+  const py = python((s, k) => {
+    if (s === 'failed') busy = false;
+    $('state').textContent = s === 'loading' ? (k < 1 ? `正在请 Python 过来…… ${Math.round(k * 100)}%` : 'Python 到了，正在热身……') : s === 'failed' ? 'Python 没请过来，可能是网络断了。再点一次“运行”试试。' : '';
+    $('state').className = `note ${s === 'failed' ? 'bad' : ''}`;
+    buttons();
+  });
 
   const pips = TASKS.map((t, i) => make('pip', '', () => { q = i; draw(); }));
   $('pips').append(...pips);
+  const type = (text) => {
+    box.focus();
+    box.setRangeText(text, box.selectionStart, box.selectionEnd, 'end');
+    box.dispatchEvent(new Event('input'));
+  };
+  $('keys').append(...KEYS.map((k) => {
+    const b = make('key', esc(k), () => type(k));
+    b.addEventListener('pointerdown', (e) => e.preventDefault()); // 别让输入框失去焦点，手机键盘才不会收起来
+    return b;
+  }));
 
-  function result() {
-    const t = TASKS[q], got = run(t, picks[q]), want = wanted(t);
-    $('tests').innerHTML = got.map((r, i) => {
-      const input = inputOf(t.tests[i]);
-      return `<div class="test ${r.ok ? 'ok' : 'no'}"><p><b>${r.ok ? '✓' : '✗'}</b> ${t.tests[i].say}${i ? `　<code>${esc(JSON.stringify(input).replaceAll(',', ', '))}</code>` : ''}</p>${r.ok ? ''
-        : `<dl><dt>你的</dt><dd>${r.error ? `<span class="errline">${esc(r.error)}</span>` : r.method ? '<span class="errline">&lt;built-in method sum …&gt;</span>' : `${picture(r.value, 'mine')}<small>${shapeText(r)}</small>`}</dd><dt>应该是</dt><dd>${picture(want[i].value, 'hit')}<small>${shapeText(want[i])}</small></dd></dl>`}</div>`;
-    }).join('');
-    const ok = passed(t, picks[q]);
-    $('note').className = `note ${ok ? 'good' : 'bad'}`;
-    $('note').textContent = ok ? (won.every(Boolean) ? '六个都通过了！' : '两道测试都过了！') : hint(t, picks[q]);
-    const left = won.findIndex((w) => !w);
-    $('next').hidden = !ok || left < 0;
-    const after = won.findIndex((w, i) => !w && i > q);
-    $('next').textContent = '下一个';
-    $('next').onclick = () => { q = after < 0 ? left : after; draw(); };
+  const fit = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight + 2}px`; }; // 写多少行就多高
+  function buttons() {
+    $('go').disabled = busy;
+    $('go').textContent = busy ? '在跑了……' : '运行';
+    $('hint').hidden = tips[q] > 1;
+    $('hint').textContent = tips[q] ? '看答案' : '给点提示';
   }
-  function draw() {
-    const t = TASKS[q], mine = picks[q], input = inputOf(t.tests[0]), want = wanted(t)[0], ready = mine.every((p) => p != null);
+  function show() {
+    const t = TASKS[q], r = results[q], ok = r && passed(r);
+    const said = (e) => `<span class="errline">${esc(e.error)}${e.line ? `（第 ${e.line} 行）` : ''}</span>`;
+    const got = (x) => (x.error ? said(x) : x.none ? '<span class="errline">None</span>' : x.method || x.text ? `<span class="errline">${esc(x.method || x.text)}</span>` : `${x.value == null ? '' : picture(x.value, 'mine')}<small>${shapeText(x)}</small>`);
+    $('tests').innerHTML = !r || r.slow ? '' : r.error ? `<p>${said(r)}</p>` : (r.tests ?? []).map((x, i) => {
+      const { say, input, want } = t.tests[i];
+      return `<div class="test ${x.ok ? 'ok' : 'no'}"><p><b>${x.ok ? '✓' : '✗'}</b> ${say}${i ? `　<code>${esc(JSON.stringify(input).replaceAll(',', ', '))}</code>` : ''}</p>${x.ok ? '' : `<dl><dt>你的</dt><dd>${got(x)}</dd><dt>应该是</dt><dd>${picture(want.value, 'hit')}<small>${shapeText(want)}</small></dd></dl>`}</div>`;
+    }).join('') + (r.printed ? `<div class="test"><p>你 print 的</p><pre class="fn">${esc(r.printed)}</pre></div>` : '');
+    $('note').className = `note ${ok ? 'good' : 'bad'}`;
+    $('note').textContent = !r ? '' : r.slow ? '跑了 8 秒还没完，我把它停了。是不是写了个停不下来的循环？' : !ok ? why(t, r) : won.every(Boolean) ? '六个都是你自己写出来的！' : '两道测试都过了！';
+    $('next').hidden = !ok || won.every(Boolean);
+    $('copy').hidden = !won.every(Boolean);
+    $('copy').textContent = '复制我写的六个函数';
+  }
+  function tip() {
+    $('tip').innerHTML = tips[q] ? `<p>${esc(TASKS[q].hint)}</p>${tips[q] > 1 ? `<pre class="fn">${esc(solution(TASKS[q]))}</pre><p>看懂以后，自己敲一遍。写法不止这一种，能过就行。</p>` : ''}` : '';
+  }
+  function marks() {
     pips.forEach((b, i) => {
       b.textContent = won[i] ? '✓' : i + 1;
       b.className = `pip ${won[i] ? 'won' : ''}`;
       b.setAttribute('aria-pressed', String(i === q));
       b.setAttribute('aria-label', `第 ${i + 1} 个：${TASKS[i].ask}${won[i] ? '，已通过' : ''}`);
     });
+  }
+  function draw() {
+    const t = TASKS[q], { input, want } = t.tests[0];
+    marks();
     $('ask').textContent = t.ask;
     $('io').innerHTML = `<figure><figcaption>给你 ${t.arg} <b>${formatShape(shapeOf(input))}</b></figcaption>${picture(input, '')}</figure><figure><figcaption>要得到 <b>${shapeText(want)}</b></figcaption>${picture(want.value, 'hit')}</figure>`;
-    $('code').innerHTML = `def ${t.name}(${t.arg}):\n    return <i>${esc(fill(t, mine))}</i>`;
-    $('blanks').replaceChildren(...t.blanks.map((b, k) => {
-      const row = document.createElement('div');
-      row.className = 'blank';
-      row.innerHTML = `<span class="dim">${b.ask}</span>`;
-      row.append(...b.options.map((o, i) => {
-        const el = make('btn code', esc(o.replace(/^, /, '')) || '不写', () => {
-          mine[k] = i;
-          tested[q] = false;
-          draw();
-          $('blanks').children[k].querySelectorAll('button')[i].focus();
-        });
-        el.setAttribute('aria-pressed', String(mine[k] === i));
-        return el;
-      }));
-      return row;
-    }));
-    $('go').textContent = ready ? '跑测试' : '先把空填满';
-    $('go').disabled = !ready;
-    $('go').hidden = tested[q];
-    $('tests').innerHTML = '';
-    $('note').textContent = '';
-    $('next').hidden = true;
-    if (tested[q]) result();
+    box.value = codes[q];
+    box.setAttribute('aria-label', `写 ${t.name} 的代码`);
+    box.setSelectionRange(box.value.length, box.value.length);
+    fit();
+    tip();
+    show();
+    buttons();
   }
+
+  box.addEventListener('focus', () => { if (py.state === 'off') py.start(); });
+  box.addEventListener('input', () => { codes[q] = box.value; fit(); keep(); });
+  box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) { $('go').click(); return; }
+    const line = box.value.slice(0, box.selectionStart).split('\n').at(-1); // 换行时跟着上一行缩进
+    type(`\n${line.match(/^ */)[0]}${line.trimEnd().endsWith(':') ? '    ' : ''}`);
+  });
   $('go').addEventListener('click', () => {
-    tested[q] = true;
-    if (passed(TASKS[q], picks[q])) won[q] = true;
+    const at = q;
+    busy = true;
+    results[at] = null;
+    show();
+    buttons();
+    py.run(TASKS[at], codes[at], (r) => {
+      busy = false;
+      results[at] = r;
+      if (passed(r)) won[at] = true;
+      keep();
+      marks();
+      if (at === q) show();
+      buttons();
+    });
+  });
+  $('hint').addEventListener('click', () => { tips[q]++; tip(); buttons(); });
+  $('next').addEventListener('click', () => {
+    const after = won.findIndex((w, i) => !w && i > q);
+    q = after < 0 ? won.indexOf(false) : after;
     draw();
   });
-  draw();
-}
-
-// ---------- 六个函数的完整代码 ----------
-function takeaway(root) {
-  const $ = setup(root, `<details><summary>展开看六个函数的完整代码</summary><pre class="fn all">${esc(source())}</pre><button class="btn" id="copy" type="button">复制</button></details>`);
   $('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(source()); $('copy').textContent = '复制好了'; } catch {
-      getSelection().selectAllChildren(root.querySelector('pre'));
-      $('copy').textContent = '已选中，请手动复制';
-    }
+    try { await navigator.clipboard.writeText(bundle(codes)); $('copy').textContent = '复制好了'; } catch { $('copy').textContent = '这个浏览器不让复制'; }
   });
+  draw();
+  return py.stop;
 }
 
-export const mounts = { workshop, takeaway };
+export const mounts = { workshop };

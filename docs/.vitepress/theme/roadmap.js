@@ -25,7 +25,7 @@ export const roadmap = [
           { tag: '1.4', title: '数组变形', sub: '数字不变，换个队形', pic: 'reshape', status: 'done', link: '/01-4-reshape' },
           { tag: '1.5', title: '沿着一个方向算', sub: '把整根香蕉压成一排', pic: 'sum', status: 'done', link: '/01-5-axis' },
           { tag: '1.6', title: '广播', sub: '一个数，调亮整张图', pic: 'add', status: 'done', link: '/01-6-broadcast' },
-          { tag: '1.7', title: '动手写六个小工具', sub: '换你来写，当场跑测试', pic: 'bright', status: 'done', link: '/01-7-practice' }
+          { tag: '1.7', title: '动手写六个小工具', sub: '换你来写，当场运行', pic: 'bright', status: 'done', link: '/01-7-practice' }
         ],
         extra: { tag: '附', title: '零碎但有用的', sub: '列表、排序、拼接，用到再来查', status: 'done', link: '/01-8-extra' }
       },
