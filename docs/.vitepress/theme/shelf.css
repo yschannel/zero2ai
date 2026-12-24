@@ -346,3 +346,67 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .find.auto .cells { height: auto; }
 .az-chapter .nb .ask .off { opacity: 0.45; }
 .az-chapter .nb .tagline { margin-left: 10px; font: 700 16px/1.6 var(--vp-font-family-base); }
+
+/* ---------- 1.5 沿着一个方向算 ---------- */
+.az-chapter .nb .squash { display: block; width: 100%; aspect-ratio: 29 / 27; border-radius: 8px; background: #14120C; }
+.az-chapter .nb .fade { margin: 2px 0 12px; font: 700 18px/1.6 var(--mono); color: var(--dim); }
+.az-chapter .nb .fade b { color: var(--az-green); }
+.az-chapter .nb .fade i { color: var(--on); }
+.az-chapter .nb .fade s { text-decoration-thickness: 2px; }
+.az-chapter .nb .stage .ghost { opacity: 0; }
+.az-chapter .nb .stage.done .ghost { opacity: 0.35; }
+.az-chapter .nb .stage.done .fly { opacity: 0; transition: left 0.6s ease-in, top 0.6s ease-in, opacity 0.2s 0.5s; }
+.az-chapter .nb .stage .sum { opacity: 0; background: var(--az-answer-bg); color: var(--az-answer-fg); transition: opacity 0.25s 0.5s; }
+.az-chapter .nb .stage.done .sum { opacity: 1; }
+.az-chapter .nb .stage:not(.done) .sum { transition: none; }
+.az-chapter .nb .slot.cut { border-style: solid; background: var(--az-shape-bg); text-decoration: line-through; text-decoration-thickness: 2px; opacity: 0.75; }
+.az-chapter .nb .slots .slot { font-size: clamp(20px, 6vw, 26px); }
+.az-chapter .nb .side { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+.az-chapter .nb .side .bk span { width: clamp(36px, 10.5vw, 46px); height: 38px; font-size: 16px; }
+.az-chapter .nb .outcol { display: grid; gap: 4px; }
+.az-chapter .nb .outcol span { display: grid; place-items: center; min-width: 48px; height: 38px; padding: 0 6px; border-radius: 4px; background: var(--az-answer-bg); color: var(--az-answer-fg); font: 700 16px/1 var(--mono); }
+.az-chapter .nb .side:has(.plain) { flex-direction: column; align-items: flex-start; }
+
+/* ---------- 1.6 广播 ---------- */
+.az-chapter .nb .lit { display: grid; gap: 8px; }
+.az-chapter .nb .lit.col { grid-template-columns: 16px minmax(0, 1fr); }
+.az-chapter .nb .lamp { border-radius: 4px; overflow: hidden; background: #14120C; }
+.az-chapter .nb .lit.row .lamp { height: 16px; }
+.az-chapter .nb .lamp svg { display: block; width: 100%; height: 100%; }
+/* 小的铺开：外面一圈是小数组，铺开以后每一格里多一个小标签，最后变成结果 */
+.az-chapter .nb .sp { display: grid; gap: 5px; max-width: 460px; margin: 16px 0 12px; }
+.az-chapter .nb .sp .chip { display: grid; place-items: center; min-width: 52px; height: 34px; padding: 0 5px; border-radius: 6px; background: var(--az-shape-bg); color: var(--on); font: 700 clamp(13px, 3.7vw, 16px)/1 var(--mono); }
+.az-chapter .nb .spc { position: relative; display: grid; place-items: center; align-content: center; gap: 3px; height: 54px; border-radius: 4px; background: var(--cell); font-family: var(--mono); }
+.az-chapter .nb .spc b { font: 700 17px/1 var(--mono); color: var(--az-green); }
+.az-chapter .nb .spc small { position: absolute; opacity: 0; font: 700 12px/1 var(--mono); color: var(--on); }
+.az-chapter .nb .spc em { position: absolute; opacity: 0; font: 700 clamp(13px, 3.8vw, 17px)/1 var(--mono); }
+.az-chapter .nb .sp[data-step='1'] .spc small { position: static; opacity: 1; animation: az-spread 0.3s calc(var(--k) * 0.18s) ease-out both; }
+.az-chapter .nb .sp[data-step='2'] .spc { background: var(--az-answer-bg); }
+.az-chapter .nb .sp[data-step='2'] .spc b { opacity: 0; }
+.az-chapter .nb .sp[data-step='2'] .spc em { opacity: 1; color: var(--az-answer-fg); }
+.az-chapter .nb .sp[data-step='2'] .chip { opacity: 0.45; }
+@keyframes az-spread { from { opacity: 0; transform: translateY(-16px); } }
+.az-chapter .nb .sp.col .spc small { --from: translateX(-20px); }
+.az-chapter .nb .sp.col[data-step='1'] .spc small { animation-name: az-spread-x; }
+@keyframes az-spread-x { from { opacity: 0; transform: translateX(-20px); } }
+/* 两个 shape 上下对齐 */
+.az-chapter .nb .ali { display: grid; justify-content: start; align-items: center; gap: 8px; margin: 16px 0 12px; }
+.az-chapter .nb .ali em { padding-right: 10px; font-style: normal; font-size: 15px; color: var(--dim); }
+.az-chapter .nb .ali span { display: grid; place-items: center; height: 46px; border: 2px solid transparent; border-radius: 8px; background: var(--cell); font: 700 21px/1 var(--mono); }
+.az-chapter .nb .ali .none { background: none; }
+.az-chapter .nb .ali .pad { border: 2px dashed var(--on); background: none; color: var(--on); }
+.az-chapter .nb .ali .grow { border-color: var(--on); color: var(--on); }
+.az-chapter .nb .ali .clash { border-color: var(--az-bad-bd); color: var(--az-bad-fg); }
+.az-chapter .nb .ali .res { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb .errline { font: 600 14px/1.7 var(--mono); color: var(--az-bad-fg); overflow-wrap: anywhere; }
+/* 标准化：每个数一根柱子，负的朝下 */
+.az-chapter .nb .two-rows { display: grid; gap: 18px; max-width: 420px; margin: 16px 0 12px; }
+.az-chapter .nb .two-rows > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; border: 2px solid var(--line); border-radius: 8px; }
+.az-chapter .nb .two-rows span { position: relative; display: grid; justify-items: center; align-content: end; height: 104px; }
+.az-chapter .nb .two-rows b { font: 700 16px/1.5 var(--mono); color: var(--az-green); }
+.az-chapter .nb .bar { position: absolute; bottom: 52px; width: 34px; height: max(2px, calc(var(--h) * 40px)); border-radius: 3px 3px 0 0; background: var(--az-answer-bg); }
+.az-chapter .nb .bar.neg { bottom: auto; top: 52px; height: max(2px, calc(var(--h) * 24px)); border-radius: 0 0 3px 3px; background: var(--az-blue); }
+@media (prefers-reduced-motion: reduce) { .az-chapter .nb .spc small { animation: none !important; } }
+.az-chapter .nb .sp.col .chip { height: auto; }
+.az-chapter .nb .ask + .act { margin-top: 12px; }
+@media (max-width: 480px) { .az-chapter .nb .pairs .btn { min-height: 44px; padding: 0 9px; font-size: 13px; } }

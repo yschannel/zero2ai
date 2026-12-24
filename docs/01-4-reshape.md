@@ -10,7 +10,9 @@ goals:
 prev:
   text: 1.3 筛选和修改
   link: /01-3-masking
-next: false
+next:
+  text: 1.5 沿着一个方向算
+  link: /01-5-axis
 ---
 
 <p class="az-kicker">1.4</p>

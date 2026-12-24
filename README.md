@@ -37,7 +37,7 @@ demos/
   broadcast/
   flatten/                拍扁香蕉，banana.json 是那张 28×24 的数字图
   shelf/                  第 1 章共用的数据、计算和界面小工具，题目在 cases.json
-  array-shape/ indexing/ masking/ reshape/   第 1 章各子页的 demo
+  array-shape/ indexing/ masking/ reshape/ reduce/ broadcast/   第 1 章各子页的 demo
   pixel/                  每节开头的香蕉图，和入口页的小图
   fixtures/               NumPy 生成的参考答案
 drafts/                   不上线的旧稿

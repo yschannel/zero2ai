@@ -22,8 +22,8 @@ export const roadmap = [
           { tag: '1.2', title: '按位置取数', sub: '只裁下香蕉把', pic: 'crop', status: 'done', link: '/01-2-indexing' },
           { tag: '1.3', title: '筛选和修改', sub: '把香蕉从背景里抠出来', pic: 'mask', status: 'done', link: '/01-3-masking' },
           { tag: '1.4', title: '数组变形', sub: '数字不变，换个队形', pic: 'reshape', status: 'done', link: '/01-4-reshape' },
-          { tag: '1.5', title: '沿着一个方向算', sub: '把整根香蕉压成一排', pic: 'sum', status: 'todo' },
-          { tag: '1.6', title: '广播', sub: '从左到右，给整张图加亮', pic: 'add', status: 'todo' }
+          { tag: '1.5', title: '沿着一个方向算', sub: '把整根香蕉压成一排', pic: 'sum', status: 'done', link: '/01-5-axis' },
+          { tag: '1.6', title: '广播', sub: '从左到右，给整张图加亮', pic: 'add', status: 'done', link: '/01-6-broadcast' }
         ]
       },
       { tag: '第 2 章', title: '向量化：softmax 和交叉熵', status: 'todo', link: '/02-vectorize' },

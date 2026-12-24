@@ -124,9 +124,49 @@ reshape = {
     "flat": [list(top.reshape(24, 22).shape), list(top.reshape(-1, 1).shape), list(top.reshape(-1).shape)],
 }
 
+# 1.5 沿着一个方向算
+ones = lambda s: np.ones(s)
+axis_quiz = [((3, 4), 0, False), ((5, 2), 1, False), ((2, 3, 4), 1, False), ((2, 3, 4), -1, False), ((2, 3, 4), (0, 2), False), ((3, 4), 1, True), ((2, 3, 4), 0, True)]
+reduce_ref = {
+    "sum": [m0.sum(axis=0).tolist(), m0.sum(axis=1).tolist(), int(m0.sum())],
+    "mean": m0.mean(axis=1).tolist(),
+    "max": m0.max(axis=1).tolist(),
+    "count": (m0 > 6).sum(axis=1).tolist(),
+    "keep": m0.sum(axis=1, keepdims=True).tolist(),
+    "quiz": [list(ones(s).sum(axis=a, keepdims=k).shape) for s, a, k in axis_quiz],
+    "strike": {"".join(map(str, a)): list(ones((2, 3, 4)).sum(axis=a).shape) for a in [(0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)]},
+    "banana": [list(top.sum(axis=0).shape), list(top.sum(axis=1).shape)],
+}
+
+# 1.6 广播
+sq, raw = np.array([[1, 2], [10, 20]]), np.array([[1, 2, 3], [100, 300, 200]])
+cen = raw - raw.mean(axis=1, keepdims=True)
+light_row, light_col = np.arange(24) // 4, np.arange(22) // 4
+
+
+def fails(f):
+    try:
+        f()
+    except ValueError as e:
+        return str(e).strip()
+
+
+page6 = {
+    "basics": [(m0 + 10).tolist(), (m0 + np.array([10, 20, 30, 40])).tolist(), (m0 + np.array([[100], [200], [300]])).tolist()],
+    "center": (m0 - m0.mean(axis=1, keepdims=True)).tolist(),
+    "trap": [(sq - sq.mean(axis=1)).tolist(), (sq - sq.mean(axis=1, keepdims=True)).tolist()],
+    "standard": [cen.tolist(), (cen / cen.std(axis=1, keepdims=True)).tolist()],
+    "light": [(top + light_row).tolist(), (top + light_col[:, None]).tolist()],
+    "error": fails(lambda: m0 - m0.mean(axis=1)),
+    "which": [fails(lambda: top + light_col), fails(lambda: top + light_col[None, :])],
+}
+pairs6 = [((3, 4), (4,)), ((3, 4), (3,)), ((3, 4), (3, 1)), ((3, 1), (4,)), ((2, 3, 4), (3, 1)),
+          ((5, 4), (4,)), ((5, 4), (5,)), ((5, 4), (5, 1)), ((2, 3), (3, 2)), ((6, 1), (3,)), ((4, 2), (4,)),
+          ((2, 1, 3), (4, 1)), ((2, 4), (2, 2)), ((22, 24), (24,)), ((22, 24), (22,))]
+
 broadcast_cases = []
 pairs = [((3, 4), (3,)), ((3, 4), (3, 1)), ((3, 4), (4,)), ((3, 1), (4,)),
-         ((3, 2), (3,)), ((2, 1, 3), (4, 1)), ((5,), (5,)), ((1,), (3, 4))]
+         ((3, 2), (3,)), ((2, 1, 3), (4, 1)), ((5,), (5,)), ((1,), (3, 4))] + pairs6
 for s1, s2 in pairs:
     try:
         r = list(np.broadcast_shapes(s1, s2))
@@ -135,7 +175,7 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-out = {"numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+out = {"numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)
