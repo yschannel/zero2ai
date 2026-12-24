@@ -16,19 +16,24 @@ onBeforeUnmount(() => { if (cleanup) cleanup() })
   <div class="az-home">
     <section class="az-hero">
       <div class="az-hero-main">
-        <h1 class="az-hero-title">零基础学 <br>AI 底层</h1>
+        <h1 class="az-hero-title">从一根香蕉<br>学 AI 底层</h1>
+        <p class="az-hero-lead">这根香蕉，在 AI 眼里是一堆数字。看懂它们，再不调包，一步步手写出会认香蕉、会说话的模型。</p>
         <div class="az-actions">
-          <a class="az-btn is-primary" href="#map">进入学习地图 ↓</a>
+          <a class="az-btn is-primary" :href="withBase('/01-numpy')">从第 1 章开始 →</a>
+          <a class="az-btn" href="#map">看看路线 ↓</a>
         </div>
+        <p class="az-hero-need">会写循环、学过求导，就能开始</p>
       </div>
       <div ref="banana" class="az-banana" role="img" aria-label="一根黄香蕉，从尾巴开始碎成像素方块，再化成往下滴的绿色数字"></div>
     </section>
 
+    <LearningMap />
+
     <section class="az-about">
       <div class="az-zero">
-        <h2 class="az-zero-title">如何定义“零基础”？</h2>
-        <p class="az-zero-array"><span class="az-zero-name">零基础</span> = <span class="az-g">[1, 1, <span class="az-zero-off">0, 0</span>]</span></p>
-        <p class="az-zero-legend">1 = 需要，0 = 不需要</p>
+        <h2 class="az-zero-title">需要先会什么？</h2>
+        <p class="az-zero-array"><span class="az-zero-name">你</span> = <span class="az-g">[1, 1, <span class="az-zero-off">0, 0</span>]</span></p>
+        <p class="az-zero-legend">1 = 需要，0 = 不会也行</p>
         <ul class="az-zero-list">
           <li><b>1</b><span>能用一种编程语言写出循环和函数</span></li>
           <li><b>1</b><span>学过微积分和线性代数<small>导数、偏导数、矩阵乘法；忘了大半也没关系，用到时会从头讲</small></span></li>
@@ -50,7 +55,5 @@ onBeforeUnmount(() => { if (cleanup) cleanup() })
         <a class="az-card-link" href="https://github.com/yschannel" target="_blank" rel="noopener">找到我 →</a>
       </aside>
     </section>
-
-    <LearningMap />
   </div>
 </template>

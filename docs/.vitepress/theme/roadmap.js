@@ -12,7 +12,7 @@ export const roadmap = [
   {
     short: '地基',
     title: '地基：从 NumPy 到手写回归',
-    sub: 'NumPy、向量化、梯度、最大似然，最后不调包写出线性回归和逻辑回归',
+    sub: '把香蕉变成数字，最后不调包，训练出一个会认香蕉的模型',
     status: 'doing',
     items: [
       {
@@ -35,7 +35,7 @@ export const roadmap = [
   {
     short: '神经网络',
     title: '手搓神经网络',
-    sub: '写一个能自动求导的小引擎，用它训练一个小的多层网络',
+    sub: '写一个会自己求导的小引擎，让模型学会拼出 banana',
     status: 'todo',
     items: [
       { tag: '1', title: '自动求导引擎 micrograd', status: 'todo' },
@@ -46,7 +46,7 @@ export const roadmap = [
   {
     short: 'Transformer',
     title: 'Transformer',
-    sub: '读懂注意力机制，自己实现一个能生成文本的小 Transformer',
+    sub: '读懂注意力，让模型能接着你的话往下写',
     status: 'todo',
     items: [
       { tag: '1', title: '注意力机制', status: 'todo' },
@@ -57,7 +57,7 @@ export const roadmap = [
   {
     short: '语言模型',
     title: '从零做语言模型',
-    sub: '分词、架构、GPU 与并行、扩展规律、数据、后训练',
+    sub: '从分词到后训练，造出一个能陪你聊天的 banana',
     status: 'todo',
     items: [
       { tag: '1', title: '分词', status: 'todo' },
