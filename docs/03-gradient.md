@@ -3,7 +3,7 @@ title: 梯度和数值梯度检验
 pageClass: az-chapter
 aside: false
 prev:
-  text: 向量化：softmax 和交叉熵
+  text: 认出香蕉
   link: /02-vectorize
 next: false
 ---

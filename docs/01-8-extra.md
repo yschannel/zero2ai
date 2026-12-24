@@ -6,7 +6,9 @@ aside: false
 prev:
   text: 1.7 动手写六个小工具
   link: /01-7-practice
-next: false
+next:
+  text: "第 2 章 认出香蕉"
+  link: /02-vectorize
 ---
 
 <p class="az-kicker">第 1 章 · 附</p>

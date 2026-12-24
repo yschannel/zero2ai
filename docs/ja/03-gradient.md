@@ -3,7 +3,7 @@ title: "勾配と数値勾配チェック"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "ベクトル化：softmax と交差エントロピー"
+  text: "バナナを見分ける"
   link: /ja/02-vectorize
 next: false
 ---

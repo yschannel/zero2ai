@@ -20,6 +20,7 @@ npm run docs:build   # 构建，结束前必须跑通
 - `docs/`：页面。`docs/.vitepress/theme/` 是主题和组件，`roadmap.js` 是首页学习地图的数据，`progress.js` 管读者进度（只存浏览器，按目标的原文记，改了 `goals` 的文字旧勾就作废）。
 - `demos/<名字>/`：每个交互 demo 一个目录。`math.js` 只做纯计算，`view.js` 只管界面，导出 `mount(el)` 并返回清理函数。demo 不依赖 Vue，由 `Demo.vue` 挂载。
 - 第 1 章的 demo 按页分目录（`array-shape`、`indexing`、`masking`），一个 `view.js` 导出 `mounts = { 名字: mount }`，页面里写 `<Demo name="indexing/find" />`。共用的数据和计算在 `demos/shelf/math.js`，界面小工具在 `demos/shelf/dom.js`，样式在 `theme/shelf.css`（都写在 `.nb` 下面）。题目写在 `demos/shelf/cases.json`，`make_reference.py` 会用 NumPy 把每题跑一遍当答案，加题后要重新生成。
+- 第 2 章起也按页分目录：2.1 是 `demos/nearest/`，题目在它自己的 `cases.json`，苹果和樱桃在 `fruits.json`（22×24，和香蕉一样大）。四格小图用 `.four`，底色就是亮度。
 - 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
 - `demos/practice/`（1.7）：读者手写代码，在浏览器里用 Pyodide 跑真的 NumPy。`worker.mjs` 在后台线程里跑，`check.py` 负责对答案，`math.js` 的 `why()` 把报错翻成一句人话。Python 的文件由 `scripts/copy-python.mjs` 从 npm 包和 `vendor/python/` 复制到 `docs/public/py/`（不进仓库）。测试用同一份 `check.py`，加题要补上“写错会怎样”的用例。
 - 往回翻：`theme/lookback.js` 和 `Lookback.vue` 会记下读者从哪一段离开，屏幕底下给一个“回到 1.7 刚才的位置”。正文里提到前面讲过的内容，要链接到那一小节（`/01-3-masking#自己列一张单子`），不要只写“1.3 说过”；改了小节标题，测试会提醒哪些链接断了。
@@ -70,7 +71,8 @@ npm run docs:build   # 构建，结束前必须跑通
 - 每道题、每张图都要自带条件：用到的数组长什么样、shape 是多少，写在旁边，不能让读者往回翻。
 - 图里出现 shape 时，一律写成 `(3, 4)` 的样子，带括号和逗号，不要拆成单独的方块。
 - 三维数组统一画成大书柜里上下套几个小书柜：`(2, 3, 4)` 是 2 个小书柜，每个是一张 `(3, 4)` 的表。不要只靠缝隙分组。
-- 第 1 章由 banana（一个 AI）用“我”的口气讲，比喻是带格子的书柜。踩坑的地方用 `<Kagami>` 让他本人插话。
+- 第 1、2 章由 banana（一个 AI）用“我”的口气讲，比喻是带格子的书柜。踩坑的地方用 `<Kagami>` 让他本人插话。
+- 小测答完才给解释，紧跟在后面的正文不能把答案说出来。
 - 结尾用 `<Learned />`，内容来自 frontmatter 的 `goals`，打的勾会让首页的小香蕉往下滑。
 
 ## 写作规矩（重要）

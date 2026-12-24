@@ -21,7 +21,8 @@ npm run docs:build   # 构建一遍，确认没有报错
 docs/
   index.md                首页（内容在 theme/components/HomePage.vue）
   01-numpy.md             第 1 章入口，子页是 01-1、01-2、01-3……
-  02 ~ 05                 占位页，写好一章替换一章
+  02-vectorize.md         第 2 章入口，子页是 02-1……
+  03 ~ 05                 占位页，写好一章替换一章
   en/ ja/                 英语、日语页面（机器翻译），和上面的中文页一一对应
   public/                 头像、图标
   .vitepress/
@@ -40,6 +41,7 @@ demos/
   flatten/                拍扁香蕉，banana.json 是那张 28×24 的数字图
   shelf/                  第 1 章共用的数据、计算和界面小工具，题目在 cases.json
   array-shape/ indexing/ masking/ reshape/ reduce/ broadcast/   第 1 章各子页的 demo
+  nearest/                2.1 的 demo
   pixel/                  每节开头的香蕉图，和入口页的小图
   i18n/                   互动图文字的英日译文，和三种语言对不对得上的测试
   fixtures/               NumPy 生成的参考答案

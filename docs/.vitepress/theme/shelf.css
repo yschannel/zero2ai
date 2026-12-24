@@ -25,6 +25,7 @@
 .az-def dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; font-size: 17px; line-height: 1.8; }
 .az-def dt { font-weight: 800; }
 .az-def dd { margin: 0; }
+.az-chapter .vp-doc .az-def dd p { margin: 0; font-size: inherit; line-height: inherit; }
 /* 手机上词条名和解释上下排，免得解释被挤成窄窄一条 */
 @media (max-width: 480px) {
   .az-def dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -486,3 +487,50 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .menu ~ .plain { padding: 0; margin: 12px 0 8px; }
 .az-chapter .nb .plain .blank1 { background: none; }
 .az-chapter .nb .menu ~ .btn { margin-top: 10px; }
+
+/* ---------- 2.1 比一比，谁最像 ---------- */
+.az-chapter .nb.draw-near { max-width: 420px; }
+.az-chapter .nb .pad { display: block; width: 100%; aspect-ratio: 24 / 22; border-radius: 8px; background: #14120C; cursor: crosshair; touch-action: none; }
+.az-chapter .nb .known { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: center; }
+.az-chapter .nb .known > div { padding: 6px 6px 8px; border: 2px solid transparent; border-radius: 10px; }
+.az-chapter .nb .known b, .az-chapter .nb .known span { display: block; min-height: 1.6em; font-size: 15px; line-height: 1.6; }
+.az-chapter .nb .known b { margin-top: 6px; }
+.az-chapter .nb .known span { font-family: var(--mono); color: var(--dim); }
+.az-chapter .nb .known .near { border-color: var(--az-answer-bg); background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb .known .near span { color: inherit; }
+/* 四格小图和它的算式：左边代码，右边格子 */
+.az-chapter .nb .four { display: flex; gap: 4px; }
+.az-chapter .nb .four span, .az-chapter .nb .end { display: grid; place-items: center; width: 44px; height: 38px; border-radius: 4px; background: var(--cell); color: var(--az-green); font: 700 17px/1 var(--mono); }
+.az-chapter .nb .dimmed { opacity: 0.45; }
+.az-chapter .nb.calc code { padding: 0; background: none; font: 600 clamp(14px, 3.9vw, 17px)/1.4 var(--mono); color: var(--vp-c-text-1); }
+.az-chapter .nb.calc .ln { display: grid; grid-template-columns: 7.4em auto; align-items: center; justify-content: start; margin: 8px 0; }
+.az-chapter .nb.calc .ln.wait { visibility: hidden; }
+.az-chapter .nb.calc .act + div { margin: 16px 0 12px; }
+.az-chapter .nb.calc .two { min-height: 2.8em; margin-top: 12px; }
+.az-chapter .nb.calc .many + .note { min-height: 5.4em; }
+.az-chapter .nb .many { display: grid; justify-items: start; gap: 6px; margin: 4px 0 12px; }
+.az-chapter .nb .many hr { width: 100%; max-width: 300px; margin: 6px 0; border: 0; border-top: 1px solid var(--az-line); }
+.az-chapter .nb .many .r { display: grid; grid-template-columns: 1.4em auto auto; align-items: center; gap: 0 10px; padding: 4px 6px; border: 2px solid transparent; border-radius: 10px; text-align: left; }
+.az-chapter .nb .many .near { border-color: var(--az-answer-bg); }
+.az-chapter .nb .many .end { width: auto; min-width: 52px; padding: 0 6px; }
+.az-chapter .nb .many .pickme .end:empty { visibility: hidden; }
+.az-chapter .nb .many .pickme:not(:disabled) { border-color: var(--line); }
+.az-chapter .nb .many .pickme:not(:disabled):hover { border-color: var(--on); }
+.az-chapter .nb .many .right { border-color: var(--az-ok-bd); }
+.az-chapter .nb .many .wrong { border-color: var(--az-bad-bd); }
+/* 两格的图是平面上的一个点。横着是蓝色，竖着是紫色，距离是黄色 */
+.az-chapter .nb .xy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px; margin-bottom: 14px; }
+.az-chapter .nb .plane { display: block; flex: 0 1 380px; width: 100%; height: auto; touch-action: none; cursor: pointer; }
+.az-chapter .nb .plane text { font: 600 14px/1 var(--mono); fill: var(--dim); }
+.az-chapter .nb .plane .grid path { stroke: var(--az-line); stroke-width: 1px; }
+.az-chapter .nb .plane .nm { font-size: 20px; font-weight: 700; fill: var(--vp-c-text-1); }
+.az-chapter .nb .plane circle { fill: var(--vp-c-text-1); }
+.az-chapter .nb .plane circle.b { fill: var(--on); }
+.az-chapter .nb .plane :is(.hx, .hy, .hd) { fill: none; stroke-width: 3px; }
+.az-chapter .nb .plane .hx { stroke: var(--az-blue); }
+.az-chapter .nb .plane .hy { stroke: var(--on); }
+.az-chapter .nb .plane .hd { stroke: var(--az-marker); stroke-width: 4px; }
+.az-chapter .nb .twos { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.az-chapter .nb .twos > div { display: flex; align-items: center; gap: 12px; }
+.az-chapter .nb .twos code { padding: 0; background: none; font: 700 18px/1 var(--mono); color: var(--vp-c-text-1); }
+@media (min-width: 641px) { .az-chapter .nb .twos { flex-direction: column; } }

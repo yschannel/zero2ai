@@ -212,7 +212,23 @@ extra = {
     "zeros": str(np.zeros(3)), "mixed": str(np.array([1, 2, 3.5])), "comma": [type((4)).__name__, type((4,)).__name__],
 }
 
-out = {"extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.1 比一比，谁最像
+near_dir = root / "demos" / "nearest"
+near = json.loads((near_dir / "cases.json").read_text(encoding="utf-8"))
+fruits = json.loads((near_dir / "fruits.json").read_text(encoding="utf-8"))
+known = np.stack([top.reshape(-1), np.array(fruits["apple"]).reshape(-1), np.array(fruits["cherry"]).reshape(-1)])
+dist = lambda X, x: np.sqrt(((X - x) ** 2).sum(axis=1))
+nx, nb, nX = np.array(near["x"]), np.array(near["other"]), np.array(near["X"])
+steps = [nX - nx, (nX - nx) ** 2, ((nX - nx) ** 2).sum(axis=1), dist(nX, nx)]
+nearest = {
+    "cancel": int((nx - nb).sum()), "pair": float(np.sqrt(((nx - nb) ** 2).sum())),
+    "steps": [v.tolist() for v in steps], "shapes": [list(v.shape) for v in steps], "argmin": int(steps[-1].argmin()),
+    "quiz": [{"d": dist(np.array(q["X"]), np.array(q["x"])).tolist(), "best": int(dist(np.array(q["X"]), np.array(q["x"])).argmin())} for q in near["quiz"]],
+    "knownShape": list(known.shape), "between": [dist(known, row).tolist() for row in known],
+    "noMethod": message(lambda: steps[2].sqrt()),
+}
+
+out = {"nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

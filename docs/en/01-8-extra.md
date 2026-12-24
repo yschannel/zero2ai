@@ -6,7 +6,9 @@ aside: false
 prev:
   text: 1.7 Write six little tools yourself
   link: /en/01-7-practice
-next: false
+next:
+  text: "Chapter 2: Spotting the banana"
+  link: /en/02-vectorize
 ---
 
 <p class="az-kicker">Chapter 1 · Extra</p>

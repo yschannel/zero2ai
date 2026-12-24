@@ -6,7 +6,9 @@ aside: false
 prev:
   text: 1.7 小さな道具を6つ書いてみる
   link: /ja/01-7-practice
-next: false
+next:
+  text: "第2章 バナナを見分ける"
+  link: /ja/02-vectorize
 ---
 
 <p class="az-kicker">第1章 · 付録</p>

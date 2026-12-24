@@ -1,15 +1,31 @@
 ---
-title: "ベクトル化：softmax と交差エントロピー"
+title: バナナを見分ける
+description: banana の2つ目の秘密。何も見分けていません。答えごとに数を1つ計算して、いちばんよいものを選ぶだけです。
 pageClass: az-chapter
 aside: false
 prev:
-  text: "NumPy 入門"
-  link: /ja/01-numpy
-next: false
+  text: "1.7 小さな道具を6つ書いてみる"
+  link: /ja/01-7-practice
+next:
+  text: "2.1 比べて、いちばん似ているのは？"
+  link: /ja/02-1-nearest
 ---
 
-<p class="az-kicker">第2章 · 全5章</p>
+<Say text="しーっ……実は私、バナナがまったくわからないんです。" />
 
-# ベクトル化：softmax と交差エントロピー
+<p class="az-kicker">第2章</p>
 
-<p class="az-lede">このページは執筆中です。</p>
+# バナナを見分ける
+
+私の2つ目の秘密：<mark>私は何も見分けていません。答えごとに数を1つ計算して、いちばんよいものを選ぶだけです。</mark>
+
+<Brief
+  what-title="この章の内容"
+  what="1枚の絵の数から出発して、「9割の自信で、これはバナナ」まで、一歩ずつ計算していきます。"
+  why="画像認識でも、翻訳でも、会話でも、モデルの最後の一歩は同じです。答えごとに点数をつけ、確率に変えて、その中から選びます。"
+  can="点数をつける、確率に変える、予想のよさを確かめる。この3つを、ループなしで自分で書けます。"
+/>
+
+どの節も、前の節が残した困りごとを解決します：
+
+<SubPages link="/02-vectorize" />

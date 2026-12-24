@@ -3,7 +3,7 @@ title: "Gradients and numerical gradient checking"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "Vectorization: softmax and cross-entropy"
+  text: "Spotting the banana"
   link: /en/02-vectorize
 next: false
 ---

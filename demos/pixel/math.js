@@ -1,5 +1,6 @@
 // 第 1 章每节开头那根香蕉：同一张数字图，裁、抠、换队形、压扁、加亮。只做计算。
 import img from '../flatten/banana.json';
+import { apple } from '../nearest/fruits.json';
 
 /** 和 1.5 拍扁的是同一根香蕉，只裁掉下面的空行。 */
 export const BANANA = img.slice(0, 22);
@@ -61,6 +62,7 @@ export function thumb(name) {
     return svg(Array(3).fill(s.map((n) => (n * 9) / top))); // 只有一排，画粗一点才看得见
   }
   if (name === 'bright') return svg(brighten(BANANA));
+  if (name === 'compare') return svg([...BANANA.map((row, y) => [...row, 0, 0, ...apple[y]])]);
   if (name === 'add') return svg(addAll(BANANA, 3));
   return svg(BANANA);
 }
