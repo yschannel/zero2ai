@@ -508,7 +508,8 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb.calc .many + .note { min-height: 5.4em; }
 .az-chapter .nb .many { display: grid; justify-items: start; gap: 6px; margin: 4px 0 12px; }
 .az-chapter .nb .many hr { width: 100%; max-width: 300px; margin: 6px 0; border: 0; border-top: 1px solid var(--az-line); }
-.az-chapter .nb .many .r { display: grid; grid-template-columns: 1.4em auto auto; align-items: center; gap: 0 10px; padding: 4px 6px; border: 2px solid transparent; border-radius: 10px; text-align: left; }
+/* 能点的那几排是按钮，默认字号小一号，列宽会跟着窄：字号写死，和 x 那排才对得齐 */
+.az-chapter .nb .many .r { display: grid; font-size: 16px; grid-template-columns: 1.4em auto auto; align-items: center; gap: 0 10px; padding: 4px 6px; border: 2px solid transparent; border-radius: 10px; text-align: left; }
 .az-chapter .nb .many .near { border-color: var(--az-answer-bg); }
 .az-chapter .nb .many .end { width: auto; min-width: 52px; padding: 0 6px; }
 .az-chapter .nb .many .pickme .end:empty { visibility: hidden; }
@@ -575,3 +576,6 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .mrow small { grid-column: 2 / -1; font: 600 13px/1.5 var(--mono); color: var(--dim); }
 .az-chapter .nb .mrow .lane { grid-column: 1 / -1; }
 .az-chapter .nb .lane .over { background: var(--az-bad-bd); }
+@media (max-width: 480px) { .az-chapter .nb:is(.pick-shape, :has(.mems)) :is(.guess, .codes) .btn { padding-inline: 10px; } } /* 内存图的三个按钮排一行，小测的选项最多两行 */
+/* 窄屏上选项多半要排两行。位置先占住，换到选项短的题，下面的按钮才不会跳 */
+@media (max-width: 540px) { .az-chapter .nb.pick-shape .guess { min-height: 104px; align-content: start; } }
