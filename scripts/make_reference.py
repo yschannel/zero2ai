@@ -2,6 +2,7 @@
 
 用法：python scripts/make_reference.py
 """
+import itertools
 import json
 from pathlib import Path
 
@@ -173,7 +174,66 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-out = {"numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 1.7 动手练习：每种拼法都真的跑一遍，页面直接显示这里的结果
+def show(v):
+    if callable(v):
+        return {"method": True}
+    v = np.asarray(v)
+    return {"shape": list(v.shape), "value": v.tolist()}
+
+
+practice_dir = root / "demos" / "practice"
+practice = json.loads((practice_dir / "cases.json").read_text(encoding="utf-8"))
+practice_results, practice_code = {}, {}
+for t in practice["tasks"]:
+    runs = {}
+    for picks in itertools.product(*(range(len(b["options"])) for b in t["blanks"])):
+        words = [b["options"][i] for b, i in zip(t["blanks"], picks)]
+        if t["name"] == "above_mean":
+            words = [words[0].split()[0], words[1], words[0].split()[1]]
+        code = t["code"].format(*words).replace("(, ", "(")
+        got = []
+        for test in t["tests"]:
+            value = np.array(practice["x"] if test["input"] == "x" else test["input"])
+            try:
+                got.append(show(eval(code, {"np": np, t["arg"]: value})))
+            except (TypeError, ValueError, IndexError) as e:
+                got.append({"error": f"{type(e).__name__}: {str(e).strip()}"})
+        runs[",".join(map(str, picks))] = got
+        practice_code[f"{t['name']} {','.join(map(str, picks))}"] = code
+    best = runs[",".join(map(str, t["answer"]))]
+    practice_results[t["name"]] = {k: [{"ok": g == b, **g} for g, b in zip(v, best)] for k, v in runs.items()}
+(practice_dir / "results.json").write_text(json.dumps(practice_results, ensure_ascii=False), encoding="utf-8")
+
+
+# 附录
+def message(f):
+    try:
+        f()
+    except Exception as e:
+        return f"{type(e).__name__}: {e}"
+
+
+lol = [[1, 2, 3], [4, 5, 6]]
+a5, l5 = np.array([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]
+a5[1:4][0] = 99
+lb = l5[1:4]
+lb[0] = 99
+s3 = np.array([30, 10, 20])
+extra = {
+    "listIndex": message(lambda: lol[1, 2]), "arrayIndex": int(np.array(lol)[1, 2]),
+    "arrayAfter": a5.tolist(), "listAfter": l5,
+    "listReshape": message(lambda: lol.reshape(3, 2)), "arrayReshape": np.array(lol).reshape(3, 2).tolist(),
+    "sorted": np.sort(s3).tolist(), "argsort": np.argsort(s3).tolist(), "inplace": s3.copy().sort(),
+    "joined": np.concatenate((np.array([1, 2, 3]), np.array([4, 5, 6]))).tolist(),
+    "orderC": np.arange(6).reshape(2, 3).tolist(), "orderF": np.arange(6).reshape(2, 3, order="F").tolist(),
+    "contiguous": [bool(v.flags["C_CONTIGUOUS"]) for v in (np.arange(6)[::2], np.arange(6)[::2].copy())],
+    "shares": [bool(np.shares_memory(s3, s3[:2])), bool(np.shares_memory(s3, s3[:2].copy()))],
+    "notCallable": message(lambda: s3(0)),
+    "zeros": str(np.zeros(3)), "mixed": str(np.array([1, 2, 3.5])), "comma": [type((4)).__name__, type((4,)).__name__],
+}
+
+out = {"practiceCode": practice_code, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

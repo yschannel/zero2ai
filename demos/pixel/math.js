@@ -60,6 +60,7 @@ export function thumb(name) {
     const s = sumRows(BANANA), top = Math.max(...s);
     return svg(Array(3).fill(s.map((n) => (n * 9) / top))); // 只有一排，画粗一点才看得见
   }
+  if (name === 'bright') return svg(brighten(BANANA));
   if (name === 'add') return svg(addAll(BANANA, 3));
   return svg(BANANA);
 }

@@ -9,7 +9,7 @@ defineProps({ screenMenu: { type: Boolean, default: false } })
 
 const route = useRoute()
 const path = computed(() => route.path.replace(/\.html$/, ''))
-const isHere = (it) => canRead(it) && [it, ...(it.children ?? []).filter(canRead)].some((p) => withBase(p.link) === path.value)
+const isHere = (it) => canRead(it) && [it, ...[...(it.children ?? []), it.extra ?? {}].filter(canRead)].some((p) => withBase(p.link) === path.value)
 
 const root = ref(null)
 const button = ref(null)

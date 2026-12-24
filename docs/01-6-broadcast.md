@@ -10,7 +10,9 @@ goals:
 prev:
   text: 1.5 沿着一个方向算
   link: /01-5-axis
-next: false
+next:
+  text: 1.7 动手写六个小工具
+  link: /01-7-practice
 ---
 
 <p class="az-kicker">1.6</p>
@@ -96,4 +98,4 @@ next: false
 
 <Learned />
 
-第 1 章到这里就讲完了。现在给你一张图，你能裁、能抠、能换队形、能压扁，还能调亮。可是，怎么从一堆数字里看出来，这是一根香蕉呢？
+六节课都讲完了。不过一直是我在算，你在看。要是换你来写呢？

@@ -427,3 +427,49 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .minus { font: 700 26px/1 var(--mono); color: var(--dim); }
 .az-chapter .nb .guess.stack { margin-top: 12px; }
 @media (max-width: 480px) { .az-chapter .nb .minus { width: 100%; } }
+
+/* ---------- 1.7 动手练习、附录 ---------- */
+.vp-doc .az-sub-pic.is-none { background: none; }
+.az-chapter .nb .pips { display: grid; grid-template-columns: repeat(6, minmax(0, 48px)); gap: 6px; }
+.az-chapter .nb .pip { height: 44px; border: 1px solid var(--line); border-radius: 8px; font: 700 16px/1 var(--mono); color: var(--dim); }
+.az-chapter .nb .pip.won { border-color: var(--az-ok-bd); color: var(--az-ok-fg); }
+.az-chapter .nb .pip[aria-pressed='true'] { border-color: var(--on); background: var(--az-shape-bg); color: var(--on); }
+.az-chapter .nb .todo { margin: 18px 0 14px; font-size: clamp(20px, 5.6vw, 24px); line-height: 1.5; font-weight: 700; }
+.az-chapter .nb .io { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px; }
+.az-chapter .nb figure { margin: 0; }
+.az-chapter .nb .io figcaption { margin: 0 0 6px; font-size: 15px; line-height: 1.6; color: var(--dim); }
+.az-chapter .nb .io figcaption b { margin-left: 4px; font-family: var(--mono); color: var(--on); }
+.az-chapter .nb :is(.io, .test) .plain, .az-chapter .nb.sorts .plain { padding: 0; }
+.az-chapter .nb :is(.io, .test) .plain { flex-wrap: wrap; }
+.az-chapter .nb :is(.io, .test) :is(.bk, .plain) span { width: 40px; height: 34px; font-size: 15px; }
+.az-chapter .nb .plain .wideone { width: auto !important; padding: 0 12px; color: var(--dim); }
+.az-chapter .vp-doc .nb pre { margin: 0; background: none; overflow-x: auto; }
+.az-chapter .nb pre.fn { font: 600 clamp(13px, 3.7vw, 17px)/1.8 var(--mono); color: var(--vp-c-text-1); white-space: pre; }
+.az-chapter .nb pre.fn i { color: var(--on); }
+.az-chapter .nb details { margin: 0; }
+.az-chapter .nb #code { white-space: pre-wrap; margin: 20px 0 14px; padding: 12px 14px; border-radius: 8px; background: var(--cell); }
+.az-chapter .nb .blank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.az-chapter .nb .blank .dim { flex: 0 0 7em; }
+.az-chapter .nb .blank .btn { min-width: 52px; min-height: 44px; padding: 0 12px; }
+.az-chapter .nb .tests { display: grid; gap: 14px; }
+.az-chapter .nb .test p { font-size: 16px; line-height: 1.7; }
+.az-chapter .nb .test p b { font-family: var(--mono); }
+.az-chapter .nb .test.ok p b { color: var(--az-ok-fg); }
+.az-chapter .nb .test.no p b { color: var(--az-bad-fg); }
+.az-chapter .nb .test code { padding: 0; background: none; font: 600 14px/1.6 var(--mono); color: var(--dim); }
+.az-chapter .nb .test dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; margin: 8px 0 0; font-size: 15px; }
+.az-chapter .nb .test dt { font-weight: 400; line-height: 34px; color: var(--dim); }
+.az-chapter .nb .test dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; }
+.az-chapter .nb .test small { font: 600 14px/1.6 var(--mono); color: var(--dim); }
+.az-chapter .nb .test .mine { box-shadow: inset 0 0 0 1px var(--az-bad-bd); color: var(--az-bad-fg); }
+.az-chapter .nb .tests + .note:not(:empty) { margin: 12px 0; }
+.az-chapter .nb .tests + .note:empty { min-height: 0; }
+.az-chapter .nb summary { min-height: 44px; font-size: 16px; line-height: 44px; font-weight: 600; color: var(--on); cursor: pointer; }
+.az-chapter .nb details .btn { margin-top: 14px; }
+.az-chapter .nb .vs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 4px 0 12px; }
+.az-chapter .nb .ans { margin-top: 10px !important; font: 600 15px/1.7 var(--mono); color: var(--az-green); white-space: pre-wrap; overflow-wrap: anywhere; }
+.az-chapter .nb .ans.bad { color: var(--az-bad-fg); }
+.az-chapter .nb .given { margin-bottom: 14px; line-height: 1.7; }
+.az-chapter .nb.sorts .codes { margin-top: 18px; }
+.az-chapter .nb.sorts .note { margin-top: 12px; }
+@media (max-width: 560px) { .az-chapter .nb .vs2 { grid-template-columns: minmax(0, 1fr); } .az-chapter .nb .blank .dim { flex-basis: 100%; } }

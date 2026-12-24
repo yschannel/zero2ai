@@ -21,6 +21,8 @@ npm run docs:build   # 构建，结束前必须跑通
 - `demos/<名字>/`：每个交互 demo 一个目录。`math.js` 只做纯计算，`view.js` 只管界面，导出 `mount(el)` 并返回清理函数。demo 不依赖 Vue，由 `Demo.vue` 挂载。
 - 第 1 章的 demo 按页分目录（`array-shape`、`indexing`、`masking`），一个 `view.js` 导出 `mounts = { 名字: mount }`，页面里写 `<Demo name="indexing/find" />`。共用的数据和计算在 `demos/shelf/math.js`，界面小工具在 `demos/shelf/dom.js`，样式在 `theme/shelf.css`（都写在 `.nb` 下面）。题目写在 `demos/shelf/cases.json`，`make_reference.py` 会用 NumPy 把每题跑一遍当答案，加题后要重新生成。
 - 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
+- `demos/practice/`（1.7）：题目在 `cases.json`，每种填法的结果由 `make_reference.py` 用 NumPy 跑出来，写进 `results.json`，页面直接用。改题后重新生成；测试会检查“只有正确的填法能全过”。
+- 一章的附录写在 `roadmap.js` 的 `extra` 里，不算读者进度。
 - `drafts/`：不上线的旧稿。旧的第 1 页在里面，写 1.5、1.6 时可以取用（`axis`、`flatten`、`ShapeAlign`）。
 - `demos/fixtures/numpy-reference.json`：用 `python scripts/make_reference.py` 由 NumPy 生成。新 demo 的计算必须写测试，和 NumPy 的结果对照。
 - 部署：push 到 main 后 `.github/workflows/deploy.yml` 自动测试、构建、发布到 GitHub Pages。base 路径由环境变量 `SITE_BASE` 决定，不要写死仓库名。

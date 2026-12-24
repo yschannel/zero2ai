@@ -28,5 +28,5 @@ it('合并格子以后，画出来的面积不变', () => {
 
 it('每一节的小图都画得出来，而且不重样', () => {
   const pics = roadmap[0].items[0].children.map((p) => thumb(p.pic));
-  expect(new Set(pics).size).toBe(6);
+  expect(new Set(pics).size).toBe(pics.length);
 });

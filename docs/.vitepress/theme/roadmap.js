@@ -6,6 +6,7 @@
 // 能不能点由状态决定：todo 的不能点；开始写了就改成 doing，有 link 就能点进去。
 // short 是曲线下面的短名字。
 // pic 是入口页上那张小图的名字，画法在 demos/pixel/math.js 的 thumb。
+// extra 是一章的附录，跳过不读也行，所以不算进度。
 // children 是一章里的子页，状态规则一样；读者学完几个子页，小香蕉就走这一格的几分之几。
 
 export const roadmap = [
@@ -23,8 +24,10 @@ export const roadmap = [
           { tag: '1.3', title: '筛选和修改', sub: '把香蕉从背景里抠出来', pic: 'mask', status: 'done', link: '/01-3-masking' },
           { tag: '1.4', title: '数组变形', sub: '数字不变，换个队形', pic: 'reshape', status: 'done', link: '/01-4-reshape' },
           { tag: '1.5', title: '沿着一个方向算', sub: '把整根香蕉压成一排', pic: 'sum', status: 'done', link: '/01-5-axis' },
-          { tag: '1.6', title: '广播', sub: '一个数，调亮整张图', pic: 'add', status: 'done', link: '/01-6-broadcast' }
-        ]
+          { tag: '1.6', title: '广播', sub: '一个数，调亮整张图', pic: 'add', status: 'done', link: '/01-6-broadcast' },
+          { tag: '1.7', title: '动手写六个小工具', sub: '换你来写，当场跑测试', pic: 'bright', status: 'done', link: '/01-7-practice' }
+        ],
+        extra: { tag: '附', title: '零碎但有用的', sub: '列表、排序、拼接，用到再来查', status: 'done', link: '/01-8-extra' }
       },
       { tag: '第 2 章', title: '向量化：softmax 和交叉熵', status: 'todo', link: '/02-vectorize' },
       { tag: '第 3 章', title: '梯度和数值梯度检验', status: 'todo', link: '/03-gradient' },

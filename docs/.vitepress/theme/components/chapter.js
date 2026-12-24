@@ -79,11 +79,12 @@ export const Guess = defineComponent({
 export const SubPages = defineComponent({
   props: { link: { type: String, required: true } },
   setup(props) {
-    const pages = roadmap.flatMap((s) => s.items).find((it) => it.link === props.link)?.children ?? []
+    const chapter = roadmap.flatMap((s) => s.items).find((it) => it.link === props.link)
+    const pages = [...(chapter?.children ?? []), ...(chapter?.extra ? [chapter.extra] : [])]
     return () => h('ol', { class: 'az-subs' }, pages.map((p) => h('li', { class: `is-${p.status}` }, [
       h(canRead(p) ? 'a' : 'div', { class: 'az-sub', href: canRead(p) ? withBase(p.link) : undefined }, [
         h('span', { class: 'az-sub-no' }, p.tag),
-        p.pic ? h('span', { class: 'az-sub-pic', innerHTML: thumb(p.pic) }) : null,
+        h('span', { class: `az-sub-pic ${p.pic ? '' : 'is-none'}`, innerHTML: p.pic ? thumb(p.pic) : '' }),
         h('span', { class: 'az-sub-what' }, [h('b', p.title), h('small', p.sub)]),
         h('span', { class: 'az-sub-state' }, p.status === 'done' ? '去读 →' : statusLabel[p.status])
       ])
