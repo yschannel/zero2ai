@@ -103,7 +103,7 @@ describe('英日页面和中文页对得上', async () => {
     it.each(pages)(`${lang}/%s`, (page) => {
       const here = shape(`docs/${lang}/${page}`), there = shape(`docs/${page}`);
       expect(here.same).toEqual({ ...there.same, links: there.same.links.map((l) => linkIn(lang, l)) });
-      expect(here.html.replace(/<pre[\s\S]*?<\/pre>/g, '')).not.toContain('**'); // 没渲染出来的加粗。代码里的 ** 是乘方，不算
+      expect(here.html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '')).not.toContain('**'); // 没渲染出来的加粗。代码里的 ** 是乘方，不算
       if (lang === 'en') expect((here.head + here.html).replace(/(href|id|aria-label)="[^"]*"/g, '')).not.toMatch(CHINESE);
     });
   }

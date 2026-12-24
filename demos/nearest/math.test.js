@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
-import { FLAT_FRUITS, FRUITS, H, KNOWN4, NEW, OTHER, QUIZ, SAMPLES, W, argmin, blank, distance, distances, drawing, minus, square, sum } from './math.js';
+import { FLAT_FRUITS, FRUITS, H, KNOWN4, NEW, QUIZ, SAMPLES, W, argmin, blank, distance, distances, drawing, minus, square, sum } from './math.js';
 
 const r = ref.nearest;
 const near = (a, b) => a.forEach((n, i) => expect(n).toBeCloseTo(b[i], 9));
 
 describe('2.1 的例子和 NumPy 一致', () => {
-  it('直接相加会抵消，平方以后不会', () => expect([sum(minus(NEW, OTHER)), distance(NEW, OTHER)]).toEqual([r.cancel, r.pair]));
+  it('一对图的距离', () => expect(distance(KNOWN4[0], NEW)).toBe(r.pair));
   it('一张和三张一起比，每一步', () => {
     const diff = KNOWN4.map((row) => minus(row, NEW)), sq = diff.map(square);
     expect([diff, sq, sq.map(sum)]).toEqual(r.steps.slice(0, 3));

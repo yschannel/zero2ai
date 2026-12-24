@@ -503,9 +503,6 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .four span, .az-chapter .nb .end { display: grid; place-items: center; width: 44px; height: 38px; border-radius: 4px; background: var(--cell); color: var(--az-green); font: 700 17px/1 var(--mono); }
 .az-chapter .nb .dimmed { opacity: 0.45; }
 .az-chapter .nb.calc code { padding: 0; background: none; font: 600 clamp(14px, 3.9vw, 17px)/1.4 var(--mono); color: var(--vp-c-text-1); }
-.az-chapter .nb.calc .ln { display: grid; grid-template-columns: 7.4em auto; align-items: center; justify-content: start; margin: 8px 0; }
-.az-chapter .nb.calc .ln.wait { visibility: hidden; }
-.az-chapter .nb.calc .act + div { margin: 16px 0 12px; }
 .az-chapter .nb.calc .two { min-height: 2.8em; margin-top: 12px; }
 .az-chapter .nb.calc .many + .note { min-height: 5.4em; }
 .az-chapter .nb .many { display: grid; justify-items: start; gap: 6px; margin: 4px 0 12px; }
@@ -518,19 +515,3 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .many .pickme:not(:disabled):hover { border-color: var(--on); }
 .az-chapter .nb .many .right { border-color: var(--az-ok-bd); }
 .az-chapter .nb .many .wrong { border-color: var(--az-bad-bd); }
-/* 两格的图是平面上的一个点。横着是蓝色，竖着是紫色，距离是黄色 */
-.az-chapter .nb .xy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px; margin-bottom: 14px; }
-.az-chapter .nb .plane { display: block; flex: 0 1 380px; width: 100%; height: auto; touch-action: none; cursor: pointer; }
-.az-chapter .nb .plane text { font: 600 14px/1 var(--mono); fill: var(--dim); }
-.az-chapter .nb .plane .grid path { stroke: var(--az-line); stroke-width: 1px; }
-.az-chapter .nb .plane .nm { font-size: 20px; font-weight: 700; fill: var(--vp-c-text-1); }
-.az-chapter .nb .plane circle { fill: var(--vp-c-text-1); }
-.az-chapter .nb .plane circle.b { fill: var(--on); }
-.az-chapter .nb .plane :is(.hx, .hy, .hd) { fill: none; stroke-width: 3px; }
-.az-chapter .nb .plane .hx { stroke: var(--az-blue); }
-.az-chapter .nb .plane .hy { stroke: var(--on); }
-.az-chapter .nb .plane .hd { stroke: var(--az-marker); stroke-width: 4px; }
-.az-chapter .nb .twos { display: flex; flex-wrap: wrap; gap: 10px 28px; }
-.az-chapter .nb .twos > div { display: flex; align-items: center; gap: 12px; }
-.az-chapter .nb .twos code { padding: 0; background: none; font: 700 18px/1 var(--mono); color: var(--vp-c-text-1); }
-@media (min-width: 641px) { .az-chapter .nb .twos { flex-direction: column; } }

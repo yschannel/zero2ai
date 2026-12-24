@@ -218,10 +218,10 @@ near = json.loads((near_dir / "cases.json").read_text(encoding="utf-8"))
 fruits = json.loads((near_dir / "fruits.json").read_text(encoding="utf-8"))
 known = np.stack([top.reshape(-1), np.array(fruits["apple"]).reshape(-1), np.array(fruits["cherry"]).reshape(-1)])
 dist = lambda X, x: np.sqrt(((X - x) ** 2).sum(axis=1))
-nx, nb, nX = np.array(near["x"]), np.array(near["other"]), np.array(near["X"])
+nx, nX = np.array(near["x"]), np.array(near["X"])
 steps = [nX - nx, (nX - nx) ** 2, ((nX - nx) ** 2).sum(axis=1), dist(nX, nx)]
 nearest = {
-    "cancel": int((nx - nb).sum()), "pair": float(np.sqrt(((nx - nb) ** 2).sum())),
+    "pair": float(np.sqrt(((nX[0] - nx) ** 2).sum())),
     "steps": [v.tolist() for v in steps], "shapes": [list(v.shape) for v in steps], "argmin": int(steps[-1].argmin()),
     "quiz": [{"d": dist(np.array(q["X"]), np.array(q["x"])).tolist(), "best": int(dist(np.array(q["X"]), np.array(q["x"])).argmin())} for q in near["quiz"]],
     "knownShape": list(known.shape), "between": [dist(known, row).tolist() for row in known],

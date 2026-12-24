@@ -1,11 +1,10 @@
 // 2.1 欧氏距离的 demo。在页面里写 <Demo name="nearest/draw" />。
 import { another, make, setup } from '../shelf/dom.js';
 import { cellColor, svg } from '../pixel/math.js';
-import { FLAT_FRUITS, FRUITS, H, KNOWN4, NEW, OTHER, QUIZ, SAMPLES, W, argmin, blank, distances, drawing, minus, square, stroke, sum } from './math.js';
+import { FLAT_FRUITS, FRUITS, H, KNOWN4, NEW, QUIZ, SAMPLES, W, argmin, blank, distances, drawing, minus, square, stroke, sum } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const neg = (n) => String(n).replace('-', '−');
-const tidy = (n) => String(Math.round(n * 100) / 100);
 /** 四格小图：底色就是亮度，数字写在上面 */
 const px = (n) => `<span class="px" style="background:${cellColor(n)};color:${n > 5 ? '#14120C' : '#FFF'}">${n}</span>`;
 const num = (cls) => (n) => `<span class="${cls}">${neg(n)}</span>`;
@@ -52,84 +51,6 @@ function draw(root) {
   ['pointerup', 'pointercancel'].forEach((t) => pad.addEventListener(t, () => { last = null; }));
   $('clear').addEventListener('click', () => { pic = blank(); paint(); });
   $('sample').addEventListener('click', () => { at = (at + 1) % SAMPLES.length; pic = drawing(SAMPLES[at]); paint(); });
-  paint();
-}
-
-/** 左边是代码，右边是一排格子。on 为假时先占住位置，下面的东西才不会跳 */
-const line = (code, cells, on = true) => `<div class="ln ${on ? '' : 'wait'}"><code>${code}</code><div class="four">${cells}</div></div>`;
-
-// ---------- 先猜：差直接加起来 ----------
-function cancel(root) {
-  const OPTIONS = ['0', '4', '8'], RIGHT = 0;
-  setup(root, '', 'exp', 'calc');
-  let picked = null;
-  const paint = () => {
-    const ran = picked !== null;
-    root.innerHTML = `<div>${line('a', NEW.map(px).join(''))}${line('b', OTHER.map(px).join(''))}${line('a - b', minus(NEW, OTHER).map(num('')).join(''), ran)}</div><p class="ask">(a - b).sum() = ${ran ? '<b>0</b>' : '?'}</p><div class="guess"></div>`;
-    const bar = root.querySelector('.guess');
-    OPTIONS.forEach((t, i) => {
-      const b = make(`btn code ${ran && i === RIGHT ? 'right' : ran && i === picked ? 'wrong' : ''}`, t, () => {
-        picked = i;
-        paint();
-        root.querySelector('.redo').focus();
-        root.dispatchEvent(new CustomEvent('az-guessed', { bubbles: true }));
-      });
-      b.disabled = ran;
-      bar.append(b);
-    });
-    if (ran) bar.append(make('btn redo', tr`重来`, () => { picked = null; paint(); }));
-  };
-  paint();
-}
-
-// ---------- 平方、加起来、开方 ----------
-function pair(root) {
-  const d = minus(NEW, OTHER), sq = square(d), total = sum(sq);
-  const SAY = [tr`差有正有负。`, tr`平方以后，全是正数，抵消不掉了。`, tr`加起来，四格的差距都算进去了。`, tr`最后开方。a 和 b 差 ${Math.sqrt(total)}。`];
-  const GO = [tr`平方`, tr`加起来`, tr`开方`, tr`重来`];
-  const $ = setup(root, '<button class="act" id="go" type="button"></button><div id="out"></div><p class="note" id="note" aria-live="polite"></p>', 'calc');
-  let k = 0;
-  const paint = () => {
-    $('go').textContent = GO[k];
-    $('go').classList.toggle('again', k === 3);
-    $('out').innerHTML = line('a', NEW.map(px).join('')) + line('b', OTHER.map(px).join('')) + line('d = a - b', d.map(num('')).join(''))
-      + line('s = d ** 2', sq.map(num('')).join(''), k > 0) + line('t = s.sum()', num('')(total), k > 1) + line('np.sqrt(t)', num('hit')(Math.sqrt(total)), k > 2);
-    $('note').textContent = SAY[k];
-  };
-  $('go').addEventListener('click', () => { k = (k + 1) % 4; paint(); });
-  paint();
-}
-
-// ---------- 两格的图，就是平面上的一个点 ----------
-function plane(root) {
-  const A = [1, 1], U = 32, L = 30, SIZE = 9 * U + L + 14;
-  const X = (n) => L + n * U, Y = (n) => 14 + (9 - n) * U;
-  const grid = Array.from({ length: 10 }, (_, i) => `<path d="M${X(i)} ${Y(0)}V${Y(9)}M${X(0)} ${Y(i)}H${X(9)}"/><text x="${X(i)}" y="${Y(0) + 20}" text-anchor="middle">${i}</text>${i ? `<text x="${X(0) - 10}" y="${Y(i) + 5}" text-anchor="end">${i}</text>` : ''}`).join('');
-  const $ = setup(root, `<div class="xy"><svg class="plane" id="svg" viewBox="0 0 ${SIZE} ${SIZE + 14}" tabindex="0" role="application" aria-label="${tr`拖动 b 点，也可以用方向键`}"><g class="grid">${grid}</g><g id="tri"></g></svg><div class="twos" id="twos"></div></div><p class="ask small" id="code" aria-live="polite"></p><p class="note tall" id="note"></p>`);
-  let b = [4, 5], drag = false;
-  const paint = () => {
-    const [dx, dy] = [b[0] - A[0], b[1] - A[1]].map(Math.abs), d = Math.hypot(dx, dy);
-    const dot = ([x, y], name, up) => `<circle cx="${X(x)}" cy="${Y(y)}" r="9" class="${name}"/><text class="nm" x="${X(x) + (x > 8 ? -20 : 14)}" y="${Y(y) + (up ? -12 : 24)}">${name}</text>`;
-    $('tri').innerHTML = `<path class="hx" d="M${X(A[0])} ${Y(A[1])}H${X(b[0])}"/><path class="hy" d="M${X(b[0])} ${Y(A[1])}V${Y(b[1])}"/><path class="hd" d="M${X(A[0])} ${Y(A[1])}L${X(b[0])} ${Y(b[1])}"/>${dot(A, 'a', b[1] < A[1])}${dot(b, 'b', b[1] >= A[1])}`;
-    $('twos').innerHTML = [['a', A], ['b', b]].map(([n, v]) => `<div><code>${n}</code><div class="four">${v.map(px).join('')}</div></div>`).join('');
-    $('code').innerHTML = `√(<i class="gd">${dx}²</i> + <i>${dy}²</i>) ${Number.isInteger(d) ? '=' : '≈'} <b>${tidy(d)}</b>`;
-    $('note').textContent = d ? tr`第 0 格差 ${dx}，第 1 格差 ${dy}，斜边就是两个点的距离。` : tr`两张图一模一样，两个点叠在一起，距离是 0。`;
-  };
-  const move = (e) => {
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('svg').getScreenCTM().inverse()), fit = (n) => Math.min(9, Math.max(0, Math.round(n)));
-    b = [fit((p.x - L) / U), fit(9 - (p.y - 14) / U)];
-    paint();
-  };
-  $('svg').addEventListener('pointerdown', (e) => { drag = true; $('svg').setPointerCapture(e.pointerId); move(e); });
-  $('svg').addEventListener('pointermove', (e) => { if (drag) move(e); });
-  ['pointerup', 'pointercancel'].forEach((t) => $('svg').addEventListener(t, () => { drag = false; }));
-  $('svg').addEventListener('keydown', (e) => {
-    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    b = b.map((n, i) => Math.min(9, Math.max(0, n + d[i])));
-    paint();
-  });
   paint();
 }
 
@@ -187,4 +108,4 @@ function quiz(root) {
   ask();
 }
 
-export const mounts = { draw, cancel, pair, plane, all, quiz };
+export const mounts = { draw, all, quiz };

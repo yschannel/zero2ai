@@ -4,9 +4,9 @@ description: How far apart two pictures are is something you can compute.
 pageClass: az-chapter
 aside: false
 goals:
-  - "Explain why the differences between two pictures are squared before they are added up"
-  - "See a picture as a point, and say what the distance between two pictures means"
+  - "See a picture as a point, and say how to compute the distance between two pictures"
   - "Compute the distances from one picture to many in one line of code, and give the shape at every step"
+  - "Know that argmin gives a position, not the smallest value"
 prev:
   text: Getting started with image classification
   link: /en/02-vectorize
@@ -28,47 +28,27 @@ I have no eyes. So how did I guess?
   can="Compute how far apart two pictures are, then find the nearest one among many with one line of code."
 />
 
-## Compare them cell by cell {#差多少-一格一格比}
+## The distance between two pictures {#两张图的距离}
 
-A picture is numbers. So subtract the two numbers in the same position and see how much they differ. Let's try it on tiny pictures with only 4 cells.
+[Lay the numbers of a picture out in one row](/en/01-4-reshape), and you can see it as a point in space. A picture with two cells is a point on a plane. A picture with 528 cells is a point in 528-dimensional space.
 
-Now we have the difference in every cell. Add them up, and that is how far apart the pictures are, right? Guess first:
-
-<Guess name="nearest/cancel">
-
-It is 0. The extra and the missing cancel out exactly. The two pictures are clearly different, yet the result says they are identical. The minus signs cause the trouble.
-
-</Guess>
-
-The safe way takes two more steps: <mark>square first, then add</mark>, and take the square root at the end:
-
-<Demo name="nearest/pair" />
-
-## Why square, then take the root? {#为什么是平方-再开方}
-
-There is more than one way to get rid of minus signs. Absolute values would work too. We square and take the root because the result is something you already know.
-
-Shrink the picture until only two cells are left. Let cell 0 be the horizontal coordinate and cell 1 the vertical one, and <mark>a picture becomes a point on a plane</mark>. Drag `b` and see:
-
-<Demo name="nearest/plane" />
-
-This is the Pythagorean theorem, and what it gives is exactly the **distance** between the two points.
-
-A picture with 4 cells, or 528, can no longer be drawn this way, but the computation does not change at all. You can still think of them as points: <mark>the closer the numbers in every cell, the closer the two points.</mark>
+So <mark>how far apart two pictures are is the distance between those two points</mark>. It is the same formula you used in high school for two points on a plane, just with more cells:
 
 <Def>
 <Term name="Euclidean distance">
 
-For two arrays of the same shape, add up the squared differences of matching elements, then take the square root: $d(a, b) = \sqrt{\sum_k (a_k - b_k)^2}$. It is never negative, and it is 0 only when the two arrays are identical.
+For two arrays of the same shape, add up the squared differences of matching elements, then take the square root: $d(a, b) = \sqrt{\sum_k (a_k - b_k)^2}$.
 
 </Term>
 </Def>
+
+In code, that is `np.sqrt(((a - b) ** 2).sum())`.
 
 ## Compare with all three at once {#和三张图一起比}
 
 I have seen three pictures, so there are three comparisons to make. Write a loop? No need.
 
-First [lay each picture out as one row](/en/01-4-reshape). Stack the three rows and you get a bookcase `X`, with **one picture per shelf**. The new picture becomes a row too, called `x`. Everything after that is an old friend from Chapter 1:
+Lay each one out as a row, stack the three rows, and you get a bookcase `X`, with **one picture per shelf**. The new picture becomes a row too, called `x`. To keep things readable, the pictures here are shrunk to 4 cells. Everything after that is an old friend from Chapter 1:
 
 <Demo name="nearest/all" />
 

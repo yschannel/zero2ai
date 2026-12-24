@@ -3,7 +3,7 @@ import cases from './cases.json';
 import fruits from './fruits.json';
 import { BANANA } from '../pixel/math.js';
 
-export const { x: NEW, other: OTHER, X: KNOWN4, quiz: QUIZ } = cases;
+export const { x: NEW, X: KNOWN4, quiz: QUIZ } = cases;
 
 export const minus = (a, b) => a.map((n, i) => n - b[i]);
 export const square = (a) => a.map((n) => n * n);
