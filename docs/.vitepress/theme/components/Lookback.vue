@@ -28,7 +28,7 @@ watch(() => route.path, (to, from) => {
   returning = null
   set(nextMark(mark.value, { link: old, block: 0, offset: 0, ...spots[old] }, now, order))
   if (back?.link === now) holdSpot(back)
-  else holdAnchor(decodeURIComponent((route.hash || location.hash).slice(1)))
+  else anchor()
 }, { flush: 'post' })
 
 function goBack() {
@@ -36,7 +36,9 @@ function goBack() {
   router.go(withBase(mark.value.link))
 }
 
+const anchor = () => holdAnchor(decodeURIComponent((route.hash || location.hash).slice(1)))
 onMounted(() => {
+  anchor() // 从别处直接打开某一小节的链接
   const old = loadMark()
   if (old && order.indexOf(here.value) < order.indexOf(old.link)) mark.value = old
   addEventListener('scroll', later, { passive: true })
