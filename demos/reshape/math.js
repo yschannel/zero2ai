@@ -44,12 +44,12 @@ export const QUIZ = [
 
 /**
  * 12 个格子摆在哪。how：shelf 摞成书柜，line 排成一排，cut 排成一排再按 shape 切开。
- * 三维时第二刀切得浅一点，格子之间的缝也窄一点。
+ * frames 是书柜的边框：二维一个框；三维是大框里套几个小框，一层就是一个小书柜。
  */
 export function layout(shape, how, width) {
-  const n = X.length, inner = shape.at(-1), perRow = n / shape[0];
+  const n = X.length, inner = shape.at(-1), perLayer = n / shape[0];
   if (how !== 'shelf') {
-    const gapAt = (i) => (how === 'line' || !i ? 0 : i % perRow === 0 ? 16 : i % inner === 0 ? 8 : 0);
+    const gapAt = (i) => (how === 'line' || !i ? 0 : i % perLayer === 0 ? 16 : i % inner === 0 ? 8 : 0);
     const extra = X.reduce((s, _, i) => s + gapAt(i), 0), gap = 3;
     const w = Math.min(44, (width - extra - gap * (n - 1)) / n), at = [], cuts = [];
     let x = 0;
@@ -60,13 +60,19 @@ export function layout(shape, how, width) {
       at.push({ x, y: 14, w, h: 38 });
       x += w + gap;
     }
-    return { at, cuts, height: 66, frame: 0 };
+    return { at, cuts, height: 66, frames: [] };
   }
-  const pad = 9, gap = 4, wide = shape.length === 3 ? 14 : 0, breaks = (perRow / inner - 1) * wide;
-  const w = Math.min(44, (width - pad * 2 - gap * (perRow - 1) - breaks) / perRow), h = 38;
+  const nested = shape.length === 3, pad = 9, gap = 4, h = 38;
+  const boxes = nested ? shape[0] : 1, rows = n / inner / boxes, out = nested ? 12 : 0, between = 12;
+  const w = Math.min(44, (width - (pad + out) * 2 - gap * (inner - 1)) / inner);
+  const boxW = pad * 2 + inner * w + (inner - 1) * gap, boxH = pad * 2 + rows * h + (rows - 1) * gap;
+  const top = (b) => out + b * (boxH + between);
   const at = X.map((_, i) => {
-    const r = Math.floor(i / perRow), c = i % perRow;
-    return { x: pad + c * (w + gap) + (wide ? Math.floor(c / inner) * wide : 0), y: pad + r * (h + gap), w, h };
+    const line = Math.floor(i / inner), b = Math.floor(line / rows);
+    return { x: out + pad + (i % inner) * (w + gap), y: top(b) + pad + (line % rows) * (h + gap), w, h };
   });
-  return { at, cuts: [], height: pad * 2 + shape[0] * h + (shape[0] - 1) * gap, frame: pad * 2 + perRow * w + (perRow - 1) * gap + breaks };
+  const height = top(boxes - 1) + boxH + out;
+  const frames = Array.from({ length: boxes }, (_, b) => ({ x: out, y: top(b), w: boxW, h: boxH, small: nested }));
+  if (nested) frames.unshift({ x: 0, y: 0, w: boxW + out * 2, h: height, small: false });
+  return { at, cuts: [], height, frames };
 }

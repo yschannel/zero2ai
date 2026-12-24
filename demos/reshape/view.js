@@ -51,11 +51,11 @@ function cut(root) {
   let from = [3, 4], to = TARGETS[0], step = 0, width = 0;
 
   function draw() {
-    const { at, height, cuts, frame } = layout(step === 0 ? from : to, ['shelf', 'line', 'cut', 'shelf'][step], width);
+    const { at, height, cuts, frames } = layout(step === 0 ? from : to, ['shelf', 'line', 'cut', 'shelf'][step], width);
     cells.forEach((el, i) => Object.assign(el.style, { left: `${at[i].x}px`, top: `${at[i].y}px`, width: `${at[i].w}px`, height: `${at[i].h}px` }));
     $('stage').style.height = `${height}px`;
     $('stage').querySelectorAll('i').forEach((el) => el.remove());
-    if (frame) $('stage').insertAdjacentHTML('afterbegin', `<i class="frame2" style="width:${frame}px;height:${height}px"></i>`);
+    $('stage').insertAdjacentHTML('afterbegin', frames.map((f) => `<i class="frame2 ${f.small ? 'small' : ''}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px"></i>`).join(''));
     for (const c of cuts) $('stage').insertAdjacentHTML('beforeend', `<i class="knife ${c.first ? '' : 'thin'}" style="left:${c.x}px"></i>`);
     [...$('stages').children].forEach((li, i) => { li.className = i + 1 === step ? 'now' : i + 1 < step ? 'past' : ''; });
     tabs.forEach((b, i) => {
@@ -67,7 +67,7 @@ function cut(root) {
       `现在的 shape 是 ${formatShape(from)}。`,
       '从左到右、从上到下读一遍，读成一长排。不管原来是什么队形，第一步都一样。',
       to.length === 3 ? `先切成 ${to[0]} 段，每段再切成 ${to[1]} 小段，每小段 ${to[2]} 个。先切的那一刀，写在 shape 最左边。` : `要 ${to[0]} 层，就均匀切成 ${to[0]} 段，每段 ${to[1]} 个。`,
-      to.length === 3 ? `切好的摞起来：${to[0]} 层，每层 ${to[1]} 格，每格 ${to[2]} 小格。` : '一段就是一层，摞起来就是新书柜。上面再挑一个 shape，接着切。'
+      to.length === 3 ? `大书柜里有 ${to[0]} 层，每一层自己就是一个 (${to[1]}, ${to[2]}) 的小书柜。` : '一段就是一层，摞起来就是新书柜。上面再挑一个 shape，接着切。'
     ][step];
     $('go').textContent = ['排成一排', '切开', '摞起来', '挑一个新 shape'][step];
     $('go').disabled = step === 3;

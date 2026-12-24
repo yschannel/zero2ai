@@ -25,10 +25,16 @@ describe('三步动画的摆法', () => {
           if (i && at[i - 1].y === c.y) expect(c.x).toBeGreaterThan(at[i - 1].x + at[i - 1].w);
         });
         expect(cuts.length).toBe(how === 'cut' ? X.length / shape.at(-1) - 1 : 0);
-        if (how === 'shelf') expect(new Set(at.map((c) => c.y)).size).toBe(shape[0]);
+        if (how === 'shelf') expect(new Set(at.map((c) => c.y)).size).toBe(X.length / shape.at(-1));
       }
     });
   }
+});
+
+it('三维：大框里套两个小框，每个小框装 6 个数', () => {
+  const { at, frames } = layout([2, 2, 3], 'shelf', 280), inside = (c, f) => c.x > f.x && c.y > f.y && c.x + c.w < f.x + f.w && c.y + c.h < f.y + f.h;
+  expect(frames.map((f) => at.filter((c) => inside(c, f)).length)).toEqual([12, 6, 6]);
+  expect(at.map((c, i) => (inside(c, frames[1]) ? i : -1)).filter((i) => i >= 0)).toEqual([0, 1, 2, 3, 4, 5]);
 });
 
 describe('插一个 1', () => {
