@@ -2,7 +2,7 @@
 import { another, book, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
 import { BANANA, svg } from '../pixel/math.js';
-import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, insertOne, layout, noneCode, places, resolve, rowsOf } from './math.js';
+import { HOLES, QUIZ, READS, WIDTHS, X, insertOne, layout, noneCode, places, resolve, rowsOf } from './math.js';
 
 const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
 /** 内存里的一排 12 个数，带编号 */
@@ -183,39 +183,57 @@ function share(root) {
   draw();
 }
 
-// ---------- 同一排内存，不同的读法 ----------
-function reads(root) {
+// ---------- 在内存那一长排里跳：紫色是往下一层，蓝色是往右一格，和 1.2 一致 ----------
+const arcs = (hops) => `<div class="hops"><svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${hops.map(([a, b, cls]) => {
+  const [p, q] = [a, b].map((i) => ((i + 0.5) / X.length) * 100);
+  return `<path class="${cls}" d="M${p} 44Q${(p + q) / 2} ${Math.abs(b - a) > 2 ? -16 : 2} ${q} 44"/>`;
+}).join('')}</svg></div>`;
+
+function jump(root) {
+  const VIEWS = READS.filter((r) => r.shape.length === 2);
   const $ = setup(root, `<div class="codes" id="tabs"></div>
-    <p class="dim">内存里，从来只有这一排</p><div id="mem"></div>
-    <dl class="card" id="card"></dl>
-    <p class="dim">照着说明读出来，点一格看看它从哪来</p><div class="big" id="out"></div>
+    <p class="dim">你看到的：点一格试试</p>
+    <div class="find two auto"><div class="cols" id="cols"></div><div class="rows" id="rows"></div><div class="cells" id="cells"></div></div>
+    <p class="dim">内存里的：从头开始跳</p><div id="mem"></div>
     <p class="note tall" id="note" aria-live="polite"></p>`);
-  let k = 1, at = [1, 2];
-  const show = (i) => { k = i; at = READS[i].shape.length === 2 ? [1, 2] : [0, 2]; press(tabs, i); draw(); };
+  let k = 0, at = [1, 2];
   const draw = () => {
-    const read = READS[k], map = places(read), two = read.shape.length === 2, i = map[at[0]][at[1]];
-    $('mem').innerHTML = row12();
-    const used = new Set(map.flat());
-    [...$('mem').children[0].children].forEach((el, j) => { el.classList.toggle('hit', j === i); el.classList.toggle('skip', !used.has(j)); });
-    $('card').innerHTML = `<dt>shape</dt><dd>${formatShape(read.shape)}</dd><dt>strides</dt><dd>${formatShape(read.step.map((n) => n * BYTES))}</dd><dt>意思是</dt><dd class="say">${two ? `往下一层跳 ${read.step[0]} 个数，往右一格跳 ${read.step[1]} 个数` : `从第 ${read.start} 个数开始，每走一格${read.step[0] < 0 ? '往回' : ''}跳 ${Math.abs(read.step[0])} 个数`}</dd>`;
-    $('out').innerHTML = book(map.map((row) => row.map((p) => X[p])), (r, c) => (r === at[0] && c === at[1] ? 'hit' : ''));
-    [...$('out').children[0].children].forEach((el, j) => { el.dataset.p = j; });
-    $('out').classList.toggle('long', map[0].length > 6);
-    $('out').classList.toggle('oned', !two);
-    $('note').textContent = two
-      ? `第 ${at[0]} 层第 ${at[1]} 格：${at[0]} × ${read.step[0]} + ${at[1]} × ${read.step[1]} = ${i}，所以是内存里的第 ${i} 个数，${X[i]}。`
-      : `第 ${at[1]} 格：${read.start} ${read.step[0] < 0 ? '−' : '+'} ${at[1]} × ${Math.abs(read.step[0])} = ${i}，所以是内存里的第 ${i} 个数，${X[i]}。`;
+    const { shape: [rows, cols], step } = VIEWS[k], map = places(VIEWS[k]), [r, c] = at, goal = map[r][c];
+    press(tabs, k);
+    $('cols').innerHTML = map[0].map((_, i) => `<span class="ix ${i === c ? 'hot' : ''}">${i}</span>`).join('');
+    $('rows').innerHTML = map.map((_, i) => `<span class="ix ${i === r ? 'hot' : ''}">${i}</span>`).join('');
+    for (const id of ['cols', 'cells']) $(id).style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    $('rows').style.gridTemplateRows = $('cells').style.gridTemplateRows = `repeat(${rows}, 44px)`;
+    $('cells').replaceChildren(...map.flatMap((row, i) => row.map((p, j) => make(p === goal ? 'hit' : '', X[p], () => { at = [i, j]; draw(); $('cells').children[i * cols + j].focus(); }, `第 ${i} 层第 ${j} 格：${X[p]}`))));
+    const hops = [];
+    let pos = 0;
+    for (let i = 0; i < r; i++) hops.push([pos, pos += step[0], 'ly']);
+    for (let j = 0; j < c; j++) hops.push([pos, pos += step[1], 'gd']);
+    $('mem').innerHTML = arcs(hops) + row12();
+    [...$('mem').querySelectorAll('.mem > span')].forEach((el, i) => { el.className = i === goal ? 'hit' : ''; });
+    const down = r && `<span class="ly">往下 ${r} 层，跳 ${r > 1 ? `${r} 次，每次 ` : ''}${step[0]} 个</span>`, right = c && `<span class="gd">往右 ${c} 格，跳 ${c} 个</span>`;
+    $('note').innerHTML = down || right ? `${[down, right].filter(Boolean).join('；')}。落在第 ${goal} 个数，就是 ${X[goal]}。` : `第 0 层第 0 格就是开头的 ${X[goal]}，不用跳。`;
   };
-  $('out').addEventListener('click', (e) => {
-    const cell = e.target.closest('[data-p]');
-    if (!cell) return;
-    const n = READS[k].shape.at(-1), p = Number(cell.dataset.p);
-    at = [Math.floor(p / n), p % n];
-    draw();
-  });
-  const tabs = READS.map((r, i) => make('btn', r.code, () => show(i)));
+  const tabs = VIEWS.map((v, i) => make('btn', formatShape(v.shape), () => { k = i; at = [1, 2]; draw(); }));
   $('tabs').append(...tabs);
-  show(1);
+  draw();
+}
+
+// ---------- 隔着取、倒着读，也只是跳法不同 ----------
+function hop(root) {
+  const VIEWS = READS.filter((r) => r.code.includes('[')), SAY = ['从头开始，每次跳 2 个。', '从最后一个开始，每次往回跳 1 个。'];
+  const $ = setup(root, '<div class="codes" id="tabs"></div><div id="mem"></div><p class="got" id="got"></p><p class="note" id="note" aria-live="polite"></p>');
+  const show = (i) => {
+    const [seq] = places(VIEWS[i]);
+    press(tabs, i);
+    $('mem').innerHTML = arcs(seq.slice(1).map((p, j) => [seq[j], p, 'ly'])) + row12();
+    [...$('mem').querySelectorAll('.mem > span')].forEach((el, j) => { el.className = seq.includes(j) ? (j === seq[0] ? 'hit' : '') : 'skip'; });
+    $('got').textContent = `[${seq.map((p) => X[p]).join(' ')}]`;
+    $('note').textContent = SAY[i];
+  };
+  const tabs = VIEWS.map((v, i) => make('btn', v.code, () => show(i)));
+  $('tabs').append(...tabs);
+  show(0);
 }
 
 // ---------- 最后：把香蕉摊平 ----------
@@ -234,4 +252,4 @@ function flat(root) {
   $('opts').append(...buttons);
 }
 
-export const mounts = { fix, cut, hole, quiz, direction, insert, share, reads, flat };
+export const mounts = { fix, cut, hole, quiz, direction, insert, share, jump, hop, flat };
