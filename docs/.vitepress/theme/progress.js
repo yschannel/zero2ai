@@ -48,6 +48,6 @@ const write = (key, value) => {
 }
 export const loadProgress = () => read(KEY, {})
 export const saveProgress = (progress) => write(KEY, progress)
-/** 上次在首页看到的位置，棋子从那里开始滚。 */
+/** 上次在首页看到的位置，小香蕉从那里开始滑。 */
 export const loadSeen = () => read(SEEN, null)
 export const saveSeen = (u) => write(SEEN, u)

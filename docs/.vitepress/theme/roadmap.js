@@ -6,7 +6,7 @@
 // 能不能点由状态决定：todo 的不能点；开始写了就改成 doing，有 link 就能点进去。
 // short 是曲线下面的短名字。
 // pic 是入口页上那张小图的名字，画法在 demos/pixel/math.js 的 thumb。
-// children 是一章里的子页，状态规则一样；读者学完几个子页，棋子就走这一格的几分之几。
+// children 是一章里的子页，状态规则一样；读者学完几个子页，小香蕉就走这一格的几分之几。
 
 export const roadmap = [
   {

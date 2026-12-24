@@ -1,5 +1,5 @@
 /* =========================================================
-   零基础学 AI 底层 · 主题
+   从一根香蕉学 AI 底层 · 主题
    默认终端风（.dark），日间版在 :root。
    颜色只有两种强调用途：紫色 = 能点的东西和 shape，黄色 = 答案。
    唯一的例外是首页那根香蕉。
@@ -179,7 +179,7 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
     min-height: calc(100svh - var(--vp-nav-height));
     padding: 0;
   }
-  .az-hero-main { flex: none; }
+  .az-hero-main { flex: 0 1 auto; min-width: 0; } /* 中等宽度时让说明换行，不挤出屏幕 */
   .az-hero-title { font-size: clamp(60px, 7.6vw, 112px); }
   .az-hero .az-actions { margin-top: 32px; }
   /* 宽度同时受屏幕高度限制，保证滴落的数字留在第一屏；宽屏时往右探出正文栏 */
@@ -246,7 +246,7 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-legend span { display: flex; align-items: center; gap: 8px; }
 
 /* loss 曲线：线用 SVG 拉伸，点和字用 HTML 定位，窄屏上字不会跟着缩小 */
-.az-curve { margin-top: 28px; }
+.az-curve { margin-top: 48px; } /* 给站在曲线上的小香蕉留出头顶 */
 .az-curve-plot { position: relative; height: clamp(180px, 24vw, 270px); border-left: 1px solid var(--az-line-strong); border-bottom: 1px solid var(--az-line-strong); }
 .az-curve-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .az-curve-plot path { fill: none; stroke: var(--vp-c-text-3); stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -255,12 +255,19 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-curve-dot { position: absolute; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--vp-c-text-3); border-radius: 50%; background: var(--vp-c-bg); transform: translate(-50%, -50%); }
 .az-curve-dot.is-done { border-color: var(--az-green); background: var(--az-green); }
 .az-curve-dot.is-doing { width: 16px; height: 16px; border-color: var(--az-doing); background: var(--az-doing); }
-.az-curve-now { position: absolute; margin: -22px 0 0 14px; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; color: var(--az-doing); }
+.az-curve-now { position: absolute; margin: -26px 0 0 28px; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; color: var(--az-doing); }
 .az-curve-plot path.is-me { stroke: var(--vp-c-text-1); }
-/* 读者的棋子：和 logo 同一颗，暗色主题白子，日间黑子 */
-.az-stone { display: inline-block; flex: none; width: 14px; height: 14px; background: url('/stone-black.svg') center / contain no-repeat; }
-.dark .az-stone { background-image: url('/stone-white.svg'); }
-.az-curve-me { position: absolute; width: 20px; height: 20px; transform: translate(-50%, -50%); }
+/* 代表读者进度的小香蕉，和 logo 同一个。三个表情：懵、笑、开心 */
+.az-nana { display: inline-block; flex: none; width: 22px; height: 22px; background: center / contain no-repeat; }
+.az-nana.is-dizzy { background-image: url('/nana-dizzy.svg'); }
+.az-nana.is-smile { background-image: url('/nana-smile.svg'); }
+.az-nana.is-happy { background-image: url('/nana-happy.svg'); }
+.az-curve-me { position: absolute; width: 44px; height: 44px; margin-left: -22px; transform: translateY(-97%); transform-origin: 50% 100%; }
+.az-curve-me.is-moving { animation: az-nana-slide 0.36s ease-in-out infinite alternate; }
+@keyframes az-nana-slide {
+  from { transform: translateY(-97%) rotate(-9deg); }
+  to { transform: translateY(-97%) rotate(11deg); }
+}
 .az-me { margin: 12px 0 0; font-size: 15px; line-height: 1.8; color: var(--vp-c-text-2); }
 .az-me button { min-height: 44px; margin-left: 8px; padding: 0 4px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--vp-c-brand-1); cursor: pointer; }
 .az-curve-axis { position: absolute; top: 0; right: 0; font-family: var(--vp-font-family-mono); font-size: 14px; color: var(--vp-c-text-2); }

@@ -1,4 +1,4 @@
-# 零基础学 AI 底层
+# 从一根香蕉学 AI 底层
 
 不调包，从 NumPy 一路手写到回归。用费曼学习法，把 [ai-foundation](https://github.com/yschannel/ai-foundation) 里学过的东西重新讲一遍。
 
@@ -29,7 +29,7 @@ docs/
       style.css           主题：终端风默认，日间版在 :root
       roadmap.js          首页学习地图的数据（状态改这里）
       shelf.css           第 1 章的气泡、小框和书柜 demo
-      progress.js         读者进度：清单的勾存在读者浏览器里，首页的棋子跟着走
+      progress.js         读者进度：清单的勾存在读者浏览器里，首页的小香蕉跟着走
       goals.data.js       构建时收集每页的 goals，首页靠它滤掉作废的勾
       components/         页面组件
 demos/
@@ -63,7 +63,7 @@ scripts/make_reference.py 重新生成参考答案：python scripts/make_referen
 | `<ShapeAlign :a="[3, 4]" :b="[3, 1]" />` | 广播对齐图，自动算能不能广播 |
 | `<Pitfall thought="" actually="" found="" />` | 我踩过的坑 |
 | `<Spoiler>答案</Spoiler>` | 黑幕 |
-| `<Learned />` | 结尾"这一页你学会了"，和 `goals` 对应；打的勾会让首页的棋子往下滚 |
+| `<Learned />` | 结尾"这一页你学会了"，和 `goals` 对应；打的勾会让首页的小香蕉往下滑 |
 | `<NextQuestion link="/02-vectorize" title="向量化">问题</NextQuestion>` | 留给下一页的问题 |
 | `<Draft>提示</Draft>` | 还没写的地方，上线前全部换成正文 |
 

@@ -10,8 +10,8 @@ const repoUrl = `https://github.com/${process.env.GITHUB_REPOSITORY ?? 'yschanne
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: '零基础学 AI 底层',
-  description: '不调包，从 NumPy 一路手写到回归。',
+  title: '从一根香蕉学 AI 底层',
+  description: '香蕉在 AI 眼里是一堆数字。看懂它们，不调包，一步步手写出自己的模型。',
   base,
   cleanUrls: true,
   // 默认终端风（深色），右上角可以切换到日间版
@@ -50,9 +50,9 @@ export default defineConfig({
     lineNumbers: false
   },
   themeConfig: {
-    // 暗色主题用白子，日间用黑子
-    logo: { dark: '/stone-white.svg', light: '/stone-black.svg', alt: '' },
-    siteTitle: '零基础学 AI 底层',
+    // 小香蕉，和首页学习地图上的是同一个
+    logo: { src: '/nana-smile.svg', alt: '' },
+    siteTitle: '从一根香蕉学 AI 底层',
     // 目录的内容来自 theme/roadmap.js
     nav: [{ component: 'NavToc' }],
     socialLinks: [{ icon: 'github', link: repoUrl }],
