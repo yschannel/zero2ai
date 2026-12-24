@@ -117,22 +117,6 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
   & .shape { display: flex; align-items: center; white-space: pre; font: 700 clamp(26px, 7vw, 34px)/1 var(--mono); color: var(--dim); }
   & .shape button { min-width: 44px; height: 48px; padding: 0 6px; border-radius: 8px; color: var(--on); font: inherit; }
   & .shape button[aria-pressed='true'] { background: var(--az-shape-bg); }
-  /* 两层、每层三格、每格四小格一开始就都在，只是没分开的宽度是 0 */
-  & .case { margin: 18px 0; padding: 8px; border: 3px solid var(--line); border-radius: 8px; }
-  & .shelf { display: flex; height: 84px; overflow: hidden; border-radius: 5px; transition: height 0.55s, margin 0.55s; }
-  & .shelf + .shelf { margin-top: 8px; }
-  /* 还没分的时候，第一层占满整个书柜 */
-  & .d0 .shelf { height: 176px; }
-  & .d0 .shelf + .shelf { height: 0; margin-top: 0; }
-  & .d0 .num { font-size: 40px; }
-  & .box { flex: 1 1 0; display: flex; overflow: hidden; border-radius: 5px; transition: flex-grow 0.55s, margin 0.55s; }
-  & .box + .box { margin-left: 6px; }
-  & .num { flex: 1 1 0; display: grid; place-items: center; overflow: hidden; border-radius: 4px; background: var(--cell); font: 700 24px/1 var(--mono); color: var(--az-green); transition: flex-grow 0.55s, margin 0.55s; }
-  & .num + .num { margin-left: 3px; }
-  & .d0 .box + .box, & .d0 .num + .num, & .d1 .box + .box, & .d1 .num + .num, & .d2 .num + .num { flex-grow: 0; margin-left: 0; }
-  & .d3 .box + .box { margin-left: 12px; }
-  & .d3 .num { font-size: clamp(16px, 4.4vw, 22px); }
-  & .on0 .shelf, & .on1 .box, & .on2 .num { outline: 2px solid var(--on); outline-offset: -2px; }
 
   /* 1.1 shape 里每个数管哪一次分 */
   &.dims > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; padding: 12px 0; border-top: 1px solid var(--az-line); font-size: 17px; line-height: 1.5; }
@@ -352,3 +336,8 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .books .wide { flex: 1 1 100%; justify-items: stretch !important; }
 .az-chapter .nb .big.oned .bk { border-color: transparent; padding-inline: 0; }
 .az-chapter .nb .ask + .guess, .az-chapter .nb .big + .note { margin-top: 12px; }
+/* 1.1：点 shape 里的数，圈出它说的那一部分 */
+.az-chapter .nb .pick { position: absolute; z-index: 1; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--on); background: color-mix(in srgb, var(--on) 16%, transparent); pointer-events: none; }
+.az-chapter .nb .shape { min-height: 48px; }
+.az-chapter .nb .top + .top { margin-top: 10px; }
+@media (max-width: 480px) { .az-chapter .nb .shape + .dim { flex-basis: 100%; } } /* 换行固定下来，下面的按钮才不会跳 */

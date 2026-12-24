@@ -1,21 +1,33 @@
 // 1.1 数组和 shape 的 demo。在页面里写 <Demo name="array-shape/split" />。
+import { NUMS, SHAPE, holder, layout } from './math.js';
 import { linspace01, pickIndex } from '../shelf/math.js';
 import { make, setup, stepper, stepperHtml } from '../shelf/dom.js';
 
 // ---------- 能点的书柜：从没分过的整个柜子开始，分一次，多一维 ----------
+const SAY = ['现在整个书柜只装一个数。', '切成 2 层，每层装一个数。', '每层再切成 3 格，每格装一个数。', '每格再切成 4 小格，拉成一排。这样一来，每一层自己就成了一个 (3, 4) 的小书柜。'];
 function split(root) {
-  const SHAPE = [2, 3, 4], NUMS = '795130264887316094528173';
   const $ = setup(root, `
     <div class="top"><div class="shape" id="shape"></div><span class="dim" id="dims" aria-live="polite"></span></div>
-    <div class="case d0" id="case"></div>
-    <div class="top"><button class="act" id="split" type="button"></button><span class="dim">点 shape 里的数，看它说的是哪一层</span></div>`);
-  let d = 0, on = -1;
-  const range = (n) => Array.from({ length: n }, (_, i) => i);
-  $('case').innerHTML = range(2).map((r) => `<div class="shelf">${range(3).map((c) => `<div class="box">${range(4).map((k) => `<span class="num">${NUMS[r * 12 + c * 4 + k]}</span>`).join('')}</div>`).join('')}</div>`).join('');
+    <div class="top"><button class="act" id="split" type="button"></button><span class="dim">点 shape 里的数，看它说的是哪一部分</span></div>
+    <div class="stage" id="stage">${[...NUMS].map((n) => `<b>${n}</b>`).join('')}</div>
+    <p class="note tall" id="note" aria-live="polite"></p>`);
+  const cells = [...$('stage').querySelectorAll('b')];
+  const rect = (r) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+  let d = 0, on = -1, width = 0;
 
+  function place() {
+    const { at, height, size, frames, groups } = layout(d, width);
+    cells.forEach((el, i) => Object.assign(el.style, rect(at[i]), { fontSize: `${size}px`, opacity: holder(i, d) === i ? 1 : 0 }));
+    $('stage').style.height = `${height}px`;
+    $('stage').querySelectorAll('i').forEach((el) => el.remove());
+    const add = (cls, r, where) => { const el = document.createElement('i'); el.className = cls; Object.assign(el.style, rect(r)); $('stage').insertAdjacentElement(where, el); };
+    frames.slice().reverse().forEach((f) => add(`frame2 ${f.small ? 'small' : ''}`, f, 'afterbegin'));
+    (groups[on] ?? []).forEach((r) => add('pick', r, 'beforeend'));
+  }
   function render() {
-    $('case').className = `case d${d} on${on}`;
-    $('dims').textContent = d ? `分了 ${d} 次，${d} 维` : '还没分，只装一个数，0 维';
+    if (width) place();
+    $('dims').textContent = d ? `分了 ${d} 次，${d} 维` : '还没分，0 维';
+    $('note').textContent = SAY[d];
     $('split').textContent = ['分一次', '再分一次', '再分一次', '重来'][d];
     $('split').classList.toggle('again', d === 3);
     $('shape').replaceChildren('(', ...SHAPE.slice(0, d).flatMap((n, i) => {
@@ -30,12 +42,14 @@ function split(root) {
   }
   $('split').addEventListener('click', () => { d = (d + 1) % (SHAPE.length + 1); on = -1; render(); });
   render();
+  const resize = new ResizeObserver(() => { const w = $('stage').clientWidth; if (w && w !== width) { width = w; place(); } });
+  resize.observe($('stage'));
+  return () => resize.disconnect();
 }
 
 // ---------- shape 里每个数管哪一次分 ----------
 function dims(root) {
-  const SHAPE = [2, 3, 4];
-  setup(root, [['第一次分', '切成 2 层'], ['第二次分', '每层切成 3 格'], ['第三次分', '每格切成 4 小格']]
+  setup(root, [['第一次分', '切成 2 层'], ['第二次分', '每层切成 3 格'], ['第三次分', '每格切成 4 小格，拉成一排']]
     .map(([when, what], i) => `<div><span class="src">(${SHAPE.map((n, k) => k === i ? `<b>${n}</b>` : n).join(', ')})</span><span><small>${when}</small>${what}</span><b>长度 ${SHAPE[i]}</b></div>`).join(''), 'dims');
 }
 
