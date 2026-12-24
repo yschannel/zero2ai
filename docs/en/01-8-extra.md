@@ -7,7 +7,7 @@ prev:
   text: 1.7 Write six little tools yourself
   link: /en/01-7-practice
 next:
-  text: "Chapter 2: Spotting the banana"
+  text: "Chapter 2: Getting started with image classification"
   link: /en/02-vectorize
 ---
 

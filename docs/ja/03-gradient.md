@@ -3,7 +3,7 @@ title: "勾配と数値勾配チェック"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "バナナを見分ける"
+  text: "画像分類入門"
   link: /ja/02-vectorize
 next: false
 ---

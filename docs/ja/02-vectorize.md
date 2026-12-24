@@ -1,5 +1,5 @@
 ---
-title: バナナを見分ける
+title: 画像分類入門
 description: banana の2つ目の秘密。何も見分けていません。答えごとに数を1つ計算して、いちばんよいものを選ぶだけです。
 pageClass: az-chapter
 aside: false
@@ -7,7 +7,7 @@ prev:
   text: "1.7 小さな道具を6つ書いてみる"
   link: /ja/01-7-practice
 next:
-  text: "2.1 比べて、いちばん似ているのは？"
+  text: "2.1 ユークリッド距離"
   link: /ja/02-1-nearest
 ---
 
@@ -15,7 +15,7 @@ next:
 
 <p class="az-kicker">第2章</p>
 
-# バナナを見分ける
+# 画像分類入門
 
 私の2つ目の秘密：<mark>私は何も見分けていません。答えごとに数を1つ計算して、いちばんよいものを選ぶだけです。</mark>
 

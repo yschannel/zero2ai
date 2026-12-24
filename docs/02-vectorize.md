@@ -1,5 +1,5 @@
 ---
-title: 认出香蕉
+title: 图像分类入门
 description: banana 的第二个秘密：它不认识任何东西，只会给每个答案算一个数，再挑最好的那个。
 pageClass: az-chapter
 aside: false
@@ -7,7 +7,7 @@ prev:
   text: 1.7 动手写六个小工具
   link: /01-7-practice
 next:
-  text: 2.1 比一比，谁最像
+  text: 2.1 欧氏距离
   link: /02-1-nearest
 ---
 
@@ -15,7 +15,7 @@ next:
 
 <p class="az-kicker">第 2 章</p>
 
-# 认出香蕉
+# 图像分类入门
 
 我的第二个秘密：<mark>我不认识任何东西，我只是给每个答案算一个数，再挑最好的那个。</mark>
 

@@ -1,4 +1,4 @@
-// 2.1 比一比，谁最像：两张图差多远，和一堆图里谁离得最近。只做计算，和 NumPy 对照。
+// 2.1 欧氏距离：两张图差多远，和一堆图里谁离得最近。只做计算，和 NumPy 对照。
 import cases from './cases.json';
 import fruits from './fruits.json';
 import { BANANA } from '../pixel/math.js';

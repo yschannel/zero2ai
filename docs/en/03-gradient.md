@@ -3,7 +3,7 @@ title: "Gradients and numerical gradient checking"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "Spotting the banana"
+  text: "Getting started with image classification"
   link: /en/02-vectorize
 next: false
 ---

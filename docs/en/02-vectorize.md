@@ -1,5 +1,5 @@
 ---
-title: Spotting the banana
+title: Getting started with image classification
 description: "banana's second secret: it recognizes nothing. It computes a number for every answer and picks the best one."
 pageClass: az-chapter
 aside: false
@@ -7,7 +7,7 @@ prev:
   text: "1.7 Write six little tools yourself"
   link: /en/01-7-practice
 next:
-  text: "2.1 Which one is closest?"
+  text: "2.1 Euclidean distance"
   link: /en/02-1-nearest
 ---
 
@@ -15,7 +15,7 @@ next:
 
 <p class="az-kicker">Chapter 2</p>
 
-# Spotting the banana
+# Getting started with image classification
 
 My second secret: <mark>I recognize nothing. I just compute a number for every answer and pick the best one.</mark>
 

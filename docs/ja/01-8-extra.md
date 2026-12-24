@@ -7,7 +7,7 @@ prev:
   text: 1.7 小さな道具を6つ書いてみる
   link: /ja/01-7-practice
 next:
-  text: "第2章 バナナを見分ける"
+  text: "第2章 画像分類入門"
   link: /ja/02-vectorize
 ---
 

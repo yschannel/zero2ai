@@ -1,4 +1,4 @@
-// 2.1 比一比，谁最像的 demo。在页面里写 <Demo name="nearest/draw" />。
+// 2.1 欧氏距离的 demo。在页面里写 <Demo name="nearest/draw" />。
 import { another, make, setup } from '../shelf/dom.js';
 import { cellColor, svg } from '../pixel/math.js';
 import { FLAT_FRUITS, FRUITS, H, KNOWN4, NEW, OTHER, QUIZ, SAMPLES, W, argmin, blank, distances, drawing, minus, square, stroke, sum } from './math.js';

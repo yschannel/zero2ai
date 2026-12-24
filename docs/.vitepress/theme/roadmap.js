@@ -30,16 +30,16 @@ export const roadmap = [
         extra: { tag: '附', title: '零碎但有用的', sub: '列表、排序、拼接，用到再来查', status: 'done', link: '/01-8-extra' }
       },
       {
-        tag: '第 2 章', title: '认出香蕉：softmax 和交叉熵', status: 'doing', link: '/02-vectorize',
+        tag: '第 2 章', title: '图像分类入门', status: 'doing', link: '/02-vectorize',
         children: [
-          { tag: '2.1', title: '比一比，谁最像', sub: '和认识的图比，挑最近的', pic: 'compare', status: 'done', link: '/02-1-nearest' },
-          { tag: '2.2', title: '一次比一百张', sub: '不写循环，铺成一张大表', status: 'todo' },
-          { tag: '2.3', title: '点积和 @', sub: '换个算法，又快又省', status: 'todo' },
-          { tag: '2.4', title: '给每个答案打分', sub: '每一格占多少分量，可以自己定', status: 'todo' },
-          { tag: '2.5', title: '把分数变成概率', sub: '九成把握，这是香蕉', status: 'todo' },
-          { tag: '2.6', title: '别把我撑爆', sub: '数太大，算出来全是 nan', status: 'todo' },
-          { tag: '2.7', title: '猜得有多差', sub: '越自信地猜错，罚得越重', status: 'todo' },
-          { tag: '2.8', title: '动手写', sub: '换你来写，当场运行', status: 'todo' }
+          { tag: '2.1', title: '欧氏距离', sub: '算出两张图差多远', pic: 'compare', status: 'done', link: '/02-1-nearest' },
+          { tag: '2.2', title: '距离矩阵', sub: '不写循环，一次比一百张', status: 'todo' },
+          { tag: '2.3', title: '点积和矩阵乘法', sub: '换个算法，又快又省内存', status: 'todo' },
+          { tag: '2.4', title: '线性层', sub: '给每个答案打一个分', status: 'todo' },
+          { tag: '2.5', title: 'softmax', sub: '把分数变成概率', status: 'todo' },
+          { tag: '2.6', title: '数值稳定性', sub: '数太大，算出来全是 nan', status: 'todo' },
+          { tag: '2.7', title: '交叉熵', sub: '用一个数，说清猜得有多差', status: 'todo' },
+          { tag: '2.8', title: '动手写 softmax 和交叉熵', sub: '换你来写，当场运行', status: 'todo' }
         ]
       },
       { tag: '第 3 章', title: '梯度和数值梯度检验', status: 'todo', link: '/03-gradient' },

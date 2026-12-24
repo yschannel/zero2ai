@@ -7,7 +7,7 @@ prev:
   text: 1.7 动手写六个小工具
   link: /01-7-practice
 next:
-  text: "第 2 章 认出香蕉"
+  text: "第 2 章 图像分类入门"
   link: /02-vectorize
 ---
 

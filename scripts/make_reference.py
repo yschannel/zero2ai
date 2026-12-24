@@ -212,7 +212,7 @@ extra = {
     "zeros": str(np.zeros(3)), "mixed": str(np.array([1, 2, 3.5])), "comma": [type((4)).__name__, type((4,)).__name__],
 }
 
-# 2.1 比一比，谁最像
+# 2.1 欧氏距离
 near_dir = root / "demos" / "nearest"
 near = json.loads((near_dir / "cases.json").read_text(encoding="utf-8"))
 fruits = json.loads((near_dir / "fruits.json").read_text(encoding="utf-8"))

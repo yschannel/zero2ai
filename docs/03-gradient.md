@@ -3,7 +3,7 @@ title: 梯度和数值梯度检验
 pageClass: az-chapter
 aside: false
 prev:
-  text: 认出香蕉
+  text: 图像分类入门
   link: /02-vectorize
 next: false
 ---

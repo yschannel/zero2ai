@@ -1,5 +1,5 @@
 ---
-title: Which one is closest?
+title: Euclidean distance
 description: How far apart two pictures are is something you can compute.
 pageClass: az-chapter
 aside: false
@@ -8,14 +8,14 @@ goals:
   - "See a picture as a point, and say what the distance between two pictures means"
   - "Compute the distances from one picture to many in one line of code, and give the shape at every step"
 prev:
-  text: Spotting the banana
+  text: Getting started with image classification
   link: /en/02-vectorize
 next: false
 ---
 
 <p class="az-kicker">2.1</p>
 
-# Which one is closest?
+# Euclidean distance
 
 I have only ever seen three pictures: a banana, an apple and a pair of cherries. Now draw one yourself, and I will guess what it is.
 
@@ -54,7 +54,7 @@ Shrink the picture until only two cells are left. Let cell 0 be the horizontal c
 
 This is the Pythagorean theorem, and what it gives is exactly the **distance** between the two points.
 
-A picture with 4 cells, or 528, can no longer be drawn this way, but the computation does not change at all. You can still think of them as points: <mark>the more alike two pictures are, the closer the two points.</mark>
+A picture with 4 cells, or 528, can no longer be drawn this way, but the computation does not change at all. You can still think of them as points: <mark>the closer the numbers in every cell, the closer the two points.</mark>
 
 <Def>
 <Term name="Euclidean distance">
