@@ -4,7 +4,7 @@ import { M } from '../shelf/math.js';
 import { formatShape } from '../axis/math.js';
 import { reduce } from '../reduce/math.js';
 import { BANANA, addAll, cellColor, crop, svg } from '../pixel/math.js';
-import { CENTERED, LIGHT_COL, PAIRS, PAIR_QUIZ, RAW, SCALED, SQUARE, SQUARE_MEANS, broadcastShapes, combine, spreadAt } from './math.js';
+import { LIGHT_COL, PAIRS, PAIR_QUIZ, SQUARE, SQUARE_MEANS, broadcastShapes, combine, spreadAt } from './math.js';
 
 const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
 const tidy = (n) => String(Math.round(n * 100) / 100).replace('-', '−');
@@ -165,27 +165,6 @@ function guess(root) {
   draw();
 }
 
-// ---------- 标准化 ----------
-function standard(root) {
-  const STEPS = [
-    ['x', RAW, '两层差了一百倍，放在一起，下面那层会把上面那层完全盖住。'],
-    ['y = x - x.mean(axis=1, keepdims=True)', CENTERED, '先减去自己的平均值，两层都以 0 为中心了。可一层只差 1，一层差 100。'],
-    ['y / y.std(axis=1, keepdims=True)', SCALED, '再除以自己的标准差。现在两层用的是同一把尺子，能放在一起比了。']
-  ];
-  const $ = setup(root, '<p class="ask small" id="code"></p><button class="act" id="go" type="button"></button><div class="two-rows" id="out"></div><p class="note tall" id="note" aria-live="polite"></p>');
-  let k = 0;
-  const draw = () => {
-    const [code, rows, say] = STEPS[k], top = Math.max(...rows.flat().map(Math.abs));
-    $('code').innerHTML = `<i>${code}</i>`;
-    $('out').innerHTML = rows.map((row) => `<div>${row.map((n) => `<span><i class="bar ${n < 0 ? 'neg' : ''}" style="--h:${Math.abs(n) / top}"></i><b>${tidy(n)}</b></span>`).join('')}</div>`).join('');
-    $('note').textContent = say;
-    $('go').textContent = ['减去平均值', '除以标准差', '重来'][k];
-    $('go').classList.toggle('again', k === 2);
-  };
-  $('go').addEventListener('click', () => { k = (k + 1) % 3; draw(); });
-  draw();
-}
-
 // ---------- 最后：越往下越亮。答对了，图才会变 ----------
 function which(root) {
   const OPTIONS = [
@@ -207,4 +186,4 @@ function which(root) {
   paint(false);
 }
 
-export const mounts = { bright, spread: basics, align, quiz, guess, center, trap, standard, which };
+export const mounts = { bright, spread: basics, align, quiz, guess, center, trap, which };

@@ -3,7 +3,7 @@ import ref from '../fixtures/numpy-reference.json';
 import { BANANA } from '../pixel/math.js';
 import { M } from '../shelf/math.js';
 import { reduce } from '../reduce/math.js';
-import { CENTERED, LIGHT_COL, PAIRS, PAIR_QUIZ, SCALED, SQUARE, SQUARE_MEANS, broadcastShapes, combine } from './math.js';
+import { LIGHT_COL, PAIRS, PAIR_QUIZ, SQUARE, SQUARE_MEANS, broadcastShapes, combine } from './math.js';
 
 const r = ref.page6;
 const near = (a, b) => a.flat().forEach((n, i) => expect(n).toBeCloseTo(b.flat()[i]));
@@ -14,7 +14,6 @@ describe('1.6 的例子和 NumPy 一致', () => {
   ]).toEqual(r.basics));
   it('每层减去自己的平均值', () => near(combine(M, { kind: 'col', add: reduce(M, 1, 'mean'), op: '−' }), r.center));
   it('正方形的坑', () => ['row', 'col'].forEach((kind, i) => near(combine(SQUARE, { kind, add: SQUARE_MEANS, op: '−' }), r.trap[i])));
-  it('标准化', () => { near(CENTERED, r.standard[0]); near(SCALED, r.standard[1]); });
   it('越往下越亮', () => expect(combine(BANANA, { kind: 'col', add: LIGHT_COL })).toEqual(r.light));
   it('报错的原文', () => expect(r.error).toBe('operands could not be broadcast together with shapes (3,4) (3,)'));
   it('最后一题的两个错选项真的会报错', () => r.which.forEach((e) => expect(e).toContain('could not be broadcast')));

@@ -139,8 +139,7 @@ reduce_ref = {
 }
 
 # 1.6 广播
-sq, raw = np.array([[1, 2], [10, 20]]), np.array([[1, 2, 3], [100, 300, 200]])
-cen = raw - raw.mean(axis=1, keepdims=True)
+sq = np.array([[1, 2], [10, 20]])
 light_col = np.arange(22) // 4
 
 
@@ -155,7 +154,6 @@ page6 = {
     "basics": [(m0 + 10).tolist(), (m0 + np.array([10, 20, 30, 40])).tolist(), (m0 + np.array([[100], [200], [300]])).tolist()],
     "center": (m0 - m0.mean(axis=1, keepdims=True)).tolist(),
     "trap": [(sq - sq.mean(axis=1)).tolist(), (sq - sq.mean(axis=1, keepdims=True)).tolist()],
-    "standard": [cen.tolist(), (cen / cen.std(axis=1, keepdims=True)).tolist()],
     "light": (top + light_col[:, None]).tolist(),
     "error": fails(lambda: m0 - m0.mean(axis=1)),
     "which": [fails(lambda: top + light_col), fails(lambda: top + light_col[None, :])],

@@ -404,13 +404,6 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .tuple .res { background: var(--az-answer-bg); color: var(--az-answer-fg); }
 .az-chapter .nb .ali em:nth-of-type(3) + .tuple { min-height: 22px; }
 .az-chapter .nb .errline { font: 600 14px/1.7 var(--mono); color: var(--az-bad-fg); overflow-wrap: anywhere; }
-/* 标准化：每个数一根柱子，负的朝下 */
-.az-chapter .nb .two-rows { display: grid; gap: 18px; max-width: 420px; margin: 16px 0 12px; }
-.az-chapter .nb .two-rows > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; border: 2px solid var(--line); border-radius: 8px; }
-.az-chapter .nb .two-rows span { position: relative; display: grid; justify-items: center; align-content: end; height: 104px; }
-.az-chapter .nb .two-rows b { font: 700 16px/1.5 var(--mono); color: var(--az-green); }
-.az-chapter .nb .bar { position: absolute; bottom: 52px; width: 34px; height: max(2px, calc(var(--h) * 40px)); border-radius: 3px 3px 0 0; background: var(--az-answer-bg); }
-.az-chapter .nb .bar.neg { bottom: auto; top: 52px; height: max(2px, calc(var(--h) * 24px)); border-radius: 0 0 3px 3px; background: var(--az-blue); }
 @media (prefers-reduced-motion: reduce) { .az-chapter .nb .spc small { animation: none !important; } }
 .az-chapter .nb .sp.col .chip { height: auto; }
 .az-chapter .nb .ask + .act { margin-top: 12px; }
