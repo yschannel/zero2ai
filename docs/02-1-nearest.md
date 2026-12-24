@@ -10,7 +10,9 @@ goals:
 prev:
   text: 图像分类入门
   link: /02-vectorize
-next: false
+next:
+  text: 2.2 距离矩阵
+  link: /02-2-distance-matrix
 ---
 
 <p class="az-kicker">2.1</p>

@@ -10,7 +10,9 @@ goals:
 prev:
   text: 画像分類入門
   link: /ja/02-vectorize
-next: false
+next:
+  text: 2.2 距離行列
+  link: /ja/02-2-distance-matrix
 ---
 
 <p class="az-kicker">2.1</p>

@@ -228,7 +228,31 @@ nearest = {
     "noMethod": message(lambda: steps[2].sqrt()),
 }
 
-out = {"nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.2 距离矩阵
+pc = json.loads((root / "demos" / "pairs" / "cases.json").read_text(encoding="utf-8"))
+pQ, pq, px = np.array(pc["Q"]), np.array(pc["q"]), np.array(pc["x"])
+pdiff = pQ[:, None, :] - nX[None, :, :]
+scope = {"Q": np.zeros((100, 528)), "X": np.zeros((50, 528)), "diff": np.zeros((100, 50, 528)), "D": np.zeros((100, 50))}
+
+
+def shape_or_error(code):
+    try:
+        return str(eval(code, dict(scope)).shape)
+    except ValueError:
+        return "报错"
+
+
+pairs22 = {
+    "spread": (pq[:, None] - px[None, :]).tolist(),
+    "diff": pdiff.tolist(), "squared": (pdiff ** 2).tolist(), "sums": (pdiff ** 2).sum(axis=2).tolist(), "D": np.sqrt((pdiff ** 2).sum(axis=2)).tolist(),
+    "shapes": [list(v.shape) for v in (pQ[:, None, :], nX[None, :, :], pdiff, pdiff.sum(axis=2))],
+    "quiz": [shape_or_error(q["code"]) for q in pc["quiz"]],
+    "error": message(lambda: np.zeros((6, 528)) - np.zeros((3, 528))),
+    # 不真的占内存：一个数铺开成那么大，再乘上一个数的字节数
+    "bytes": [[int(np.broadcast_to(np.float64(0), s).size) * np.dtype(np.float64).itemsize for s in ((n, n, 528), (n, n))] for n in (100, 1000, 10000)],
+}
+
+out = {"pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

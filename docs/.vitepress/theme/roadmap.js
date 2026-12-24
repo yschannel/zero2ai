@@ -33,7 +33,7 @@ export const roadmap = [
         tag: '第 2 章', title: '图像分类入门', status: 'doing', link: '/02-vectorize',
         children: [
           { tag: '2.1', title: '欧氏距离', sub: '算出两张图差多远', pic: 'compare', status: 'done', link: '/02-1-nearest' },
-          { tag: '2.2', title: '距离矩阵', sub: '不写循环，一次比一百张', status: 'todo' },
+          { tag: '2.2', title: '距离矩阵', sub: '不写循环，一次比一百张', pic: 'table', status: 'done', link: '/02-2-distance-matrix' },
           { tag: '2.3', title: '点积和矩阵乘法', sub: '换个算法，又快又省内存', status: 'todo' },
           { tag: '2.4', title: '线性层', sub: '给每个答案打一个分', status: 'todo' },
           { tag: '2.5', title: 'softmax', sub: '把分数变成概率', status: 'todo' },

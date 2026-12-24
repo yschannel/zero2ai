@@ -515,3 +515,61 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .many .pickme:not(:disabled):hover { border-color: var(--on); }
 .az-chapter .nb .many .right { border-color: var(--az-ok-bd); }
 .az-chapter .nb .many .wrong { border-color: var(--az-bad-bd); }
+
+/* ---------- 2.2 距离矩阵 ---------- */
+.az-chapter .nb.tablebox { max-width: 460px; margin-inline: auto; }
+.az-chapter .nb .dist { display: grid; grid-template-columns: 74px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 14px; }
+.az-chapter .nb .hd { display: flex; align-items: center; gap: 6px; }
+.az-chapter .nb .hd.c { flex-direction: column-reverse; gap: 2px; }
+.az-chapter .nb .hd .still { width: 52px; border: 2px solid transparent; }
+.az-chapter .nb .hd small { width: 14px; flex: none; order: -1; font: 700 14px/1.4 var(--mono); text-align: center; color: var(--dim); }
+.az-chapter .nb .hd.c small { order: 1; }
+.az-chapter .nb .hd.r.on small { color: var(--on); }
+.az-chapter .nb .hd.r.on .still { border-color: var(--on); }
+.az-chapter .nb .hd.c.on small { color: var(--az-blue); }
+.az-chapter .nb .hd.c.on .still { border-color: var(--az-blue); }
+.az-chapter .nb .cel { height: 46px; border-radius: 6px; background: var(--cell); font: 700 clamp(14px, 4.2vw, 17px)/1 var(--mono); color: var(--az-green); }
+.az-chapter .nb .cel:hover { box-shadow: inset 0 0 0 2px var(--line); }
+.az-chapter .nb .cel.at { box-shadow: 0 0 0 2px var(--az-surface), 0 0 0 4px var(--vp-c-text-1); }
+.az-chapter .nb .cel.twin { box-shadow: inset 0 0 0 2px var(--dim); }
+/* 一列减一排 */
+.az-chapter .nb .cross { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 440px; margin: 16px 0 12px; }
+.az-chapter .nb .cross > * { display: grid; place-items: center; height: 46px; border-radius: 6px; font: 700 18px/1 var(--mono); }
+.az-chapter .nb .cross .lab { align-content: center; gap: 5px; min-width: 62px; font-size: 14px; }
+.az-chapter .nb .cross .lab i { color: var(--on); }
+.az-chapter .nb .cross .lab i.gd { color: var(--az-blue); }
+.az-chapter .nb .cross .h.ly { background: var(--az-shape-bg); }
+.az-chapter .nb .cross .h.gd { background: var(--az-blue-bg); }
+.az-chapter .nb .cross .h.on { box-shadow: inset 0 0 0 2px currentColor; }
+.az-chapter .nb .cross button { display: flex; justify-content: center; align-items: center; gap: 3px; background: var(--cell); font-size: clamp(14px, 4.2vw, 18px); }
+.az-chapter .nb .cross button .dim { font-size: inherit; }
+.az-chapter .nb .cross .res { color: var(--az-green); }
+.az-chapter .nb .cross .res:hover { box-shadow: inset 0 0 0 2px var(--line); }
+/* 大书柜里套小书柜 */
+.az-chapter .nb.nested .cases { min-height: 392px; margin: 4px 0 12px; }
+.az-chapter .nb .bigbox { display: grid; gap: 10px; width: fit-content; max-width: 100%; padding: 8px; border: 3px solid var(--line); border-radius: 10px; }
+.az-chapter .nb .bigbox .small { display: grid; gap: 4px; padding: 7px 8px; border: 2px solid var(--on); border-radius: 8px; }
+.az-chapter .nb .bigbox hr { margin: 3px 0; border: 0; border-top: 1px solid var(--az-line); }
+.az-chapter .nb .bigbox .r { display: grid; grid-template-columns: 2.9em auto 44px; align-items: center; gap: 8px; }
+.az-chapter .nb.nested .r code { font-size: 14px; color: var(--dim); }
+.az-chapter .nb.nested .four span, .az-chapter .nb.nested .r .end { width: clamp(32px, 9vw, 44px); height: 34px; font-size: 15px; }
+.az-chapter .nb .final { display: grid; grid-template-columns: auto repeat(3, 64px); gap: 8px; justify-content: start; align-items: center; justify-items: center; padding-top: 12px; }
+.az-chapter .nb .final code.ly { color: var(--on); }
+.az-chapter .nb .final code.gd { color: var(--az-blue); }
+.az-chapter .nb .final span:not(:first-child) { display: grid; place-items: center; width: 64px; height: 52px; border-radius: 6px; background: var(--cell); color: var(--az-green); font: 700 20px/1 var(--mono); }
+/* 赛跑和内存的横条 */
+.az-chapter .nb .race { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 12px; align-items: center; margin: 18px 0 12px; font-size: 15px; }
+.az-chapter .nb .lane { height: 16px; border-radius: 8px; overflow: hidden; background: var(--cell); }
+.az-chapter .nb .lane i { display: block; height: 100%; border-radius: 8px; background: var(--on); }
+.az-chapter .nb .race .lane i { width: 0; }
+.az-chapter .nb .race.go .lane i { width: 100%; transition: width var(--t) linear; }
+.az-chapter .nb .race b { min-width: 4.6em; font-family: var(--mono); text-align: right; visibility: hidden; }
+.az-chapter .nb .race.done b { visibility: visible; }
+.az-chapter .nb .mems { display: grid; gap: 18px; margin: 4px 0 14px; }
+.az-chapter .nb .mrow { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 4px 10px; align-items: baseline; }
+.az-chapter .nb .mrow code { padding: 0; background: none; font: 700 16px/1.5 var(--mono); color: var(--vp-c-text-1); }
+.az-chapter .nb .mrow code.ly { color: var(--on); }
+.az-chapter .nb .mrow b { font: 700 20px/1.4 var(--mono); }
+.az-chapter .nb .mrow small { grid-column: 2 / -1; font: 600 13px/1.5 var(--mono); color: var(--dim); }
+.az-chapter .nb .mrow .lane { grid-column: 1 / -1; }
+.az-chapter .nb .lane .over { background: var(--az-bad-bd); }

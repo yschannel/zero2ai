@@ -1,13 +1,9 @@
 // 2.1 欧氏距离的 demo。在页面里写 <Demo name="nearest/draw" />。
 import { another, make, setup } from '../shelf/dom.js';
-import { cellColor, svg } from '../pixel/math.js';
+import { cellColor, num, px, svg } from '../pixel/math.js';
 import { FLAT_FRUITS, FRUITS, H, KNOWN4, NEW, QUIZ, SAMPLES, W, argmin, blank, distances, drawing, minus, square, stroke, sum } from './math.js';
 import { tr } from '../i18n/index.js';
 
-const neg = (n) => String(n).replace('-', '−');
-/** 四格小图：底色就是亮度，数字写在上面 */
-const px = (n) => `<span class="px" style="background:${cellColor(n)};color:${n > 5 ? '#14120C' : '#FFF'}">${n}</span>`;
-const num = (cls) => (n) => `<span class="${cls}">${neg(n)}</span>`;
 
 // ---------- 开头：画一张，猜是哪个 ----------
 function draw(root) {

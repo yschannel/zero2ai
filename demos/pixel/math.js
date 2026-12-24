@@ -33,6 +33,11 @@ const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).
 export const cellColor = (n) => mix([20, 18, 12], [255, 222, 100], Math.min(n, 9) / 9);
 export const digitColor = (n) => mix([112, 105, 84], [255, 222, 100], Math.min(n, 9) / 9);
 
+/** 四格小图里的一格：底色就是亮度，数字写在上面 */
+export const px = (n) => `<span class="px" style="background:${cellColor(n)};color:${n > 5 ? '#14120C' : '#FFF'}">${n}</span>`;
+/** 不是图的数：差、平方这些 */
+export const num = (cls) => (n) => `<span class="${cls}">${String(n).replace('-', '−')}</span>`;
+
 /** 数字图画成 SVG 字符串。颜色一样的相邻格子合成一条，0 就是底色，不画。 */
 export function svg(rows, color = cellColor) {
   const h = rows.length, w = rows[0].length;
@@ -63,6 +68,10 @@ export function thumb(name) {
   }
   if (name === 'bright') return svg(brighten(BANANA));
   if (name === 'compare') return svg([...BANANA.map((row, y) => [...row, 0, 0, ...apple[y]])]);
+  if (name === 'table') {
+    const near = [[9, 3, 2], [2, 3, 9], [3, 9, 2], [9, 2, 3]]; // 每一层里最近的那格最亮
+    return `<svg viewBox="-0.2 -0.2 3.3 4.3" aria-hidden="true">${near.flatMap((row, y) => row.map((n, x) => `<rect x="${x}" y="${y}" width="0.88" height="0.88" rx="0.12" fill="${cellColor(n)}"/>`)).join('')}</svg>`;
+  }
   if (name === 'add') return svg(addAll(BANANA, 3));
   return svg(BANANA);
 }

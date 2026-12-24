@@ -10,7 +10,9 @@ goals:
 prev:
   text: Getting started with image classification
   link: /en/02-vectorize
-next: false
+next:
+  text: 2.2 Distance matrices
+  link: /en/02-2-distance-matrix
 ---
 
 <p class="az-kicker">2.1</p>
