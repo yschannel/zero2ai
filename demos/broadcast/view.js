@@ -1,5 +1,5 @@
 // 1.6 广播的 demo。在页面里写 <Demo name="broadcast/spread" />。
-import { another, esc, make, setup } from '../shelf/dom.js';
+import { another, book, esc, make, setup } from '../shelf/dom.js';
 import { M } from '../shelf/math.js';
 import { formatShape } from '../axis/math.js';
 import { reduce } from '../reduce/math.js';
@@ -72,6 +72,24 @@ const trap = spread([
   { name: '加上 keepdims', code: 'x - x.mean(axis=1, keepdims=True)', grid: SQUARE, kind: 'col', add: SQUARE_MEANS, op: '−', says: ['同样是 1.5 和 15，这次是一列，各自对着自己的层。', '一列数往右铺，每一层拿到的都是自己的平均值。', '这才是对的。'] }
 ]);
 
+/** 两个 shape 上下对齐的样子。step：0 还没对齐，1 靠右对齐，2 补 1，3 一位一位比 */
+function lines(a, b, step, names = ['第一个', '第二个']) {
+  const { ok, columns } = broadcastShapes(a, b), n = columns.length;
+  // 每一行都写成 shape 的样子：括号、数、逗号各占一列，上下才对得齐。没对齐之前，短的那个先靠左放着
+  const line = (name, s, key) => {
+    const first = step >= 2 ? 0 : n - s.length, one = step < 2 && s.length === 1;
+    const cells = columns.map((c, i) => {
+      const v = c[key] ?? (step >= 2 ? 1 : null), st = step === 3 ? c.status : '';
+      const cls = [c[key] == null && step >= 2 ? 'pad' : '', st === 'clash' ? 'clash' : st === 'stretch' && (v ?? 1) === 1 ? 'grow' : ''].join(' ');
+      return `<i>${i < first ? '' : i === first ? '(' : ','}</i><b class="${cls}">${v ?? ''}</b>`;
+    });
+    return `<em>${name}</em><div class="tuple" style="--back:${step ? 0 : first}">${cells.join('')}<i>${one ? ',)' : ')'}</i></div>`;
+  };
+  const verdict = columns.map((c) => `<i></i><small class="${c.status === 'clash' ? 'clash' : ''}">${{ same: '相等', stretch: '铺开', clash: '不行' }[c.status]}</small>`).join('');
+  const answer = ok ? columns.map((c, i) => `<i>${i ? ',' : '('}</i><b class="res">${c.out}</b>`).join('') + '<i>)</i>' : '<span class="clash">报错</span>';
+  return `${line(names[0], a, 'a')}${line(names[1], b, 'b')}<em></em><div class="tuple">${step === 3 ? verdict : ''}</div><em>结果</em><div class="tuple">${step === 3 ? answer : ''}</div>`;
+}
+
 // ---------- 看 shape 判断：靠右对齐，缺的补 1，一位一位比 ----------
 function align(root) {
   const $ = setup(root, '<div class="codes pairs" id="tabs"></div><ol class="stages" id="stages"><li>靠右对齐</li><li>缺的补 1</li><li>一位一位比</li></ol><button class="act" id="go" type="button"></button><div class="ali" id="out"></div><p class="note tall" id="note" aria-live="polite"></p>');
@@ -79,19 +97,7 @@ function align(root) {
   const draw = () => {
     const [a, b] = PAIRS[q], { ok, result, columns } = broadcastShapes(a, b), n = columns.length;
     [...$('stages').children].forEach((li, i) => { li.className = i + 1 === step ? 'now' : i + 1 < step ? 'past' : ''; });
-    // 每一行都写成 shape 的样子：括号、数、逗号各占一列，上下才对得齐。没对齐之前，短的那个先靠左放着
-    const line = (name, s, key) => {
-      const first = step >= 2 ? 0 : n - s.length, one = step < 2 && s.length === 1;
-      const cells = columns.map((c, i) => {
-        const v = c[key] ?? (step >= 2 ? 1 : null), st = step === 3 ? c.status : '';
-        const cls = [c[key] == null && step >= 2 ? 'pad' : '', st === 'clash' ? 'clash' : st === 'stretch' && (v ?? 1) === 1 ? 'grow' : ''].join(' ');
-        return `<i>${i < first ? '' : i === first ? '(' : ','}</i><b class="${cls}">${v ?? ''}</b>`;
-      });
-      return `<em>${name}</em><div class="tuple" style="--back:${step ? 0 : first}">${cells.join('')}<i>${one ? ',)' : ')'}</i></div>`;
-    };
-    const verdict = columns.map((c) => `<i></i><small class="${c.status === 'clash' ? 'clash' : ''}">${{ same: '相等', stretch: '铺开', clash: '不行' }[c.status]}</small>`).join('');
-    const answer = ok ? columns.map((c, i) => `<i>${i ? ',' : '('}</i><b class="res">${c.out}</b>`).join('') + '<i>)</i>' : '<span class="clash">报错</span>';
-    $('out').innerHTML = `${line('第一个', a, 'a')}${line('第二个', b, 'b')}<em></em><div class="tuple">${step === 3 ? verdict : ''}</div><em>结果</em><div class="tuple">${step === 3 ? answer : ''}</div>`;
+    $('out').innerHTML = lines(a, b, step);
     // 第一步要看得见它滑过去：先放回靠左的位置，再松手
     if (step === 1) [...$('out').querySelectorAll('.tuple[style]')].forEach((el, i) => {
       el.style.setProperty('--back', n - [a, b][i].length);
@@ -140,7 +146,9 @@ function guess(root) {
   let picked = null;
   const draw = () => {
     const ran = picked !== null;
-    root.innerHTML = `<div class="code2">m - m.mean(axis=1)</div><div class="guess"></div>${ran ? '<p class="errline">ValueError: operands could not be broadcast together with shapes (3,4) (3,)</p>' : ''}`;
+    root.innerHTML = `<div class="code2">m - m.mean(axis=1)</div>
+      <div class="pairup"><figure><figcaption>m <b>(3, 4)</b></figcaption>${book(M)}</figure><span class="minus">−</span><figure><figcaption>m.mean(axis=1) <b>(3,)</b></figcaption><div class="plain">${S1.map((n) => `<span>${n}</span>`).join('')}</div></figure></div>
+      <div class="guess"></div>${ran ? `<p class="errline">ValueError: operands could not be broadcast together with shapes (3,4) (3,)</p><div class="ali">${lines([3, 4], [3], 3, ['m', '平均值'])}</div>` : ''}`;
     const bar = root.querySelector('.guess');
     OPTIONS.forEach((t, i) => {
       const b = make(`btn ${ran && i === RIGHT ? 'right' : ran && i === picked ? 'wrong' : ''}`, t, () => {
@@ -185,7 +193,7 @@ function which(root) {
     ['banana + light[None, :]', '(1, 22) 还是横着的一行，24 对 22，照样报错。'],
     ['banana + light[:, None]', '对！变成 (22, 1)，一层一个数，往右铺满。看，越往下越亮。', true]
   ];
-  const $ = setup(root, '<div class="lit col" id="out"></div><div class="guess stack" id="opts"></div><p class="note tall" id="note" aria-live="polite"></p>', 'pixel');
+  const $ = setup(root, '<p class="dim">banana 是 (22, 24)，light 是 (22,)</p><div class="lit col" id="out"></div><div class="guess stack" id="opts"></div><p class="note tall" id="note" aria-live="polite"></p>', 'pixel');
   const paint = (on) => {
     $('out').innerHTML = `<div class="lamp">${LIGHT_COL.map((n) => `<span>${n}</span>`).join('')}</div><div class="still">${svg(on ? combine(BANANA, { kind: 'col', add: LIGHT_COL }) : BANANA)}</div>`;
   };

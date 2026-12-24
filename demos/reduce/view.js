@@ -200,7 +200,7 @@ function which(root) {
     ['banana.sum(axis=1)', '对！把 24 格压没，剩下 (22,)，每一层一个数。', true],
     ['banana.sum()', '全压没了，只剩一个数，是整张图有多亮。']
   ];
-  const $ = setup(root, '<div class="guess stack" id="opts"></div><p class="note" id="note" aria-live="polite"></p>');
+  const $ = setup(root, '<p class="dim">banana 是 (22, 24)，22 层，每层 24 格</p><div class="guess stack" id="opts"></div><p class="note" id="note" aria-live="polite"></p>');
   const buttons = OPTIONS.map(([code, say, right], i) => make('btn code', code, () => {
     buttons.forEach((b, k) => { b.classList.toggle('right', k === i && !!right); b.classList.toggle('wrong', k === i && !right); });
     $('note').className = `note ${right ? 'good' : 'bad'}`;

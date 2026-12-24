@@ -82,7 +82,7 @@ function cut(root) {
 
 // ---------- 写 -1，让 NumPy 自己算 ----------
 function hole(root) {
-  const $ = setup(root, '<div class="codes" id="tabs"></div><p class="ask" id="code"></p><p class="note" id="note" aria-live="polite"></p>');
+  const $ = setup(root, '<p class="dim">x 是一排 12 个数</p><div class="codes" id="tabs"></div><p class="ask" id="code"></p><p class="note" id="note" aria-live="polite"></p>');
   const show = (i) => {
     const r = resolve(X.length, HOLES[i]), args = HOLES[i];
     press(tabs, i);
@@ -97,7 +97,7 @@ function hole(root) {
 
 // ---------- 考考我：能不能变，变成什么 ----------
 function quiz(root) {
-  const $ = setup(root, '<p class="ask" id="code"></p><div class="guess" id="opts"></div><p class="note" id="note" aria-live="polite"></p><div class="top"><button class="btn" id="next" type="button">换一题</button></div>');
+  const $ = setup(root, '<p class="dim">x 是一排 12 个数</p><p class="ask" id="code"></p><div class="guess" id="opts"></div><p class="note" id="note" aria-live="polite"></p><div class="top"><button class="btn" id="next" type="button">换一题</button></div>');
   let q = 2;
   const ask = () => {
     const { code, args } = QUIZ[q], r = resolve(X.length, args);
@@ -256,7 +256,7 @@ function flat(root) {
     ['banana.reshape(-1, 1)', '这是 (528, 1)，528 层，每层 1 格。是竖着的一列，还是两维。'],
     ['banana.reshape(-1)', '对！只写一个 -1，得到 (528,)，一长排，只有一维。', true]
   ];
-  const $ = setup(root, '<div class="guess stack" id="opts"></div><p class="note" id="note" aria-live="polite"></p>');
+  const $ = setup(root, '<p class="dim">banana 是 (22, 24)，一共 528 个数</p><div class="guess stack" id="opts"></div><p class="note" id="note" aria-live="polite"></p>');
   const buttons = OPTIONS.map(([code, say, right], i) => make('btn code', code, () => {
     buttons.forEach((b, k) => { b.classList.toggle('right', k === i && !!right); b.classList.toggle('wrong', k === i && !right); });
     $('note').className = `note ${right ? 'good' : 'bad'}`;

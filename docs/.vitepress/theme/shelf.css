@@ -423,3 +423,14 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .zoom { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid #FFF; outline: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
 .az-chapter .nb .zoom span { display: grid; place-items: center; aspect-ratio: 1; font: 700 clamp(14px, 4.4vw, 20px)/1 var(--mono); transition: background 0.2s; }
 .az-chapter .nb .zoom + .dim { margin-top: 6px; text-align: center; }
+/* 猜之前，先把要算的两样东西摆出来 */
+.az-chapter .nb .pairup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.az-chapter .nb .pairup figure { margin: 0; }
+.az-chapter .nb .pairup figcaption { margin: 0 0 6px; font: 600 15px/1.6 var(--mono); color: var(--dim); }
+.az-chapter .nb .pairup figcaption b { margin-left: 6px; color: var(--on); }
+.az-chapter .nb .pairup .bk span { width: 44px; height: 36px; font-size: 16px; }
+.az-chapter .nb .pairup .plain { padding: 0; }
+.az-chapter .nb .pairup .plain span { width: 56px; }
+.az-chapter .nb .minus { font: 700 26px/1 var(--mono); color: var(--dim); }
+.az-chapter .nb .guess.stack { margin-top: 12px; }
+@media (max-width: 480px) { .az-chapter .nb .minus { width: 100%; } }
