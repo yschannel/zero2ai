@@ -2,12 +2,17 @@
 import { another, book, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
 import { BANANA, svg } from '../pixel/math.js';
-import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, insertOne, noneCode, places, resolve, rowsOf } from './math.js';
+import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, insertOne, layout, noneCode, places, resolve, rowsOf } from './math.js';
 
 const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
-/** 一排 12 个数。cols 是每几个切一段，number 是要不要写编号 */
-const row12 = (cols = 0, numbered = false) => `<div class="mem">${X.map((n, i) => `<span class="${cols && i && i % cols === 0 ? 'cut' : ''}" data-i="${i}">${numbered ? `<small>${i}</small>` : ''}<b>${n}</b></span>`).join('')}</div>`;
-const WHY = { size: '装不下：12 个数，多一格少一格都不行。', uneven: '算不出来：12 除不尽。', many: '算不唯一：两个都让我猜，答案就不止一个了。' };
+/** 内存里的一排 12 个数，带编号 */
+const row12 = () => `<div class="mem">${X.map((n, i) => `<span><small>${i}</small><b>${n}</b></span>`).join('')}</div>`;
+/** 切不成的原因 */
+const why = (args) => ({
+  size: () => `切不成：这样一共要 ${args.reduce((p, n) => p * n)} 个数，可这里有 12 个。`,
+  uneven: () => `切不匀：12 个数，没法平均切成 ${args.find((n) => n !== -1)} 段。`,
+  many: () => '定不下来：段数和每段几个都让我猜，切法就不止一种了。'
+})[resolve(X.length, args).why]();
 
 // ---------- 开头：把香蕉拼回来 ----------
 function fix(root) {
@@ -15,7 +20,7 @@ function fix(root) {
   const $ = setup(root, `
     <div class="fixbox" id="pic"></div>
     <p class="ask" id="code" aria-live="polite"></p>
-    <div class="step"><span class="dim">每层放几格&nbsp;</span><button type="button" id="less" aria-label="窄一点">−</button><b id="w"></b><button type="button" id="more" aria-label="宽一点">+</button></div>
+    <div class="step"><span class="dim">每几个切一刀&nbsp;</span><button type="button" id="less" aria-label="窄一点">−</button><b id="w"></b><button type="button" id="more" aria-label="宽一点">+</button></div>
     <p class="note tall" id="note" aria-live="polite"></p>`, 'pixel');
   let k = WIDTHS.indexOf(12);
   const draw = () => {
@@ -26,36 +31,53 @@ function fix(root) {
     $('less').disabled = k === 0;
     $('more').disabled = k === WIDTHS.length - 1;
     $('note').className = `note tall ${w === RIGHT ? 'good' : ''}`;
-    $('note').textContent = w === RIGHT ? '拼回来了！从头到尾，一个数都没搬，只是换了每层放几格。'
-      : w === 22 ? '有点像了，但每层都差了两格，越往下歪得越多。' : w === 48 ? '每层装了两层的数，香蕉变成了两根。' : `${flat.length} 个数，每层放 ${w} 格，一共 ${h} 层。`;
+    $('note').textContent = w === RIGHT ? '拼回来了！从头到尾，一个数都没搬，只是换了下刀的地方。'
+      : w === 22 ? '有点像了，但每刀都早切了两格，越往下歪得越多。' : w === 48 ? '两层才切一刀，香蕉变成了两根。' : `${flat.length} 个数排成一排，每 ${w} 个切一刀，一共 ${h} 层。`;
   };
   $('less').addEventListener('click', () => { k--; draw(); });
   $('more').addEventListener('click', () => { k++; draw(); });
   draw();
 }
 
-// ---------- reshape：每几个切一段，一段就是一层 ----------
-function shape(root) {
-  const SHAPES = [[3, 4], [4, 3], [2, 6], [6, 2]];
-  const $ = setup(root, '<div class="codes" id="tabs"></div><p class="dim">x，一排 12 个数</p><div id="mem"></div><p class="dim" id="say"></p><div class="big" id="out"></div>');
-  let at = -1, k = 0;
-  const show = (i) => { k = i; at = -1; press(tabs, i); draw(); };
-  const draw = () => {
-    const [r, c] = SHAPES[k];
-    $('mem').innerHTML = row12(c);
-    $('say').textContent = `每 ${c} 个切一段，一段就是一层，一共 ${r} 层`;
-    $('out').innerHTML = book(rowsOf(X, c));
-    const cells = [...$('mem').children[0].children], out = [...$('out').children[0].children];
-    out.forEach((el, i) => { el.dataset.i = i; });
-    for (const el of [...cells, ...out]) el.classList.toggle('hit', Number(el.dataset.i) === at);
-  };
-  root.addEventListener('click', (e) => {
-    const cell = e.target.closest('[data-i]');
-    if (cell) { at = Number(cell.dataset.i); draw(); }
-  });
-  const tabs = SHAPES.map((s, i) => make('btn', formatShape(s), () => show(i)));
+// ---------- reshape 的三步：排成一排，均匀切开，摞成书柜 ----------
+function cut(root) {
+  const TARGETS = [[2, 6], [4, 3], [6, 2], [2, 2, 3], [3, 4]];
+  const $ = setup(root, `<div class="codes" id="tabs"></div><p class="ask" id="code"></p>
+    <ol class="stages" id="stages"><li>排成一排</li><li>均匀切开</li><li>摞成书柜</li></ol>
+    <button class="act" id="go" type="button"></button>
+    <div class="stage" id="stage">${X.map((n) => `<b>${n}</b>`).join('')}</div>
+    <p class="note tall" id="note" aria-live="polite"></p>`);
+  const cells = [...$('stage').querySelectorAll('b')];
+  let from = [3, 4], to = TARGETS[0], step = 0, width = 0;
+
+  function draw() {
+    const { at, height, cuts, frame } = layout(step === 0 ? from : to, ['shelf', 'line', 'cut', 'shelf'][step], width);
+    cells.forEach((el, i) => Object.assign(el.style, { left: `${at[i].x}px`, top: `${at[i].y}px`, width: `${at[i].w}px`, height: `${at[i].h}px` }));
+    $('stage').style.height = `${height}px`;
+    $('stage').querySelectorAll('i').forEach((el) => el.remove());
+    if (frame) $('stage').insertAdjacentHTML('afterbegin', `<i class="frame2" style="width:${frame}px;height:${height}px"></i>`);
+    for (const c of cuts) $('stage').insertAdjacentHTML('beforeend', `<i class="knife ${c.first ? '' : 'thin'}" style="left:${c.x}px"></i>`);
+    [...$('stages').children].forEach((li, i) => { li.className = i + 1 === step ? 'now' : i + 1 < step ? 'past' : ''; });
+    tabs.forEach((b, i) => {
+      b.setAttribute('aria-pressed', String(TARGETS[i] === to && step < 3));
+      b.disabled = formatShape(TARGETS[i]) === formatShape(step === 3 ? to : from);
+    });
+    $('code').innerHTML = `<span class="dim">${formatShape(from)}</span> <i>.reshape(${to.join(', ')})</i>`;
+    $('note').textContent = [
+      `现在的 shape 是 ${formatShape(from)}。`,
+      '从左到右、从上到下读一遍，读成一长排。不管原来是什么队形，第一步都一样。',
+      to.length === 3 ? `先切成 ${to[0]} 段，每段再切成 ${to[1]} 小段，每小段 ${to[2]} 个。先切的那一刀，写在 shape 最左边。` : `要 ${to[0]} 层，就均匀切成 ${to[0]} 段，每段 ${to[1]} 个。`,
+      to.length === 3 ? `切好的摞起来：${to[0]} 层，每层 ${to[1]} 格，每格 ${to[2]} 小格。` : '一段就是一层，摞起来就是新书柜。上面再挑一个 shape，接着切。'
+    ][step];
+    $('go').textContent = ['排成一排', '切开', '摞起来', '挑一个新 shape'][step];
+    $('go').disabled = step === 3;
+  }
+  $('go').addEventListener('click', () => { step++; draw(); });
+  const tabs = TARGETS.map((s) => make('btn', formatShape(s), () => { if (step === 3) from = to; to = s; step = 0; draw(); }));
   $('tabs').append(...tabs);
-  show(0);
+  const resize = new ResizeObserver(() => { const w = $('stage').clientWidth; if (w && w !== width) { width = w; draw(); } });
+  resize.observe($('stage'));
+  return () => resize.disconnect();
 }
 
 // ---------- 写 -1，让 NumPy 自己算 ----------
@@ -66,7 +88,7 @@ function hole(root) {
     press(tabs, i);
     $('code').innerHTML = `<i>x.reshape(${args.join(', ')})</i> → ${r.ok ? `<b>${formatShape(r.shape)}</b>` : '<span class="err">报错</span>'}`;
     $('note').className = `note ${r.ok ? '' : 'bad'}`;
-    $('note').textContent = !r.ok ? WHY[r.why] : args.length === 1 ? '只写一个 -1，就是摊成一长排。' : `12 ÷ ${args.find((n) => n !== -1)} = ${r.shape[args.indexOf(-1)]}`;
+    $('note').textContent = !r.ok ? why(args) : args.length === 1 ? '排成一排以后，一刀都不切。这就是摊平。' : args[0] === -1 ? `每段 ${args[1]} 个，能切成 12 ÷ ${args[1]} = ${r.shape[0]} 段。` : `切成 ${args[0]} 段，每段 12 ÷ ${args[0]} = ${r.shape[1]} 个。`;
   };
   const tabs = HOLES.map((a, i) => make('btn', `(${a.join(', ')})`, () => show(i)));
   $('tabs').append(...tabs);
@@ -87,7 +109,7 @@ function quiz(root) {
       buttons.forEach((b) => { b.disabled = true; });
       buttons[yes ? 0 : 1].classList.add(right ? 'right' : 'wrong');
       $('note').className = `note ${right ? 'good' : 'bad'}`;
-      $('note').textContent = `${right ? '对！' : '再想想：'}${r.ok ? `shape 是 ${formatShape(r.shape)}，乘起来正好 12。` : WHY[r.why]}`;
+      $('note').textContent = `${right ? '对！' : '再想想：'}${r.ok ? `shape 是 ${formatShape(r.shape)}，12 个数刚好切完。` : why(args)}`;
     }));
     $('opts').replaceChildren(...buttons);
   };
@@ -172,7 +194,7 @@ function reads(root) {
   const show = (i) => { k = i; at = READS[i].shape.length === 2 ? [1, 2] : [0, 2]; press(tabs, i); draw(); };
   const draw = () => {
     const read = READS[k], map = places(read), two = read.shape.length === 2, i = map[at[0]][at[1]];
-    $('mem').innerHTML = row12(0, true);
+    $('mem').innerHTML = row12();
     const used = new Set(map.flat());
     [...$('mem').children[0].children].forEach((el, j) => { el.classList.toggle('hit', j === i); el.classList.toggle('skip', !used.has(j)); });
     $('card').innerHTML = `<dt>shape</dt><dd>${formatShape(read.shape)}</dd><dt>strides</dt><dd>${formatShape(read.step.map((n) => n * BYTES))}</dd><dt>意思是</dt><dd class="say">${two ? `往下一层跳 ${read.step[0]} 个数，往右一格跳 ${read.step[1]} 个数` : `从第 ${read.start} 个数开始，每走一格${read.step[0] < 0 ? '往回' : ''}跳 ${Math.abs(read.step[0])} 个数`}</dd>`;
@@ -212,4 +234,4 @@ function flat(root) {
   $('opts').append(...buttons);
 }
 
-export const mounts = { fix, shape, hole, quiz, direction, insert, share, reads, flat };
+export const mounts = { fix, cut, hole, quiz, direction, insert, share, reads, flat };

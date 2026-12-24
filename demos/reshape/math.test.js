@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import { BANANA } from '../pixel/math.js';
-import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, insertOne, noneCode, places, resolve } from './math.js';
+import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, insertOne, noneCode, layout, places, resolve } from './math.js';
 
 const r = ref.reshape;
 const answer = (args) => { const got = resolve(X.length, args); return got.ok ? got.shape : null; };
@@ -12,6 +12,23 @@ describe('reshape 和 NumPy 一致', () => {
   it.each(QUIZ.map((q, i) => [q.code, q, i]))('小测：%s', (_, q, i) => expect(answer(q.args)).toEqual(r.quiz[i]));
   it('开头每一种宽度都排得满', () => { for (const w of WIDTHS) expect(BANANA.flat().length % w).toBe(0); });
   it('摊平的三个选项', () => expect(r.flat).toEqual([[24, 22], [528, 1], [528]]));
+});
+
+describe('三步动画的摆法', () => {
+  for (const shape of [[2, 6], [4, 3], [6, 2], [2, 2, 3], [3, 4]]) for (const width of [280, 640]) {
+    it(`(${shape}) 宽 ${width}：不重叠、不出界，刀数对得上`, () => {
+      for (const how of ['shelf', 'line', 'cut']) {
+        const { at, cuts, height } = layout(shape, how, width);
+        at.forEach((c, i) => {
+          expect(c.x + c.w).toBeLessThanOrEqual(width + 0.01);
+          expect(c.y + c.h).toBeLessThanOrEqual(height);
+          if (i && at[i - 1].y === c.y) expect(c.x).toBeGreaterThan(at[i - 1].x + at[i - 1].w);
+        });
+        expect(cuts.length).toBe(how === 'cut' ? X.length / shape.at(-1) - 1 : 0);
+        if (how === 'shelf') expect(new Set(at.map((c) => c.y)).size).toBe(shape[0]);
+      }
+    });
+  }
 });
 
 describe('插一个 1', () => {

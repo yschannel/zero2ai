@@ -303,11 +303,22 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .fixbox { aspect-ratio: 1.1; padding: 10px; border-radius: 8px; background: #14120C; }
 .az-chapter .nb .fixbox svg { display: block; width: 100%; height: 100%; }
 .az-chapter .nb .err { color: var(--az-bad-fg); }
-/* 一排数：内存。cut 是切开的地方 */
+/* 三步：排成一排、切开、摞起来。同样的 12 个格子在三种摆法之间移动 */
+.az-chapter .nb .stages { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 12px 0 14px; padding: 0; list-style: none; counter-reset: s; }
+.az-chapter .nb .stages li { margin: 0; font-size: 15px; line-height: 1.7; color: var(--dim); counter-increment: s; }
+.az-chapter .nb .stages li::before { content: counter(s) '. '; font-family: var(--mono); }
+.az-chapter .nb .stages .now { color: var(--on); font-weight: 700; }
+.az-chapter .nb .stages .past { color: var(--vp-c-text-1); }
+.az-chapter .nb .stage { position: relative; margin: 18px 0 10px; transition: height 0.5s; }
+.az-chapter .nb .stage b { position: absolute; display: grid; place-items: center; border-radius: 4px; background: var(--cell); font: 700 clamp(13px, 3.8vw, 17px)/1 var(--mono); color: var(--az-green); transition: all 0.55s ease-in-out; }
+.az-chapter .nb .frame2 { position: absolute; left: 0; top: 0; border: 3px solid var(--line); border-radius: 8px; }
+.az-chapter .nb .knife { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--on); animation: az-knife 0.4s ease-out both; }
+.az-chapter .nb .knife.thin { top: 12px; bottom: 12px; border-left-width: 1.5px; opacity: 0.75; }
+@keyframes az-knife { from { transform: translateY(-14px); opacity: 0; } }
+/* 一排数：内存 */
 .az-chapter .nb .mem { display: flex; margin: 8px 0 18px; }
-.az-chapter .nb .mem > span { flex: 1 1 0; display: grid; gap: 2px; border-radius: 4px; text-align: center; cursor: pointer; background: none !important; transition: margin 0.3s; }
+.az-chapter .nb .mem > span { flex: 1 1 0; display: grid; gap: 2px; border-radius: 4px; text-align: center; background: none !important; }
 .az-chapter .nb .mem > span + span { margin-left: 3px; }
-.az-chapter .nb .mem > span.cut { margin-left: 14px; }
 .az-chapter .nb .mem b { display: grid; place-items: center; height: 38px; border-radius: 4px; background: var(--cell); font: 700 clamp(13px, 3.8vw, 17px)/1 var(--mono); color: var(--az-green); }
 .az-chapter .nb .mem small { font: 12px/1.4 var(--mono); color: var(--dim); }
 .az-chapter .nb .mem .hit b { background: var(--az-answer-bg); color: var(--az-answer-fg); }
