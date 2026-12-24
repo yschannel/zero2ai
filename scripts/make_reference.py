@@ -24,6 +24,21 @@ banana = {
     "axis1": img.sum(axis=1).tolist(),
 }
 
+# 每节开头的香蕉图：裁、抠、换队形、压扁、加亮
+top = img[:22]
+bright = top.copy()
+bright[top > 0] = 9
+pixel = {
+    "shape": list(top.shape),
+    "crops": [top[a:b, c:d].tolist() for a, b, c, d in [(0, 8, 17, 23), (14, 19, 0, 8), (14, 20, 8, 16)]],
+    "count": int((top > 0).sum()),
+    "mask": (top > 0).tolist(),
+    "bright": bright.tolist(),
+    "reshape": top.reshape(-1, 44).tolist(),
+    "sum": top.sum(axis=0).tolist(),
+    "add": (top + np.arange(24) // 6).tolist(),
+}
+
 shape_cases = []
 for shape in [(3, 4), (2, 5), (1, 7), (4, 1, 3)]:
     x = np.zeros(shape)
@@ -93,7 +108,7 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-out = {"numpy": np.__version__, "sums": sums, "banana": banana, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+out = {"numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

@@ -40,6 +40,11 @@ a.az-sub .az-sub-state { font-weight: 600; color: var(--vp-c-brand-1); }
 a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .is-doing .az-sub-no, .is-doing .az-sub-state { color: var(--az-doing) !important; }
 
+/* 每一节的小图 */
+.vp-doc .az-sub-pic { flex: none; display: grid; place-items: center; width: 56px; height: 52px; padding: 4px; border-radius: 8px; overflow: hidden; background: #14120C; }
+.az-sub-pic svg { display: block; width: 100%; height: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; }
+@media (max-width: 480px) { .vp-doc .az-sub { gap: 12px; } }
+
 /* 行内代码不拆成两行 */
 .az-chapter .vp-doc :not(pre) > code { white-space: nowrap; }
 
@@ -250,4 +255,39 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
   @media (prefers-reduced-motion: reduce) {
     & * { transition: none !important; }
   }
+}
+
+/* ---------- 每节开头的香蕉图 ----------
+   底色固定用深色，这样日间版里也是“数越大越亮”。 */
+.az-chapter .nb.pixel { max-width: 500px; margin-inline: auto; display: grid; gap: 14px; }
+.az-chapter .nb .tabs { display: flex; gap: 8px; }
+.az-chapter .nb .tabs .btn { flex: 1; padding-inline: 8px; }
+.az-chapter .nb .btn.code { font-family: var(--mono); }
+.az-chapter .nb .pic { display: grid; grid-template-columns: repeat(24, 1fr); border-radius: 8px; overflow: hidden; background: #14120C; cursor: pointer; }
+.az-chapter .nb .pic span { display: grid; place-items: center; aspect-ratio: 1; background: var(--c); color: transparent; font: 700 clamp(10px, 2.9vw, 15px)/1 var(--mono); transition: background 0.3s, color 0.3s; transition-delay: calc(var(--x) * 18ms); }
+.az-chapter .nb .pic.digits span { background: transparent; color: var(--t); }
+.az-chapter .nb .pic .at { box-shadow: inset 0 0 0 2px #FFF; }
+.az-chapter .nb .still, .az-chapter .nb .piece { position: relative; border-radius: 8px; overflow: hidden; background: #14120C; }
+.az-chapter .nb .still svg, .az-chapter .nb .piece svg { display: block; width: 100%; height: auto; }
+.az-chapter .nb .piece { aspect-ratio: 1; padding: 8px; }
+.az-chapter .nb .piece svg { height: 100%; }
+.az-chapter .nb .cropper { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: center; }
+.az-chapter .nb .frame { position: absolute; border: 2px solid #FFF; box-shadow: 0 0 0 999px rgb(0 0 0 / 0.5); transition: all 0.35s; }
+.az-chapter .nb .note.tall { min-height: 3.6em; }
+.az-chapter .nb .sized { display: grid; grid-template-columns: auto minmax(0, 200px); gap: 6px 10px; justify-content: start; align-items: center; margin-bottom: 18px; }
+.az-chapter .nb .sized .still, .az-chapter .nb .sized .up { grid-column: 2; }
+.az-chapter .nb .sized .up { text-align: center; }
+.az-chapter .nb .sized .dim { line-height: 1.4; }
+.az-chapter .nb .sized .piece { width: 150px; }
+.az-chapter .nb .sized + .ask { margin-bottom: 12px; }
+.az-chapter .nb .guess + .note { margin-top: 10px; }
+
+/* 开头固定的几行：为什么学、学完你能 */
+.az-brief { margin: 28px 0 36px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; font-size: 17px; line-height: 1.8; }
+.az-brief dt { font-weight: 600; font-size: 15px; line-height: 2.04; color: var(--az-green); }
+.az-brief dd { margin: 0; }
+@media (max-width: 480px) {
+  .az-brief { gap: 0; }
+  .az-brief dt, .az-brief dd { grid-column: 1 / -1; }
+  .az-brief dd + dt { margin-top: 12px; }
 }

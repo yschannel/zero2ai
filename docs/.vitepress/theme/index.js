@@ -6,13 +6,13 @@ import Demo from './components/Demo.vue'
 import NavToc from './components/NavToc.vue'
 import Predict from './components/Predict.vue'
 import ShapeAlign from './components/ShapeAlign.vue'
-import { Def, Guess, Kagami, Say, SubPages, Term } from './components/chapter.js'
+import { Brief, Def, Guess, Kagami, Say, SubPages, Term } from './components/chapter.js'
 import { Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoiler } from './components/bits.js'
 
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
-    const components = { HomePage, NavToc, Demo, Predict, ShapeAlign, Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoiler, Def, Guess, Kagami, Say, SubPages, Term }
+    const components = { HomePage, NavToc, Demo, Predict, ShapeAlign, Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoiler, Brief, Def, Guess, Kagami, Say, SubPages, Term }
     for (const [name, c] of Object.entries(components)) app.component(name, c)
   }
 }

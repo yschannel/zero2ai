@@ -5,6 +5,7 @@
 //   todo  = 还没开始
 // 能不能点由状态决定：todo 的不能点；开始写了就改成 doing，有 link 就能点进去。
 // short 是曲线下面的短名字。
+// pic 是入口页上那张小图的名字，画法在 demos/pixel/math.js 的 thumb。
 // children 是一章里的子页，状态规则一样；读者学完几个子页，棋子就走这一格的几分之几。
 
 export const roadmap = [
@@ -17,12 +18,12 @@ export const roadmap = [
       {
         tag: '第 1 章', title: 'NumPy 入门', status: 'doing', link: '/01-numpy',
         children: [
-          { tag: '1.1', title: '数组和 shape', sub: '数字是怎么排队的？', status: 'done', link: '/01-1-array-shape' },
-          { tag: '1.2', title: '按位置取数', sub: '怎么找到其中一个数？', status: 'done', link: '/01-2-indexing' },
-          { tag: '1.3', title: '筛选和修改', sub: '只知道条件，不知道位置', status: 'done', link: '/01-3-masking' },
-          { tag: '1.4', title: '数组变形', sub: '数字不变，换个队形', status: 'todo' },
-          { tag: '1.5', title: '沿着一个方向算', sub: '把一整排数压成一个', status: 'todo' },
-          { tag: '1.6', title: '广播', sub: '队形不一样，也能一起算', status: 'todo' }
+          { tag: '1.1', title: '数组和 shape', sub: '看见香蕉背后的数字', pic: 'digits', status: 'done', link: '/01-1-array-shape' },
+          { tag: '1.2', title: '按位置取数', sub: '只裁下香蕉把', pic: 'crop', status: 'done', link: '/01-2-indexing' },
+          { tag: '1.3', title: '筛选和修改', sub: '把香蕉从背景里抠出来', pic: 'mask', status: 'done', link: '/01-3-masking' },
+          { tag: '1.4', title: '数组变形', sub: '数字不变，换个队形', pic: 'reshape', status: 'todo' },
+          { tag: '1.5', title: '沿着一个方向算', sub: '把整根香蕉压成一排', pic: 'sum', status: 'todo' },
+          { tag: '1.6', title: '广播', sub: '从左到右，给整张图加亮', pic: 'add', status: 'todo' }
         ]
       },
       { tag: '第 2 章', title: '向量化：softmax 和交叉熵', status: 'todo', link: '/02-vectorize' },

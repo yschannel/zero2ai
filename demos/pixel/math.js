@@ -1,0 +1,66 @@
+// 第 1 章每节开头那根香蕉：同一张数字图，裁、抠、换队形、压扁、加亮。只做计算。
+import img from '../flatten/banana.json';
+
+/** 和 1.5 拍扁的是同一根香蕉，只裁掉下面的空行。 */
+export const BANANA = img.slice(0, 22);
+export const SHAPE = [BANANA.length, BANANA[0].length];
+
+export const crop = (rows, [[a, b], [c, d]]) => rows.slice(a, b).map((row) => row.slice(c, d));
+export const cropCode = ([[a, b], [c, d]]) => `banana[${a}:${b}, ${c}:${d}]`;
+export const CROPS = [
+  { name: '香蕉把', cut: [[0, 8], [17, 23]] },
+  { name: '香蕉尖', cut: [[14, 19], [0, 8]] },
+  { name: '香蕉肚', cut: [[14, 20], [8, 16]] }
+];
+
+/** banana > 0 */
+export const mask = (rows) => rows.map((row) => row.map((n) => n > 0));
+/** banana[banana > 0] = 9 */
+export const brighten = (rows) => rows.map((row) => row.map((n) => (n > 0 ? 9 : n)));
+
+export function reshape(rows, cols) {
+  const flat = rows.flat();
+  return Array.from({ length: flat.length / cols }, (_, r) => flat.slice(r * cols, (r + 1) * cols));
+}
+export const sumRows = (rows) => rows[0].map((_, c) => rows.reduce((s, row) => s + row[c], 0));
+/** 一排 24 个数，加到每一层上 */
+export const LIGHT = Array.from({ length: SHAPE[1] }, (_, c) => Math.floor(c / 6));
+export const addRow = (rows, line) => rows.map((row) => row.map((n, c) => n + line[c]));
+
+// ---------- 画成图 ----------
+const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join()})`;
+/** 0 到 9 对应的颜色，底色固定是深色，日间版里也是“数越大越亮” */
+export const cellColor = (n) => mix([20, 18, 12], [255, 222, 100], Math.min(n, 9) / 9);
+export const digitColor = (n) => mix([112, 105, 84], [255, 222, 100], Math.min(n, 9) / 9);
+
+/** 数字图画成 SVG 字符串。颜色一样的相邻格子合成一条，0 就是底色，不画。 */
+export function svg(rows, color = cellColor) {
+  const h = rows.length, w = rows[0].length;
+  let out = '';
+  rows.forEach((row, y) => {
+    for (let x = 0; x < w;) {
+      let end = x + 1;
+      while (end < w && row[end] === row[x]) end++;
+      if (row[x]) out += `<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${color(row[x])}"/>`;
+      x = end;
+    }
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
+}
+
+/** 入口页每一节的小图：这一节对香蕉做了什么。 */
+export function thumb(name) {
+  if (name === 'digits') {
+    const zoom = crop(BANANA, [[5, 9], [18, 22]]);
+    return `<svg viewBox="0 0 4 4" aria-hidden="true">${zoom.flatMap((row, y) => row.map((n, x) => `<text x="${x + 0.5}" y="${y + 0.82}" text-anchor="middle" font-size="0.9" font-weight="700" fill="${digitColor(n)}">${n}</text>`)).join('')}</svg>`;
+  }
+  if (name === 'crop') return svg(crop(BANANA, CROPS[0].cut));
+  if (name === 'mask') return svg(mask(BANANA), () => '#ECEBE4');
+  if (name === 'reshape') return svg(reshape(BANANA, 44));
+  if (name === 'sum') {
+    const s = sumRows(BANANA), top = Math.max(...s);
+    return svg(Array(3).fill(s.map((n) => (n * 9) / top))); // 只有一排，画粗一点才看得见
+  }
+  if (name === 'add') return svg(addRow(BANANA, LIGHT));
+  return svg(BANANA);
+}

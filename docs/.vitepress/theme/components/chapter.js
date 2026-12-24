@@ -2,6 +2,7 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import Demo from './Demo.vue'
+import { thumb } from '../../../../demos/pixel/math.js'
 import { canRead, roadmap, statusLabel } from '../roadmap.js'
 
 // <Say text="你好" />：banana 发来的消息，一个字一个字打出来。
@@ -42,6 +43,15 @@ export const Kagami = defineComponent({
   }
 })
 
+// <Brief why="……" can="……" />：每一节开头的几行，先说为什么学，再说学完能做什么。what 只在章的入口页用
+export const Brief = defineComponent({
+  props: { what: String, whatTitle: { type: String, default: '这是什么' }, why: { type: String, required: true }, can: { type: String, required: true } },
+  setup(props) {
+    return () => h('dl', { class: 'az-brief' }, [[props.whatTitle, props.what], ['为什么学', props.why], ['学完你能', props.can]]
+      .filter(([, text]) => text).flatMap(([title, text]) => [h('dt', title), h('dd', text)]))
+  }
+})
+
 // <Def><Term name="shape">……</Term></Def>：每个重要概念最后的“严谨地说”
 export const Def = defineComponent({
   setup(_, { slots }) {
@@ -73,6 +83,7 @@ export const SubPages = defineComponent({
     return () => h('ol', { class: 'az-subs' }, pages.map((p) => h('li', { class: `is-${p.status}` }, [
       h(canRead(p) ? 'a' : 'div', { class: 'az-sub', href: canRead(p) ? withBase(p.link) : undefined }, [
         h('span', { class: 'az-sub-no' }, p.tag),
+        p.pic ? h('span', { class: 'az-sub-pic', innerHTML: thumb(p.pic) }) : null,
         h('span', { class: 'az-sub-what' }, [h('b', p.title), h('small', p.sub)]),
         h('span', { class: 'az-sub-state' }, p.status === 'done' ? '去读 →' : statusLabel[p.status])
       ])
