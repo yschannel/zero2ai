@@ -1,8 +1,9 @@
 // 2.2 距离矩阵的 demo。在页面里写 <Demo name="pairs/table" />。
 import { another, make, setup } from '../shelf/dom.js';
-import { num, px, svg } from '../pixel/math.js';
+import { svg } from '../pixel/math.js';
 import { FRUITS, W, argmin } from '../nearest/math.js';
-import { CELLS, COL, D, NEW6, Q, QUIZ, RAM, ROW, SELF, SIZES, TABLE, TIMING, X, bytes, diff, human, squared, sums } from './math.js';
+import { film } from './dom.js';
+import { CELLS, NEW6, QUIZ, RAM, SELF, SIZES, TABLE, TIMING, bytes, human, pairScene, spreadScene } from './math.js';
 import { formatShape } from '../axis/math.js';
 import { tr } from '../i18n/index.js';
 
@@ -40,61 +41,26 @@ const table = (self) => (root) => {
   else pick(0, 0);
 };
 
-// ---------- 一列减一排，铺成一张表 ----------
-function spread(root) {
-  const $ = setup(root, '<p class="ask small" id="code"></p><button class="act" id="go" type="button"></button><div class="cross" id="grid"></div><p class="note tall" id="note" aria-live="polite"></p>', 'crossbox');
-  const SAY = [tr`q 立起来，是一列 3 个数，x 是一排 4 个数。`, tr`q 往右铺，x 往下铺，每一格都凑齐了一对。`, tr`各减各的，就是一张 (3, 4) 的表。点一格看看它是谁减谁。`];
-  let step = 0, at = null;
-  $('code').innerHTML = 'q<i>[:, None]</i> - x<i class="gd">[None, :]</i>';
-  const draw = () => {
-    $('go').textContent = [tr`铺开`, tr`减`, tr`重来`][step];
-    $('go').classList.toggle('again', step === 2);
-    $('grid').replaceChildren();
-    $('grid').insertAdjacentHTML('beforeend', `<span class="lab"><i>(3, 1)</i><i class="gd">(1, 4)</i></span>${ROW.map((n, c) => `<b class="h gd ${at?.[1] === c ? 'on' : ''}">${n}</b>`).join('')}`);
-    COL.forEach((a, r) => {
-      $('grid').insertAdjacentHTML('beforeend', `<b class="h ly ${at?.[0] === r ? 'on' : ''}">${a}</b>`);
-      ROW.forEach((b, c) => {
-        const html = step === 0 ? '' : step === 1 ? `<span class="ly">${a}</span><span class="dim">−</span><span class="gd">${b}</span>` : String(a - b).replace('-', '−');
-        const cell = make(`${step === 2 ? 'res' : ''} ${at?.[0] === r && at[1] === c ? 'hit' : ''}`, html, () => { at = [r, c]; draw(); $('grid').querySelectorAll('button')[r * 4 + c].focus(); }, tr`第 ${r} 层第 ${c} 格`);
-        cell.disabled = step < 2;
-        $('grid').append(cell);
-      });
-    });
-    $('note').textContent = at ? tr`第 ${at[0]} 层第 ${at[1]} 格：q[${at[0]}] - x[${at[1]}] = ${COL[at[0]]} − ${ROW[at[1]]} = ${String(COL[at[0]] - ROW[at[1]]).replace('-', '−')}` : SAY[step];
-  };
-  $('go').addEventListener('click', () => { step = (step + 1) % 3; at = null; draw(); });
-  draw();
-}
+// ---------- 一列减一排：两排数，一步步变成一张表 ----------
+const spread = (root) => film(root, spreadScene, [
+  { say: tr`两排各管各的数：q 有 3 个，x 有 4 个。`, heads: [['q', '(3,)'], ['x', '(4,)']] },
+  { go: tr`把 q 转过来`, say: tr`q 转成一列，x 还躺着，只是前面多了一个 1。`, heads: [['q[:, None]', '(3, 1)'], ['x[None, :]', '(1, 4)']] },
+  { go: tr`铺开`, say: tr`q 往右铺，x 往下铺，现在一样大了。`, heads: [['q[:, None]', '→ (3, 4)'], ['x[None, :]', '→ (3, 4)']] },
+  { go: tr`凑成对`, say: tr`位置相同的两个数，凑成一对。每个 q 都碰到了每个 x。`, heads: [['q[:, None] - x[None, :]', '(3, 4)']] },
+  { go: tr`减`, say: tr`各减各的，就是一张 (3, 4) 的表。`, heads: [['q[:, None] - x[None, :]', '(3, 4)']] }
+]);
 
-// ---------- 每一格换成一张图：大书柜里套小书柜 ----------
-function steps(root) {
-  const STEPS = [
-    ['Q[:, None, :] <i>- X[None, :, :]</i>', '(2, 1, 4) - (1, 3, 4)', null, null, tr`Q 有 2 张新图，各占一个小书柜。每个小书柜里，都摆着 X 的全部 3 张。`, tr`减`],
-    ['diff = Q[:, None, :] - X[None, :, :]', '(2, 3, 4)', diff, null, tr`每个小书柜，都是上一节做过的事：一张新图，减去每一张见过的图。`, tr`平方`],
-    ['diff <i>** 2</i>', '(2, 3, 4)', squared, null, tr`每一格各算各的，shape 不变。`, tr`沿 axis=2 加起来`],
-    ['(diff ** 2)<i>.sum(axis=2)</i>', '(2, 3)', squared, sums, tr`4 格压没了，每一对图只剩一个数。`, tr`开方`],
-    ['D = <i>np.sqrt(</i>(diff ** 2).sum(axis=2)<i>)</i>', '(2, 3)', null, D, tr`第 i 层第 j 格，是 Q[i] 和 X[j] 的距离。黄色的是每一层里最近的。`, tr`重来`]
-  ];
-  const $ = setup(root, '<button class="act" id="go" type="button"></button><p class="ask small two" id="code"></p><p class="fade" id="shape"></p><div class="cases" id="out"></div><p class="note tall" id="note" aria-live="polite"></p>', 'calc', 'nested');
-  let k = 0;
-  const paint = () => {
-    const [code, shape, inside, right, say, go] = STEPS[k];
-    $('go').textContent = go;
-    $('go').classList.toggle('again', k === 4);
-    $('code').innerHTML = code;
-    $('shape').textContent = shape;
-    const line = (label, body, end = '') => `<div class="r"><code>${label}</code><div class="four ${end ? 'dimmed' : ''}">${body}</div>${end}</div>`;
-    const box = (i) => {
-      const rows = X.map((row, j) => line(`X[${j}]`, inside ? inside[i][j].map(num('')).join('') : row.map(px).join(''), right ? num('end hit')(right[i][j]) : '')).join('');
-      return `<div class="small">${line(`Q[${i}]`, Q[i].map(px).join(''))}<hr>${rows}</div>`;
-    };
-    $('out').innerHTML = k < 4 ? `<div class="bigbox">${Q.map((_, i) => box(i)).join('')}</div>`
-      : `<div class="final"><span></span>${X.map((_, j) => `<code class="gd">X[${j}]</code>`).join('')}${D.map((row, i) => `<code class="ly">Q[${i}]</code>${row.map((n, j) => num(j === argmin(row) ? 'hit' : '')(n)).join('')}`).join('')}</div>`;
-    $('note').textContent = say;
-  };
-  $('go').addEventListener('click', () => { k = (k + 1) % 5; paint(); });
-  paint();
-}
+// ---------- 每个数换成一张图：两个书柜，一步步变成距离矩阵 ----------
+const steps = (root) => film(root, pairScene, [
+  { say: tr`两个独立的书柜，一层是一张图：Q 有 2 张新图，X 有 3 张见过的图。`, heads: [['Q', '(2, 4)'], ['X', '(3, 4)']] },
+  { go: tr`把每张图竖过来`, say: tr`每张图竖成一条。新图排成一列，见过的图排成一排。`, heads: [['Q[:, None, :]', '(2, 1, 4)'], ['X[None, :, :]', '(1, 3, 4)']] },
+  { go: tr`铺开`, say: tr`新图往右铺，见过的图往下铺，和刚才一模一样。`, heads: [['Q[:, None, :]', '→ (2, 3, 4)'], ['X[None, :, :]', '→ (2, 3, 4)']] },
+  { go: tr`凑成对`, say: tr`2 行 3 列，每一格里都是一对图：一张新的，一张见过的。`, heads: [['Q[:, None, :] - X[None, :, :]', '(2, 3, 4)']] },
+  { go: tr`减`, say: tr`每一对图，一格减一格，剩下一条差，叫它 diff。`, heads: [['diff', '(2, 3, 4)']] },
+  { go: tr`平方`, say: tr`每一格各算各的，shape 不变。`, heads: [['diff ** 2', '(2, 3, 4)']] },
+  { go: tr`沿 axis=2 加起来`, say: tr`每一条压成一个数，4 没有了。`, heads: [['(diff ** 2).sum(axis=2)', '(2, 3)']] },
+  { go: tr`开方`, say: tr`这就是距离矩阵。黄色的，是每张新图最像的那一张。`, heads: [['D', '(2, 3)']] }
+]);
 
 // ---------- 考考我 ----------
 function quiz(root) {

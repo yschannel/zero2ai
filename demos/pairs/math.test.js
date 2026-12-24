@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import { FLAT_FRUITS, argmin } from '../nearest/math.js';
-import { CELLS, COL, D, NEW6, QUIZ, ROW, SELF, SIZES, TABLE, TIMING, bytes, diff, human, squared, sums } from './math.js';
+import { CELLS, COL, D, NEW6, QUIZ, ROW, SELF, SIZES, TABLE, TIMING, bytes, diff, human, pairScene, place, spreadScene, squared, stateAt, sums } from './math.js';
 
 const r = ref.pairs;
 
@@ -28,3 +28,44 @@ it('内存：和 nbytes 一致', () => {
   expect([human(bytes([1000, 1000])), human(bytes([1000, 1000, 8]))]).toEqual(['8 MB', '64 MB']);
 });
 it('猜的倍数和测出来的对得上', () => expect(Math.round(TIMING.loop / TIMING.vector)).toBe(33));
+
+describe('变换动画', () => {
+  const it0 = (scene) => scene.items[0].w;
+  const at = (scene, it, t) => place(stateAt(it, t), scene.pitch);
+  it.each([['spread', spreadScene], ['pair', pairScene]])('%s：每一步都在框里，窄屏也不出界', (_, make) => {
+    for (const W of [280, 296, 516]) {
+      const scene = make(W), n = scene.items[0].at.length;
+      scene.items.forEach((it) => {
+        expect(it.at).toHaveLength(n);
+        it.at.forEach((s, t) => {
+          if (!s.o) return;
+          const [x, y] = at(scene, it, t);
+          expect(x).toBeGreaterThan(-0.01); expect(y).toBeGreaterThan(-0.01);
+          expect(x + it.w).toBeLessThan(W + 0.01); expect(y + it.h).toBeLessThan(scene.height + 0.01);
+        });
+      });
+    }
+  });
+  it('转到一半也不会顶出卡片（两边各有 22px 的留白）', () => {
+    for (const W of [280, 296]) {
+      const scene = pairScene(W);
+      for (let t = 0; t <= 1; t += 0.05) scene.items.filter((it) => it.kind === 'pic').forEach((it) => {
+        const s = stateAt(it, t), half = (it.w / 2) * (Math.abs(Math.cos((s.a * Math.PI) / 180)) + Math.abs(Math.sin((s.a * Math.PI) / 180)));
+        expect(place(s, scene.pitch)[0] + it.w / 2 + half).toBeLessThan(W + 22);
+      });
+    }
+  });
+  it('转动时整条绕着第 0 格转，长度不变', () => {
+    const scene = spreadScene(296), strip = scene.items.filter((it) => it.kind === 'q' && it.top);
+    for (const t of [0, 0.3, 0.5, 1]) {
+      const [[x0, y0], , [x2, y2]] = strip.map((it) => at(scene, it, t));
+      expect(Math.hypot(x2 - x0, y2 - y0)).toBeCloseTo(2 * scene.pitch);
+    }
+  });
+  it('铺开以后，没有两个格子叠在一起', () => {
+    for (const [make, t] of [[spreadScene, 2], [spreadScene, 3], [pairScene, 2], [pairScene, 3]]) {
+      const scene = make(296), spots = scene.items.filter((it) => it.at[t].o && it.kind !== 'minus').map((it) => at(scene, it, t));
+      spots.forEach(([x, y], a) => spots.slice(a + 1).forEach(([u, v]) => expect(Math.max(Math.abs(x - u), Math.abs(y - v))).toBeGreaterThan(it0(scene) - 0.01)));
+    }
+  });
+});

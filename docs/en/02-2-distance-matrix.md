@@ -48,7 +48,7 @@ What about writing `Q - X`, as in the last section? No good. In `(6, 528)` and `
 
 Start simpler: every picture has just 1 cell. The new ones are 3 numbers `q`, the known ones 4 numbers `x`. Every `q` has to subtract every `x`, like filling in a multiplication table.
 
-Use [`None`](/en/01-4-reshape#一排数-是横的还是竖的) to stand `q` up, and leave `x` lying flat:
+At first they are just two unrelated rows of numbers. Use [`None`](/en/01-4-reshape#一排数-是横的还是竖的) to turn `q` into a column, and the rest follows. Tap to go one step at a time, or drag to move back and forth:
 
 <Demo name="pairs/spread" />
 
@@ -56,12 +56,9 @@ In most of the broadcasting so far, only one side was spreading. This time <mark
 
 ## Put a whole picture in every cell {#每一格换成一张图}
 
-Now give each picture its cells back. The code hardly changes. There is just one more axis at the end, for the cells of a picture:
+Now swap each number back for a picture. To keep things readable, the pictures are still shrunk to 4 cells, and there are 2 new ones.
 
-- `Q[:, None, :]`: the new pictures stand up
-- `X[None, :, :]`: the known pictures lie flat
-
-Subtracting still gives a table, but <mark>each cell of the table now holds a whole row of differences, not one number</mark>. The rest is the usual routine: square, add up, take the square root.
+The moves are the same: one side becomes a column, the other a row. There is just one more axis at the end, for the cells of a picture. So after subtracting, <mark>each cell of the table holds a whole strip of differences, not one number</mark>. Press each strip into one number, and that is the distance:
 
 <Demo name="pairs/steps" />
 

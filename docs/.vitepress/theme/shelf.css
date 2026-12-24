@@ -532,31 +532,30 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .cel:hover { box-shadow: inset 0 0 0 2px var(--line); }
 .az-chapter .nb .cel.at { box-shadow: 0 0 0 2px var(--az-surface), 0 0 0 4px var(--vp-c-text-1); }
 .az-chapter .nb .cel.twin { box-shadow: inset 0 0 0 2px var(--dim); }
-/* 一列减一排 */
-.az-chapter .nb .cross { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 440px; margin: 16px 0 12px; }
-.az-chapter .nb .cross > * { display: grid; place-items: center; height: 46px; border-radius: 6px; font: 700 18px/1 var(--mono); }
-.az-chapter .nb .cross .lab { align-content: center; gap: 5px; min-width: 62px; font-size: 14px; }
-.az-chapter .nb .cross .lab i { color: var(--on); }
-.az-chapter .nb .cross .lab i.gd { color: var(--az-blue); }
-.az-chapter .nb .cross .h.ly { background: var(--az-shape-bg); }
-.az-chapter .nb .cross .h.gd { background: var(--az-blue-bg); }
-.az-chapter .nb .cross .h.on { box-shadow: inset 0 0 0 2px currentColor; }
-.az-chapter .nb .cross button { display: flex; justify-content: center; align-items: center; gap: 3px; background: var(--cell); font-size: clamp(14px, 4.2vw, 18px); }
-.az-chapter .nb .cross button .dim { font-size: inherit; }
-.az-chapter .nb .cross .res { color: var(--az-green); }
-.az-chapter .nb .cross .res:hover { box-shadow: inset 0 0 0 2px var(--line); }
-/* 大书柜里套小书柜 */
-.az-chapter .nb.nested .cases { min-height: 392px; margin: 4px 0 12px; }
-.az-chapter .nb .bigbox { display: grid; gap: 10px; width: fit-content; max-width: 100%; padding: 8px; border: 3px solid var(--line); border-radius: 10px; }
-.az-chapter .nb .bigbox .small { display: grid; gap: 4px; padding: 7px 8px; border: 2px solid var(--on); border-radius: 8px; }
-.az-chapter .nb .bigbox hr { margin: 3px 0; border: 0; border-top: 1px solid var(--az-line); }
-.az-chapter .nb .bigbox .r { display: grid; grid-template-columns: 2.9em auto 44px; align-items: center; gap: 8px; }
-.az-chapter .nb.nested .r code { font-size: 14px; color: var(--dim); }
-.az-chapter .nb.nested .four span, .az-chapter .nb.nested .r .end { width: clamp(32px, 9vw, 44px); height: 34px; font-size: 15px; }
-.az-chapter .nb .final { display: grid; grid-template-columns: auto repeat(3, 64px); gap: 8px; justify-content: start; align-items: center; justify-items: center; padding-top: 12px; }
-.az-chapter .nb .final code.ly { color: var(--on); }
-.az-chapter .nb .final code.gd { color: var(--az-blue); }
-.az-chapter .nb .final span:not(:first-child) { display: grid; place-items: center; width: 64px; height: 52px; border-radius: 6px; background: var(--cell); color: var(--az-green); font: 700 20px/1 var(--mono); }
+/* 能播放、能拖的变换 */
+.az-chapter .nb.film { max-width: 560px; margin-inline: auto; }
+/* 按钮名每一步都在换，宽度固定住，旁边的按钮才不会跳 */
+.az-chapter .nb.film .acts { display: grid; grid-template-columns: minmax(0, 210px) auto; justify-content: start; }
+.az-chapter .nb.film .acts button { padding-inline: 10px; line-height: 1.3; }
+.az-chapter .nb .heads { display: flex; justify-content: space-between; gap: 12px; min-height: 52px; margin: 18px 0 12px; }
+.az-chapter .nb .heads.one { justify-content: center; text-align: center; }
+.az-chapter .nb .heads div:nth-child(2) { text-align: right; }
+.az-chapter .nb .heads code { display: block; padding: 0; background: none; font: 700 clamp(14px, 4vw, 17px)/1.5 var(--mono); color: var(--vp-c-text-1); }
+.az-chapter .nb .heads b { font: 700 15px/1.6 var(--mono); color: var(--on); }
+.az-chapter .nb .reel { position: relative; }
+.az-chapter .nb .reel > span { position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 4px; will-change: transform; background: var(--cell); }
+.az-chapter .nb .reel b { font: 700 clamp(13px, 3.8vw, 17px)/1 var(--mono); }
+.az-chapter .nb .reel .is-q { background: var(--az-shape-bg); color: var(--on); }
+.az-chapter .nb .reel .is-x { background: var(--az-blue-bg); color: var(--az-blue); }
+.az-chapter .nb .reel .is-num { color: var(--az-green); }
+.az-chapter .nb .reel .is-out { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb .reel .is-minus { background: none; color: var(--dim); }
+.az-chapter .nb .reel b:has(small) { display: grid; gap: 7px; justify-items: center; font-size: 20px; }
+.az-chapter .nb .reel small { font: 700 12px/1 var(--mono); }
+.az-chapter .nb .reel .is-num small { color: var(--dim); }
+.az-chapter .nb .reel .is-out small i { color: inherit; }
+.az-chapter .nb .reel .is-pic { box-shadow: 0 0 0 2px var(--az-surface); }
+.az-chapter .nb .seek { display: block; width: 100%; height: 44px; margin: 10px 0 2px; accent-color: var(--on); cursor: pointer; }
 /* 赛跑和内存的横条 */
 .az-chapter .nb .race { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 12px; align-items: center; margin: 18px 0 12px; font-size: 15px; }
 .az-chapter .nb .lane { height: 16px; border-radius: 8px; overflow: hidden; background: var(--cell); }
