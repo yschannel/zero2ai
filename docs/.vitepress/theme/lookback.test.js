@@ -46,8 +46,9 @@ it('还在写的页不用记', () => {
 it('指向某一小节的链接，那一小节真的存在', async () => {
   const docs = new URL('../../', import.meta.url), md = await createMarkdownRenderer(docs.pathname, { math: true }, '/')
   const html = {}
-  for (const f of readdirSync(docs).filter((n) => n.endsWith('.md'))) html[`/${f.slice(0, -3)}`] = md.render(readFileSync(new URL(f, docs), 'utf8').replace(/^---[\s\S]*?\n---\n/, ''), {})
-  const links = [...Object.values(html).flatMap((h) => [...h.matchAll(/href="(\/[^"#]+)#([^"]+)"/g)].map((m) => [m[1].replace('.html', ''), m[2]])), ...cases.tasks.map((t) => t.see.link.split('#'))]
-  expect(links.length).toBeGreaterThan(8)
+  const files = ['', 'en/', 'ja/'].flatMap((dir) => readdirSync(new URL(dir, docs)).filter((n) => n.endsWith('.md')).map((n) => dir + n))
+  for (const f of files) html[`/${f.slice(0, -3)}`] = md.render(readFileSync(new URL(f, docs), 'utf8').replace(/^---[\s\S]*?\n---\n/, ''), {})
+  const links = [...Object.values(html).flatMap((h) => [...h.matchAll(/href="(\/[^"#]+)#([^"]+)"/g)].map((m) => [m[1].replace('.html', ''), m[2]])), ...['', '/en', '/ja'].flatMap((lang) => cases.tasks.map((t) => (lang + t.see.link).split('#')))]
+  expect(links.length).toBeGreaterThan(24)
   for (const [page, id] of links) expect([page, id, html[page]?.includes(`id="${decodeURIComponent(id)}"`)]).toEqual([page, id, true])
 })

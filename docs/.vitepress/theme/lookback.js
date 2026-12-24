@@ -1,5 +1,6 @@
 // 读者往回翻的时候，记住他是从哪一页、哪一段离开的，好一键送回来。
 // 前半是纯计算，后半碰页面。记录存在 sessionStorage 里，关掉标签页就没了。
+import { translator } from '../../../demos/i18n/index.js'
 import { canRead } from './roadmap.js'
 
 /** 所有写好的章节页，按阅读顺序排好：章的入口、小节、附录。还在写的页能点进去，但没什么可回去看的，所以不算。 */
@@ -19,7 +20,7 @@ export function nextMark(mark, from, to, order) {
   return back && (!kept || left > order.indexOf(kept.link)) ? from : kept
 }
 
-export const markText = (page) => `回到${page.tag === '附' ? '附录' : ` ${page.tag} `}刚才的位置`
+export const markText = (page, tr = translator()) => page.tag === tr`附` ? tr`回到附录刚才的位置` : tr`回到 ${page.tag} 刚才的位置`
 
 const KEY = 'zero2ai:lookback'
 export const loadMark = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) } catch { return null } }

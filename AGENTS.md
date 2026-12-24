@@ -29,6 +29,17 @@ npm run docs:build   # 构建，结束前必须跑通
 - `demos/fixtures/numpy-reference.json`：用 `python scripts/make_reference.py` 由 NumPy 生成。新 demo 的计算必须写测试，和 NumPy 的结果对照。
 - 部署：push 到 main 后 `.github/workflows/deploy.yml` 自动测试、构建、发布到 GitHub Pages。base 路径由环境变量 `SITE_BASE` 决定，不要写死仓库名。
 
+## 三种语言
+
+中文是原文，由 Kagami 定稿；英语（`docs/en/`）和日语（`docs/ja/`）是机器翻译，每一页顶上由 `MachineNote.vue` 标明，不要去掉。改了中文，英日要一起改，漏了 `npm test` 会报错（`demos/i18n/i18n.test.js`）。但只改正文里的句子、结构没变时，测试查不出来，要自己记得。
+
+- 正文：三份 Markdown 一一对应，组件、`goals` 条数、小节都一样。英日的小节标题写成 `## 标题 {#中文页的锚点}`，站内链接带 `/en`、`/ja`。
+- 互动图里的字：代码里照常写中文，外面包 `tr`，比如 `` tr`第 ${r} 层` ``，对照表在 `demos/i18n/en.json` 和 `ja.json`，钥匙是中文原句（空位写成 `{0}`）。写在函数外面的句子不能在那里用 `tr`，等显示时再写 `tr(那句话)`。一句话要整句翻，不要拿几截拼。
+- 界面和学习地图的字：组件里用 `const { tr, localLink, roadmap } = useLang()`，对照表在 `theme/locales.json`。
+- 站名、页脚这些在 `config.mts` 的 `locales`。
+- 用词：书柜 bookcase / 本棚，层 shelf / 段，格 cell / マス；说到香蕉图的层，英语用 row。讲述者一律叫 banana。
+- 读者进度三种语言共用，记的是中文页的 `goals` 原文。
+
 ## 四条硬规矩
 
 1. 不从外部 CDN 加载任何字体、脚本、样式。需要的库用 npm 装进来打包。公式用 VitePress 自带的构建时渲染。

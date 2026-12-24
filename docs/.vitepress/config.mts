@@ -8,8 +8,53 @@ const origin = process.env.SITE_ORIGIN ?? ''
 // GitHub Actions 自带 GITHUB_REPOSITORY（用户名/仓库名），本地用后面的默认值。
 const repoUrl = `https://github.com/${process.env.GITHUB_REPOSITORY ?? 'yschannel/zero2ai'}`
 
+// 英语和日语是机器翻译的，放在 docs/en/ 和 docs/ja/。没写的配置沿用下面 themeConfig 里的中文设置。
+const issues = (text: string) => `<a href="${repoUrl}/issues" target="_blank" rel="noopener">${text}</a>`
+const LOCALES = { '': 'zh_CN', en: 'en_US', ja: 'ja_JP' } as const
+const localeOf = (path: string) => (/^(en|ja)\//.exec(path)?.[1] ?? '') as keyof typeof LOCALES
+const locales = {
+  root: { label: '简体中文', lang: 'zh-CN' },
+  en: {
+    label: 'English',
+    lang: 'en-US',
+    title: 'AI Fundamentals from One Banana',
+    description: 'To an AI, a banana is a pile of numbers. Learn to read them, then build your own model by hand, no libraries.',
+    themeConfig: {
+      siteTitle: 'AI from One Banana',
+      docFooter: { prev: 'Previous', next: 'Next' },
+      langMenuLabel: 'Change language',
+      darkModeSwitchLabel: 'Appearance',
+      lightModeSwitchTitle: 'Switch to light mode',
+      darkModeSwitchTitle: 'Switch to terminal mode',
+      returnToTopLabel: 'Back to top',
+      sidebarMenuLabel: 'Contents',
+      notFound: { title: 'This page does not exist yet', quote: 'It may still be in progress, or the link may be wrong.', linkText: 'Back to home' },
+      footer: { message: `Machine-translated from Chinese. Spotted a mistake? ${issues('Open an issue on GitHub')}.` }
+    }
+  },
+  ja: {
+    label: '日本語',
+    lang: 'ja-JP',
+    title: 'バナナ1本から学ぶ AI の基礎',
+    description: 'AI から見れば、バナナは数の集まりです。それを読み解き、ライブラリに頼らず、自分のモデルを一歩ずつ手で書いていきます。',
+    themeConfig: {
+      siteTitle: 'バナナ1本から学ぶ AI',
+      docFooter: { prev: '前のページ', next: '次のページ' },
+      langMenuLabel: '言語を変更',
+      darkModeSwitchLabel: '外観',
+      lightModeSwitchTitle: 'ライトモードに切り替え',
+      darkModeSwitchTitle: 'ターミナルモードに切り替え',
+      returnToTopLabel: 'トップへ戻る',
+      sidebarMenuLabel: '目次',
+      notFound: { title: 'このページはまだありません', quote: '執筆中か、リンクが間違っているのかもしれません。', linkText: 'ホームへ戻る' },
+      footer: { message: `中国語からの機械翻訳です。間違いを見つけたら、${issues('GitHub の issue')} で教えてください。` }
+    }
+  }
+}
+
 export default defineConfig({
   lang: 'zh-CN',
+  locales,
   title: '从一根香蕉学 AI 底层',
   description: '香蕉在 AI 眼里是一堆数字。看懂它们，不调包，一步步手写出自己的模型。',
   base,
@@ -27,13 +72,18 @@ export default defineConfig({
     if (pageData.isNotFound) return []
     const og = (property: string, content: string): HeadConfig => ['meta', { property, content }]
     const tags: HeadConfig[] = [
-      og('og:type', pageData.relativePath === 'index.md' ? 'website' : 'article'),
-      og('og:locale', 'zh_CN'),
+      og('og:type', /^(en\/|ja\/)?index\.md$/.test(pageData.relativePath) ? 'website' : 'article'),
+      og('og:locale', LOCALES[localeOf(pageData.relativePath)]),
       og('og:title', title),
       og('og:description', description)
     ]
     if (origin) {
       const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+      // 告诉搜索引擎：这三个网址是同一页的三种语言
+      const plain = path.replace(/^(en|ja)\//, '')
+      for (const [dir, code] of Object.entries(LOCALES)) {
+        tags.push(['link', { rel: 'alternate', hreflang: code.slice(0, 2), href: `${origin}${base}${dir && `${dir}/`}${plain}` }])
+      }
       tags.push(
         og('og:url', `${origin}${base}${path}`),
         og('og:image', `${origin}${base}share.png`),
@@ -47,11 +97,22 @@ export default defineConfig({
   // 公式在构建时渲染成 SVG，不从外部 CDN 加载任何东西
   markdown: {
     math: true,
-    lineNumbers: false
+    lineNumbers: false,
+    // 英语、日语的小节标题写成 {#中文页的锚点}，三种语言的小节链接才一样。
+    // VitePress 会把这一段也写进标题旁 # 链接的 aria-label，读屏软件会念出来，这里去掉。
+    config(md) {
+      md.core.ruler.push('clean-anchor-label', ({ tokens }) => {
+        for (const link of tokens.flatMap((t) => t.children ?? [])) {
+          const label = link.attrGet('aria-label')
+          if (label) link.attrSet('aria-label', label.replace(/ ?\{#[^}]*\}/, ''))
+        }
+      })
+    }
   },
   themeConfig: {
     // 小香蕉，和首页学习地图上的是同一个
     logo: { src: '/nana-smile.svg', alt: '' },
+    langMenuLabel: '切换语言',
     siteTitle: '从一根香蕉学 AI 底层',
     // 目录的内容来自 theme/roadmap.js
     nav: [{ component: 'NavToc' }],

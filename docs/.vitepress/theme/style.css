@@ -43,6 +43,9 @@
   --az-gel-hi: #2E9A78;
 }
 
+/* 日语页面先找系统自带的日文字体，不然汉字会用中文字形 */
+:root:lang(ja) { --vp-font-family-base: 'Inter', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', system-ui, sans-serif; }
+
 .dark {
   --vp-c-bg: #0E1015;
   --vp-c-bg-alt: #0E1015;
@@ -135,7 +138,7 @@
 .az-toc { position: relative; }
 .az-toc-btn { height: var(--vp-nav-height); padding: 0 12px; background: none; border: 0; font-size: 14px; font-weight: 500; color: var(--vp-c-text-1); cursor: pointer; }
 .az-toc-btn:hover, .az-toc-btn[aria-expanded='true'] { color: var(--vp-c-brand-1); }
-.az-toc-panel { position: absolute; top: calc(100% - 6px); right: 0; width: 400px; max-height: calc(100vh - var(--vp-nav-height) - 16px); overflow-y: auto; box-sizing: border-box; padding: 6px 20px; border: 1px solid var(--az-line-strong); border-radius: 12px; background: var(--vp-c-bg-elv); }
+.az-toc-panel { position: absolute; top: calc(100% - 6px); right: 0; width: 400px; max-height: calc(100vh - var(--vp-nav-height) - 16px); overflow-y: auto; white-space: normal; box-sizing: border-box; padding: 6px 20px; border: 1px solid var(--az-line-strong); border-radius: 12px; background: var(--vp-c-bg-elv); }
 .az-toc-stage + .az-toc-stage { border-top: 1px solid var(--az-line); }
 .az-toc-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0; background: none; border: 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: left; color: var(--vp-c-text-1); cursor: pointer; }
 .az-toc-head.is-todo { font-weight: 500; color: var(--vp-c-text-2); }
@@ -177,6 +180,9 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
   border: 0;
   padding: 0;
 }
+/* 英语、日语的标题更长，字号跟着小一些，一行才放得下 */
+:lang(en) .az-hero-title { font-size: clamp(30px, 10.8vw, 64px); }
+:lang(ja) .az-hero-title { font-size: clamp(36px, 12.6vw, 80px); }
 .az-hero-lead { max-width: 25em; margin: 20px 0 0; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.75; color: var(--vp-c-text-1); }
 .az-hero-need { margin: 14px 0 0; font-size: 14px; color: var(--vp-c-text-2); }
 .az-hero .az-actions { margin-top: 24px; }
@@ -193,6 +199,8 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
   }
   .az-hero-main { flex: 0 1 auto; min-width: 0; } /* 中等宽度时让说明换行，不挤出屏幕 */
   .az-hero-title { font-size: clamp(60px, 7.6vw, 112px); }
+  :lang(en) .az-hero-title { font-size: clamp(44px, 4.9vw, 72px); }
+  :lang(ja) .az-hero-title { font-size: clamp(50px, 5.9vw, 88px); }
   .az-hero .az-actions { margin-top: 32px; }
   /* 宽度同时受屏幕高度限制，保证滴落的数字留在第一屏；宽屏时往右探出正文栏 */
   .az-banana {
@@ -406,6 +414,13 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-learned-done { margin: 10px 0 0 !important; color: var(--az-ok-fg); font-weight: 600; }
 
 .az-chapter .vp-doc .az-learned-map { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none; }
+
+/* 英语、日语页面顶上的机器翻译说明 */
+.az-mt { margin: 0 0 32px; padding: 10px 14px; border: 1px solid var(--az-line-strong); border-radius: 10px; font-size: 14px; line-height: 1.6; color: var(--vp-c-text-2); }
+.az-mt b { margin-right: 6px; color: var(--vp-c-text-1); }
+.az-mt a { color: var(--vp-c-brand-1); font-weight: 600; white-space: nowrap; }
+.VPPage > .az-mt { max-width: 1056px; margin: 16px 24px 0; }
+@media (min-width: 1104px) { .VPPage > .az-mt { margin: 16px auto 0; } }
 
 .az-to-map { margin-bottom: 32px; }
 

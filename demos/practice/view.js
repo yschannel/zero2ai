@@ -2,9 +2,10 @@
 import { book, esc, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
 import { TASKS, bundle, passed, solution, starter, why } from './math.js';
+import { localLink, tr } from '../i18n/index.js';
 
 const num = (v) => (typeof v === 'number' ? String(+v.toFixed(1)).replace('-', '−') : v === true ? 'True' : v === false ? 'False' : esc(v));
-const shapeText = (r) => (r.shape.length ? formatShape(r.shape) : '一个数');
+const shapeText = (r) => (r.shape.length ? formatShape(r.shape) : tr`一个数`);
 /** 一个结果画成什么样：一个数、一排数、一张表 */
 const picture = (v, cls) => (!Array.isArray(v) ? `<div class="plain"><span class="${cls}">${num(v)}</span></div>`
   : !Array.isArray(v[0]) ? `<div class="plain">${v.map((n) => `<span class="${cls}">${num(n)}</span>`).join('')}</div>`
@@ -61,12 +62,12 @@ function workshop(root) {
     <div class="io" id="io"></div>
     <textarea class="editor" id="code" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <div class="keys" id="keys"></div>
-    <div class="acts"><button class="act" id="go" type="button">运行</button><button class="btn" id="hint" type="button"></button></div>
+    <div class="acts"><button class="act" id="go" type="button">${tr`运行`}</button><button class="btn" id="hint" type="button"></button></div>
     <div class="tip" id="tip" aria-live="polite"></div>
     <p class="note" id="state" aria-live="polite"></p>
     <div class="tests" id="tests" aria-live="polite"></div>
     <p class="note" id="note" aria-live="polite"></p>
-    <div class="acts"><button class="act" id="next" type="button">下一个</button><button class="btn" id="copy" type="button">复制我写的六个函数</button></div>`, 'workshop');
+    <div class="acts"><button class="act" id="next" type="button">${tr`下一个`}</button><button class="btn" id="copy" type="button">${tr`复制我写的六个函数`}</button></div>`, 'workshop');
   const old = load(), box = $('code');
   const codes = TASKS.map((t) => old[t.name]?.code ?? starter(t)), won = TASKS.map((t) => Boolean(old[t.name]?.won));
   const tips = TASKS.map(() => 0), results = TASKS.map(() => null);
@@ -77,7 +78,7 @@ function workshop(root) {
   const py = (shared ??= python());
   const heard = (s, k) => {
     if (s === 'failed') busy = false;
-    $('state').textContent = s === 'loading' ? (k < 1 ? `正在请 Python 过来…… ${Math.round(k * 100)}%` : 'Python 到了，正在热身……') : s === 'failed' ? 'Python 没请过来，可能是网络断了。再点一次“运行”试试。' : '';
+    $('state').textContent = s === 'loading' ? (k < 1 ? tr`正在请 Python 过来…… ${Math.round(k * 100)}%` : tr`Python 到了，正在热身……`) : s === 'failed' ? tr`Python 没请过来，可能是网络断了。再点一次“运行”试试。` : '';
     $('state').className = `note ${s === 'failed' ? 'bad' : ''}`;
     buttons();
   };
@@ -98,43 +99,43 @@ function workshop(root) {
   const fit = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight + 2}px`; }; // 写多少行就多高
   function buttons() {
     $('go').disabled = busy;
-    $('go').textContent = busy ? '在跑了……' : '运行';
+    $('go').textContent = busy ? tr`在跑了……` : tr`运行`;
     $('hint').hidden = tips[q] > 1;
-    $('hint').textContent = tips[q] ? '看答案' : '给点提示';
+    $('hint').textContent = tips[q] ? tr`看答案` : tr`给点提示`;
   }
-  const url = (link) => new URL(import.meta.env.BASE_URL + link.slice(1), document.baseURI).href;
+  const url = (link) => new URL(import.meta.env.BASE_URL + localLink(link).slice(1), document.baseURI).href;
   function show() {
     const t = TASKS[q], r = results[q], ok = r && passed(r);
-    const said = (e) => `<span class="errline">${esc(e.error)}${e.line ? `（第 ${e.line} 行）` : ''}</span>`;
+    const said = (e) => `<span class="errline">${esc(e.error)}${e.line ? tr`（第 ${e.line} 行）` : ''}</span>`;
     const got = (x) => (x.error ? said(x) : x.none ? '<span class="errline">None</span>' : x.method || x.text ? `<span class="errline">${esc(x.method || x.text)}</span>` : `${x.value == null ? '' : picture(x.value, 'mine')}<small>${shapeText(x)}</small>`);
     $('tests').innerHTML = !r || r.slow ? '' : r.error ? `<p>${said(r)}</p>` : (r.tests ?? []).map((x, i) => {
       const { say, input, want } = t.tests[i];
-      return `<div class="test ${x.ok ? 'ok' : 'no'}"><p><b>${x.ok ? '✓' : '✗'}</b> ${say}${i ? `　<code>${esc(JSON.stringify(input).replaceAll(',', ', '))}</code>` : ''}</p>${x.ok ? '' : `<dl><dt>你的</dt><dd>${got(x)}</dd><dt>应该是</dt><dd>${picture(want.value, 'hit')}<small>${shapeText(want)}</small></dd></dl>`}</div>`;
-    }).join('') + (r.printed ? `<div class="test"><p>你 print 的</p><pre class="fn">${esc(r.printed)}</pre></div>` : '');
+      return `<div class="test ${x.ok ? 'ok' : 'no'}"><p><b>${x.ok ? '✓' : '✗'}</b> ${tr(say)}${i ? `&emsp;<code>${esc(JSON.stringify(input).replaceAll(',', ', '))}</code>` : ''}</p>${x.ok ? '' : `<dl><dt>${tr`你的`}</dt><dd>${got(x)}</dd><dt>${tr`应该是`}</dt><dd>${picture(want.value, 'hit')}<small>${shapeText(want)}</small></dd></dl>`}</div>`;
+    }).join('') + (r.printed ? `<div class="test"><p>${tr`你 print 的`}</p><pre class="fn">${esc(r.printed)}</pre></div>` : '');
     $('note').className = `note ${ok ? 'good' : 'bad'}`;
-    $('note').textContent = !r ? '' : r.slow ? '跑了 8 秒还没完，我把它停了。是不是写了个停不下来的循环？' : !ok ? why(t, r) : won.every(Boolean) ? '六个都是你自己写出来的！' : '两道测试都过了！';
+    $('note').textContent = !r ? '' : r.slow ? tr`跑了 8 秒还没完，我把它停了。是不是写了个停不下来的循环？` : !ok ? why(t, r) : won.every(Boolean) ? tr`六个都是你自己写出来的！` : tr`两道测试都过了！`;
     $('next').hidden = !ok || won.every(Boolean);
     $('copy').hidden = !won.every(Boolean);
-    $('copy').textContent = '复制我写的六个函数';
+    $('copy').textContent = tr`复制我写的六个函数`;
   }
   function tip() {
-    $('tip').innerHTML = tips[q] ? `<p>${esc(TASKS[q].hint)} <a href="${url(TASKS[q].see.link)}">回 ${TASKS[q].see.tag} 看看</a></p>${tips[q] > 1 ? `<pre class="fn">${esc(solution(TASKS[q]))}</pre><p>看懂以后，自己敲一遍。写法不止这一种，能过就行。</p>` : ''}` : '';
+    $('tip').innerHTML = tips[q] ? `<p>${esc(tr(TASKS[q].hint))} <a href="${url(TASKS[q].see.link)}">${tr`回 ${TASKS[q].see.tag} 看看`}</a></p>${tips[q] > 1 ? `<pre class="fn">${esc(solution(TASKS[q]))}</pre><p>${tr`看懂以后，自己敲一遍。写法不止这一种，能过就行。`}</p>` : ''}` : '';
   }
   function marks() {
     pips.forEach((b, i) => {
       b.textContent = won[i] ? '✓' : i + 1;
       b.className = `pip ${won[i] ? 'won' : ''}`;
       b.setAttribute('aria-pressed', String(i === q));
-      b.setAttribute('aria-label', `第 ${i + 1} 个：${TASKS[i].ask}${won[i] ? '，已通过' : ''}`);
+      b.setAttribute('aria-label', tr`第 ${i + 1} 个：${tr(TASKS[i].ask)}${won[i] ? tr`，已通过` : ''}`);
     });
   }
   function draw() {
     const t = TASKS[q], { input, want } = t.tests[0];
     marks();
-    $('ask').textContent = t.ask;
-    $('io').innerHTML = `<figure><figcaption>给你 ${t.arg} <b>${formatShape(shapeOf(input))}</b></figcaption>${picture(input, '')}</figure><figure><figcaption>要得到 <b>${shapeText(want)}</b></figcaption>${picture(want.value, 'hit')}</figure>`;
+    $('ask').textContent = tr(t.ask);
+    $('io').innerHTML = `<figure><figcaption>${tr`给你 ${t.arg}`} <b>${formatShape(shapeOf(input))}</b></figcaption>${picture(input, '')}</figure><figure><figcaption>${tr`要得到`} <b>${shapeText(want)}</b></figcaption>${picture(want.value, 'hit')}</figure>`;
     box.value = codes[q];
-    box.setAttribute('aria-label', `写 ${t.name} 的代码`);
+    box.setAttribute('aria-label', tr`写 ${t.name} 的代码`);
     box.setSelectionRange(box.value.length, box.value.length);
     fit();
     tip();
@@ -175,7 +176,7 @@ function workshop(root) {
     draw();
   });
   $('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(bundle(codes)); $('copy').textContent = '复制好了'; } catch { $('copy').textContent = '这个浏览器不让复制'; }
+    try { await navigator.clipboard.writeText(bundle(codes)); $('copy').textContent = tr`复制好了`; } catch { $('copy').textContent = tr`这个浏览器不让复制`; }
   });
   draw();
   py.listen(heard);

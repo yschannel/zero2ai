@@ -3,16 +3,17 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, withBase } from 'vitepress'
 import { holdAnchor, holdSpot, loadMark, markText, nextMark, pagesOf, saveMark, spotNow } from '../lookback.js'
-import { roadmap } from '../roadmap.js'
+import { useLang } from '../i18n.js'
 
-const pages = pagesOf(roadmap), order = pages.map((p) => p.link)
+const { roadmap, tr } = useLang()
+const pages = computed(() => pagesOf(roadmap.value)), order = computed(() => pages.value.map((p) => p.link))
 const route = useRoute(), router = useRouter()
 // 路由里的网址带 base，可能还带 .html；换成 roadmap 里的写法
-const linkOf = (path) => pages.find((p) => withBase(p.link) === path.replace(/\.html$/, ''))?.link ?? path
+const linkOf = (path) => pages.value.find((p) => withBase(p.link) === path.replace(/\.html$/, ''))?.link ?? path
 const here = computed(() => linkOf(route.path))
 
 const mark = ref(null)
-const page = computed(() => (order.includes(here.value) && pages.find((p) => p.link === mark.value?.link)) || null)
+const page = computed(() => (order.value.includes(here.value) && pages.value.find((p) => p.link === mark.value?.link)) || null)
 const set = (m) => { mark.value = m; saveMark(m) }
 
 // 一直记着每一页读到哪，换页时才来得及：那时旧的那一页已经不在了
@@ -26,7 +27,7 @@ watch(() => route.path, (to, from) => {
   raf = 0
   const old = linkOf(from), now = linkOf(to), back = returning
   returning = null
-  set(nextMark(mark.value, { link: old, block: 0, offset: 0, ...spots[old] }, now, order))
+  set(nextMark(mark.value, { link: old, block: 0, offset: 0, ...spots[old] }, now, order.value))
   if (back?.link === now) holdSpot(back)
   else anchor()
 }, { flush: 'post' })
@@ -40,7 +41,7 @@ const anchor = () => holdAnchor(decodeURIComponent((route.hash || location.hash)
 onMounted(() => {
   anchor() // 从别处直接打开某一小节的链接
   const old = loadMark()
-  if (old && order.indexOf(here.value) < order.indexOf(old.link)) mark.value = old
+  if (old && order.value.indexOf(here.value) < order.value.indexOf(old.link)) mark.value = old
   addEventListener('scroll', later, { passive: true })
   addEventListener('click', note, { capture: true })
 })
@@ -53,7 +54,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-if="page" class="az-back">
-    <button type="button" class="az-back-go" @click="goBack">← {{ markText(page) }}</button>
-    <button type="button" class="az-back-no" aria-label="不用回去了" @click="set(null)">×</button>
+    <button type="button" class="az-back-go" @click="goBack">← {{ markText(page, tr) }}</button>
+    <button type="button" class="az-back-no" :aria-label="tr`不用回去了`" @click="set(null)">×</button>
   </div>
 </template>

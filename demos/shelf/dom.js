@@ -1,4 +1,6 @@
 // 第 1 章各个 demo 共用的界面小工具。样式在 theme/shelf.css，都写在 .nb 下面。
+import { tr } from '../i18n/index.js';
+
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** 把 html 放进 root，返回按 id 找元素的函数（只在这个 demo 里找）。 */
@@ -30,7 +32,7 @@ export function another(n, old) {
 }
 
 /** 减号、数值、加号 */
-export const stepperHtml = (id, name) => `<button type="button" id="${id}-" aria-label="${name}减一">−</button><b id="${id}N"></b><button type="button" id="${id}+" aria-label="${name}加一">+</button>`;
+export const stepperHtml = (id, name) => `<button type="button" id="${id}-" aria-label="${tr`${name}减一`}">−</button><b id="${id}N"></b><button type="button" id="${id}+" aria-label="${tr`${name}加一`}">+</button>`;
 export function stepper($, id, value, min, max, onChange) {
   const set = (v) => {
     value = v;

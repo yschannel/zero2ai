@@ -9,11 +9,12 @@ import NavToc from './components/NavToc.vue'
 import Predict from './components/Predict.vue'
 import ShapeAlign from './components/ShapeAlign.vue'
 import { Brief, Def, Guess, Kagami, Say, SubPages, Term } from './components/chapter.js'
+import MachineNote from './components/MachineNote.vue'
 import { BackToMap, Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoiler } from './components/bits.js'
 
 export default {
   extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, { 'layout-bottom': () => h(Lookback), 'doc-footer-before': () => h(BackToMap) }),
+  Layout: () => h(DefaultTheme.Layout, null, { 'layout-bottom': () => h(Lookback), 'doc-footer-before': () => h(BackToMap), 'doc-before': () => h(MachineNote), 'page-top': () => h(MachineNote) }),
   enhanceApp({ app }) {
     const components = { HomePage, NavToc, Demo, Predict, ShapeAlign, Draft, Goals, Kicker, Learned, NextQuestion, Note, Pitfall, Shape, Spoiler, Brief, Def, Guess, Kagami, Say, SubPages, Term }
     for (const [name, c] of Object.entries(components)) app.component(name, c)

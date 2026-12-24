@@ -3,7 +3,8 @@ import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import Demo from './Demo.vue'
 import { thumb } from '../../../../demos/pixel/math.js'
-import { canRead, roadmap, statusLabel } from '../roadmap.js'
+import { useLang } from '../i18n.js'
+import { canRead, statusLabel } from '../roadmap.js'
 
 // <Say text="你好" />：banana 发来的消息，一个字一个字打出来。
 // 整句一直在页面里，没打到的部分只是先看不见，所以排版不会跳。
@@ -14,7 +15,7 @@ export const Say = defineComponent({
     let timer = 0
     const type = () => {
       if (n.value >= props.text.length) return
-      timer = setTimeout(type, '，！'.includes(props.text[n.value]) ? 220 : 65)
+      timer = setTimeout(type, '，！、。,!.'.includes(props.text[n.value]) ? 220 : 65)
       n.value++
     }
     onMounted(() => {
@@ -36,18 +37,20 @@ export const Say = defineComponent({
 // <Kagami>我踩过的坑……</Kagami>：这一章由 banana 讲，踩坑的地方 Kagami 本人插话。
 export const Kagami = defineComponent({
   setup(_, { slots }) {
+    const { tr } = useLang()
     return () => h('div', { class: 'az-say is-human' }, [
       h('img', { src: withBase('/avatar.jpg'), alt: '', width: 52, height: 52 }),
-      h('div', [h('span', { class: 'az-say-who' }, 'Kagami，插一句'), h('div', { class: 'az-say-text' }, slots.default?.())])
+      h('div', [h('span', { class: 'az-say-who' }, tr`Kagami，插一句`), h('div', { class: 'az-say-text' }, slots.default?.())])
     ])
   }
 })
 
 // <Brief why="……" can="……" />：每一节开头的几行，先说为什么学，再说学完能做什么。what 只在章的入口页用
 export const Brief = defineComponent({
-  props: { what: String, whatTitle: { type: String, default: '这是什么' }, why: { type: String, required: true }, can: { type: String, required: true } },
+  props: { what: String, whatTitle: String, why: { type: String, required: true }, can: { type: String, required: true } },
   setup(props) {
-    return () => h('dl', { class: 'az-brief' }, [[props.whatTitle, props.what], ['为什么学', props.why], ['学完你能', props.can]]
+    const { tr } = useLang()
+    return () => h('dl', { class: 'az-brief' }, [[props.whatTitle ?? tr`这是什么`, props.what], [tr`为什么学`, props.why], [tr`学完你能`, props.can]]
       .filter(([, text]) => text).flatMap(([title, text]) => [h('dt', title), h('dd', text)]))
   }
 })
@@ -55,7 +58,8 @@ export const Brief = defineComponent({
 // <Def><Term name="shape">……</Term></Def>：每个重要概念最后的“严谨地说”
 export const Def = defineComponent({
   setup(_, { slots }) {
-    return () => h('section', { class: 'az-def' }, [h('p', { class: 'az-def-title' }, '严谨地说'), h('dl', slots.default?.())])
+    const { tr } = useLang()
+    return () => h('section', { class: 'az-def' }, [h('p', { class: 'az-def-title' }, tr`严谨地说`), h('dl', slots.default?.())])
   }
 })
 export const Term = defineComponent({
@@ -67,10 +71,10 @@ export const Term = defineComponent({
 export const Guess = defineComponent({
   props: { name: { type: String, required: true } },
   setup(props, { slots }) {
-    const done = ref(false)
+    const { tr } = useLang(), done = ref(false)
     return () => h('div', { 'onAz-guessed': () => { done.value = true } }, [
       h(Demo, { name: props.name }),
-      done.value ? slots.default?.() : h('p', { class: 'az-wait' }, '猜完，我再告诉你为什么。')
+      done.value ? slots.default?.() : h('p', { class: 'az-wait' }, tr`猜完，我再告诉你为什么。`)
     ])
   }
 })
@@ -79,14 +83,15 @@ export const Guess = defineComponent({
 export const SubPages = defineComponent({
   props: { link: { type: String, required: true } },
   setup(props) {
-    const chapter = roadmap.flatMap((s) => s.items).find((it) => it.link === props.link)
+    const { localLink, roadmap, tr } = useLang()
+    const chapter = roadmap.value.flatMap((s) => s.items).find((it) => it.link === localLink(props.link))
     const pages = [...(chapter?.children ?? []), ...(chapter?.extra ? [chapter.extra] : [])]
     return () => h('ol', { class: 'az-subs' }, pages.map((p) => h('li', { class: `is-${p.status}` }, [
       h(canRead(p) ? 'a' : 'div', { class: 'az-sub', href: canRead(p) ? withBase(p.link) : undefined }, [
         h('span', { class: 'az-sub-no' }, p.tag),
         h('span', { class: `az-sub-pic ${p.pic ? '' : 'is-none'}`, innerHTML: p.pic ? thumb(p.pic) : '' }),
         h('span', { class: 'az-sub-what' }, [h('b', p.title), h('small', p.sub)]),
-        h('span', { class: 'az-sub-state' }, p.status === 'done' ? '去读 →' : statusLabel[p.status])
+        h('span', { class: 'az-sub-state' }, p.status === 'done' ? tr`去读 →` : tr(statusLabel[p.status]))
       ])
     ])))
   }

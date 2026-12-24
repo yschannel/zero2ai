@@ -1,6 +1,9 @@
 // 几个小组件放在一起，免得文件太碎。
 import { computed, defineComponent, h, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
+import { data as goalsOf } from '../goals.data.js'
+import { useLang } from '../i18n.js'
+import { originalOf } from '../locales.js'
 import { loadProgress, saveProgress, tickedOn, toggleGoal } from '../progress.js'
 
 // <Shape>(3, 4)</Shape>：shape 徽章
@@ -50,11 +53,13 @@ export const Goals = defineComponent({
 
 // <Learned />：结尾的"这一页你学会了"，和开头的 goals 一一对应，可以打勾。
 // 勾会记在读者的浏览器里，首页的小香蕉跟着它走。
+// 三种语言共用一份进度：显示的是这一页的目标，记下的是中文页里同一条的原文。
 export const Learned = defineComponent({
   setup() {
-    const { frontmatter, page } = useData()
-    const goals = computed(() => frontmatter.value.goals ?? [])
-    const link = computed(() => `/${page.value.relativePath.replace(/\.md$/, '')}`)
+    const { frontmatter, page } = useData(), { localLink, tr } = useLang()
+    const shown = computed(() => frontmatter.value.goals ?? [])
+    const link = computed(() => `/${originalOf(page.value.relativePath).replace(/\.md$/, '')}`)
+    const goals = computed(() => goalsOf[link.value] ?? shown.value)
     const progress = ref({})
     const ticked = computed(() => tickedOn(progress.value, link.value, goals.value))
     onMounted(() => { progress.value = loadProgress() })
@@ -65,13 +70,13 @@ export const Learned = defineComponent({
     return () => {
       const all = goals.value.length > 0 && ticked.value.length === goals.value.length
       return h('div', { class: 'az-learned' }, [
-        h('p', { class: 'az-learned-title' }, '这一页你学会了'),
-        h('p', { class: 'az-learned-sub' }, '能做到就打个勾。'),
-        ...goals.value.map((g) => h('button', {
+        h('p', { class: 'az-learned-title' }, tr`这一页你学会了`),
+        h('p', { class: 'az-learned-sub' }, tr`能做到就打个勾。`),
+        ...goals.value.map((g, i) => h('button', {
           type: 'button', class: 'az-learned-item', 'aria-pressed': String(ticked.value.includes(g)), onClick: () => toggle(g)
-        }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value.includes(g) ? '✓' : ''), g])),
-        all ? h('p', { class: 'az-learned-done' }, '都能做到，可以去下一页了。') : null,
-        ticked.value.length ? h('a', { class: 'az-learned-map', href: withBase('/#map') }, '看看 banana 滑到哪了 →') : null
+        }, [h('span', { class: 'az-box', 'aria-hidden': 'true' }, ticked.value.includes(g) ? '✓' : ''), shown.value[i]])),
+        all ? h('p', { class: 'az-learned-done' }, tr`都能做到，可以去下一页了。`) : null,
+        ticked.value.length ? h('a', { class: 'az-learned-map', href: withBase(localLink('/#map')) }, tr`看看 banana 滑到哪了 →`) : null
       ])
     }
   }
@@ -107,9 +112,9 @@ export const NextQuestion = defineComponent({
 // 每个章节页结尾的“回到学习地图”。由 index.js 统一放在上一页、下一页的上面，页面里不用写。
 export const BackToMap = defineComponent({
   setup() {
-    const { frontmatter } = useData()
+    const { frontmatter } = useData(), { localLink, tr } = useLang()
     return () => frontmatter.value.pageClass === 'az-chapter'
-      ? h('div', { class: 'az-to-map' }, [h('a', { class: 'az-btn', href: withBase('/#map') }, '回到学习地图')])
+      ? h('div', { class: 'az-to-map' }, [h('a', { class: 'az-btn', href: withBase(localLink('/#map')) }, tr`回到学习地图`)])
       : null
   }
 })

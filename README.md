@@ -22,6 +22,7 @@ docs/
   index.md                首页（内容在 theme/components/HomePage.vue）
   01-numpy.md             第 1 章入口，子页是 01-1、01-2、01-3……
   02 ~ 05                 占位页，写好一章替换一章
+  en/ ja/                 英语、日语页面（机器翻译），和上面的中文页一一对应
   public/                 头像、图标
   .vitepress/
     config.mts            站点设置
@@ -31,6 +32,7 @@ docs/
       shelf.css           第 1 章的气泡、小框和书柜 demo
       progress.js         读者进度：清单的勾存在读者浏览器里，首页的小香蕉跟着走
       goals.data.js       构建时收集每页的 goals，首页靠它滤掉作废的勾
+      locales.json        界面和学习地图的英日译文
       components/         页面组件
 demos/
   axis/                   每个 demo 一个目录：math.js 纯计算，view.js 画界面
@@ -39,6 +41,7 @@ demos/
   shelf/                  第 1 章共用的数据、计算和界面小工具，题目在 cases.json
   array-shape/ indexing/ masking/ reshape/ reduce/ broadcast/   第 1 章各子页的 demo
   pixel/                  每节开头的香蕉图，和入口页的小图
+  i18n/                   互动图文字的英日译文，和三种语言对不对得上的测试
   fixtures/               NumPy 生成的参考答案
 drafts/                   不上线的旧稿
 scripts/make_reference.py 重新生成参考答案：python scripts/make_reference.py
