@@ -10,7 +10,9 @@ goals:
 prev:
   text: 1.2 按位置取数
   link: /01-2-indexing
-next: false
+next:
+  text: 1.4 数组变形
+  link: /01-4-reshape
 ---
 
 <p class="az-kicker">1.3</p>

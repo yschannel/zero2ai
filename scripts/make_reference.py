@@ -51,7 +51,7 @@ for shape in [(3, 4), (2, 5), (1, 7), (4, 1, 3)]:
 
 # 第 1 章的书柜：题目都写在 cases.json 里，这里用 NumPy 真的跑一遍
 cases = json.loads((root / "demos" / "shelf" / "cases.json").read_text(encoding="utf-8"))
-m0, x = np.array(cases["matrix"]), np.array(cases["row"])
+m0, x = np.array(cases["matrix"], dtype=np.int64), np.array(cases["row"])
 
 
 def run(lines):
@@ -97,6 +97,33 @@ shelf = {
     "experiments": [run(c) for c in cases["experiments"]],
 }
 
+# 1.4 数组变形
+line = m0.ravel()
+
+
+def reshape_or_none(args):
+    try:
+        return list(line.reshape(*args).shape)
+    except ValueError:
+        return None
+
+
+reads = [line, line.reshape(3, 4), line.reshape(2, 6), line[::2], line[::-1]]
+shared = line.copy()
+b = shared.reshape(3, 4)
+b[0, 0] = 99
+reshape = {
+    "x": line.tolist(),
+    "holes": [reshape_or_none(a) for a in [(3, -1), (-1, 6), (-1,), (5, -1), (-1, -1)]],
+    "quiz": [reshape_or_none(a) for a in [(4, 3), (5, 2), (2, -1), (8, -1), (12, 1), (2, 2, 3), (-1, 1), (3, 3)]],
+    "insert": [list(np.expand_dims(m0, axis=k).shape) for k in range(3)],
+    "none": [list(v.shape) for v in (m0[None, :, :], m0[:, None, :], m0[:, :, None])],
+    "direction": [list(v.shape) for v in (line[:4], line[:4][None, :], line[:4][:, None])],
+    "reads": [{"shape": list(v.shape), "strides": list(v.strides), "values": v.tolist(), "view": bool(np.shares_memory(v, line))} for v in reads],
+    "shared": {"x": shared.tolist(), "shape": list(shared.shape)},
+    "flat": [list(top.reshape(24, 22).shape), list(top.reshape(-1, 1).shape), list(top.reshape(-1).shape)],
+}
+
 broadcast_cases = []
 pairs = [((3, 4), (3,)), ((3, 4), (3, 1)), ((3, 4), (4,)), ((3, 1), (4,)),
          ((3, 2), (3,)), ((2, 1, 3), (4, 1)), ((5,), (5,)), ((1,), (3, 4))]
@@ -108,7 +135,7 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-out = {"numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+out = {"numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

@@ -25,6 +25,11 @@
 .az-def dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; font-size: 17px; line-height: 1.8; }
 .az-def dt { font-weight: 800; }
 .az-def dd { margin: 0; }
+/* 手机上词条名和解释上下排，免得解释被挤成窄窄一条 */
+@media (max-width: 480px) {
+  .az-def dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .az-def dd + dt { margin-top: 12px; }
+}
 .az-def small { display: block; font-size: 14px; line-height: 1.7; color: var(--vp-c-text-2); }
 
 /* 子页入口 */
@@ -293,3 +298,44 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
   .az-brief dt, .az-brief dd { grid-column: 1 / -1; }
   .az-brief dd + dt { margin-top: 12px; }
 }
+
+/* ---------- 1.4 数组变形 ---------- */
+.az-chapter .nb .fixbox { aspect-ratio: 1.1; padding: 10px; border-radius: 8px; background: #14120C; }
+.az-chapter .nb .fixbox svg { display: block; width: 100%; height: 100%; }
+.az-chapter .nb .err { color: var(--az-bad-fg); }
+/* 一排数：内存。cut 是切开的地方 */
+.az-chapter .nb .mem { display: flex; margin: 8px 0 18px; }
+.az-chapter .nb .mem > span { flex: 1 1 0; display: grid; gap: 2px; border-radius: 4px; text-align: center; cursor: pointer; background: none !important; transition: margin 0.3s; }
+.az-chapter .nb .mem > span + span { margin-left: 3px; }
+.az-chapter .nb .mem > span.cut { margin-left: 14px; }
+.az-chapter .nb .mem b { display: grid; place-items: center; height: 38px; border-radius: 4px; background: var(--cell); font: 700 clamp(13px, 3.8vw, 17px)/1 var(--mono); color: var(--az-green); }
+.az-chapter .nb .mem small { font: 12px/1.4 var(--mono); color: var(--dim); }
+.az-chapter .nb .mem .hit b { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb .mem .skip b { opacity: 0.35; }
+.az-chapter .nb .big { margin-top: 8px; }
+.az-chapter .nb .big .bk span { width: 44px; height: 38px; font-size: 17px; cursor: pointer; }
+.az-chapter .nb .big.long .bk { width: 100%; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; }
+.az-chapter .nb .big.long .bk span { width: auto; font-size: clamp(12px, 3.4vw, 17px); }
+.az-chapter .nb .plain { display: flex; gap: 4px; padding: 9px; }
+.az-chapter .nb .plain span { display: grid; place-items: center; width: 44px; height: 38px; border-radius: 4px; background: var(--cell); color: var(--az-green); font: 700 17px/1 var(--mono); }
+.az-chapter .nb .tallbox { display: grid; align-content: center; min-height: 184px; margin: 14px 0; }
+/* 说明卡：shape 和 strides */
+.az-chapter .nb .card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; margin: 0 0 18px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 10px; font: 700 17px/1.6 var(--mono); }
+.az-chapter .nb .card dt { color: var(--dim); font-weight: 600; font-size: 15px; line-height: 27px; }
+.az-chapter .nb .card dd { margin: 0; color: var(--on); }
+.az-chapter .nb .card .say { font: 400 15px/1.8 var(--vp-font-family-base); color: var(--vp-c-text-1); }
+/* 插一个 1 */
+.az-chapter .nb .slots { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font: 700 clamp(24px, 6.6vw, 32px)/1 var(--mono); color: var(--dim); }
+.az-chapter .nb .slot { width: 44px; height: 48px; border: 1.5px dashed var(--on); border-radius: 8px; color: var(--on); font: 700 20px/1 var(--mono); }
+.az-chapter .nb .slot.on { border-style: solid; background: var(--az-shape-bg); font-size: 26px; }
+.az-chapter .nb .wrapbox { margin-top: 12px; }
+.az-chapter .nb .w0 { display: grid; gap: 8px; width: fit-content; padding: 8px; border: 3px solid var(--line); border-radius: 8px; }
+.az-chapter .nb .w1 { display: flex; gap: 8px; padding: 3px; border: 2px solid transparent; border-radius: 6px; }
+.az-chapter .nb .w2 { display: grid; place-items: center; width: 44px; height: 36px; border: 2px solid transparent; border-radius: 6px; background: var(--cell); color: var(--az-green); font: 700 17px/1 var(--mono); }
+.az-chapter .nb .at0 .w0 { outline: 3px solid var(--on); outline-offset: 5px; margin: 8px; }
+.az-chapter .nb .at1 .w1, .az-chapter .nb .at2 .w2 { border-color: var(--on); }
+.az-chapter .nb .guess.stack { flex-direction: column; align-items: stretch; max-width: 360px; }
+.az-chapter .nb .ask.small { font-size: clamp(16px, 4.6vw, 24px); }
+.az-chapter .nb .books .wide { flex: 1 1 100%; justify-items: stretch !important; }
+.az-chapter .nb .big.oned .bk { border-color: transparent; padding-inline: 0; }
+.az-chapter .nb .ask + .guess, .az-chapter .nb .big + .note { margin-top: 12px; }
