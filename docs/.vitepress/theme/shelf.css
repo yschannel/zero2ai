@@ -334,9 +334,13 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .top + .top { margin-top: 10px; }
 @media (max-width: 480px) { .az-chapter .nb .shape + .dim { flex-basis: 100%; } } /* 换行固定下来，下面的按钮才不会跳 */
 /* 1.4：在内存那一排里跳 */
-.az-chapter .nb .hops { height: 44px; margin-top: 10px; }
+.az-chapter .nb .hops { height: 48px; margin-top: 10px; }
 .az-chapter .nb .hops svg { display: block; width: 100%; height: 100%; }
-.az-chapter .nb .hops path { fill: none; stroke: currentColor; stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.az-chapter .nb .hops path { fill: none; stroke: currentColor; stroke-width: 2.5px; stroke-dasharray: 1; animation: az-hop var(--gap) calc(var(--i) * var(--gap)) ease-in-out both; }
+.az-chapter .nb .hops polygon { fill: currentColor; animation: az-land 0.1s calc((var(--i) + 1) * var(--gap)) both; }
+@keyframes az-hop { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes az-land { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .az-chapter .nb :is(.hops path, .hops polygon, .knife, .frame2) { animation: none; } }
 .az-chapter .nb .hops + .mem { margin-top: 2px; }
 .az-chapter .nb .find.auto { max-width: 420px; margin-bottom: 20px; }
 .az-chapter .nb .find.auto .cells { height: auto; }

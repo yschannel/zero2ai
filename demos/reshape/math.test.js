@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import { BANANA } from '../pixel/math.js';
-import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, insertOne, noneCode, layout, places, resolve } from './math.js';
+import { BYTES, HOLES, QUIZ, READS, WIDTHS, X, arc, insertOne, noneCode, layout, places, resolve } from './math.js';
 
 const r = ref.reshape;
 const answer = (args) => { const got = resolve(X.length, args); return got.ok ? got.shape : null; };
@@ -35,6 +35,14 @@ it('三维：大框里套两个小框，每个小框装 6 个数', () => {
   const { at, frames } = layout([2, 2, 3], 'shelf', 280), inside = (c, f) => c.x > f.x && c.y > f.y && c.x + c.w < f.x + f.w && c.y + c.h < f.y + f.h;
   expect(frames.map((f) => at.filter((c) => inside(c, f)).length)).toEqual([12, 6, 6]);
   expect(at.map((c, i) => (inside(c, frames[1]) ? i : -1)).filter((i) => i >= 0)).toEqual([0, 1, 2, 3, 4, 5]);
+});
+
+it('箭头朝着跳的方向', () => {
+  const xs = (t) => t.split(' ').map((p) => Number(p.split(',')[0]));
+  for (const [a, b] of [[0, 4], [4, 5], [0, 2], [11, 10]]) {
+    const [tip, l, r] = xs(arc(a, b, 300).tip);
+    expect(Math.sign(tip - (l + r) / 2)).toBe(Math.sign(b - a));
+  }
 });
 
 describe('插一个 1', () => {

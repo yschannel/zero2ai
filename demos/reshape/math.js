@@ -76,3 +76,13 @@ export function layout(shape, how, width) {
   if (nested) frames.unshift({ x: 0, y: 0, w: boxW + out * 2, h: height, small: false });
   return { at, cuts: [], height, frames };
 }
+
+/** 从第 a 个数跳到第 b 个数的弧线和箭头，画在 width 宽、48 高的图里。箭头顺着落下的方向。 */
+export function arc(a, b, width) {
+  const dir = Math.sign(b - a), x = (i) => ((i + 0.5) / X.length) * width, floor = 46;
+  // 起点和落点错开一点，相邻两跳的箭头才不会压在一起
+  const p = x(a) + dir * 3, q = x(b) - dir * 3, mid = (p + q) / 2, top = Math.abs(b - a) > 2 ? -16 : 0;
+  const turn = Math.atan2(floor - top, q - mid), at = (back, side) => [q - back * Math.cos(turn) - side * Math.sin(turn), floor - back * Math.sin(turn) + side * Math.cos(turn)].map((v) => v.toFixed(1)).join();
+  const [ex, ey] = at(6, 0).split(',');
+  return { d: `M${p.toFixed(1)} ${floor}Q${mid.toFixed(1)} ${top} ${ex} ${ey}`, tip: [`${q.toFixed(1)},${floor}`, at(9, 4.5), at(9, -4.5)].join(' ') };
+}

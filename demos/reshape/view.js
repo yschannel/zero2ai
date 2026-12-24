@@ -2,7 +2,7 @@
 import { another, book, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
 import { BANANA, svg } from '../pixel/math.js';
-import { HOLES, QUIZ, READS, WIDTHS, X, insertOne, layout, noneCode, places, resolve, rowsOf } from './math.js';
+import { HOLES, QUIZ, READS, WIDTHS, X, arc, insertOne, layout, noneCode, places, resolve, rowsOf } from './math.js';
 
 const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
 /** 内存里的一排 12 个数，带编号 */
@@ -184,10 +184,18 @@ function share(root) {
 }
 
 // ---------- 在内存那一长排里跳：紫色是往下一层，蓝色是往右一格，和 1.2 一致 ----------
-const arcs = (hops) => `<div class="hops"><svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${hops.map(([a, b, cls]) => {
-  const [p, q] = [a, b].map((i) => ((i + 0.5) / X.length) * 100);
-  return `<path class="${cls}" d="M${p} 44Q${(p + q) / 2} ${Math.abs(b - a) > 2 ? -16 : 2} ${q} 44"/>`;
+// 一跳一跳按顺序画出来，落点有箭头，方向一眼就能看出来
+const arcs = (hops, width) => `<div class="hops"><svg viewBox="0 0 ${width} 48" aria-hidden="true">${hops.map(([a, b, cls], i) => {
+  const { d, tip } = arc(a, b, width);
+  return `<g class="${cls}" style="--i:${i};--gap:${Math.min(0.28, 1.6 / hops.length)}s"><path d="${d}" pathLength="1"/><polygon points="${tip}"/></g>`;
 }).join('')}</svg></div>`;
+/** 宽度变了就重画，返回清理函数 */
+function onWidth(el, draw) {
+  let width = 0;
+  const watch = new ResizeObserver(() => { if (el.clientWidth && el.clientWidth !== width) { width = el.clientWidth; draw(); } });
+  watch.observe(el);
+  return () => watch.disconnect();
+}
 
 function jump(root) {
   const VIEWS = READS.filter((r) => r.shape.length === 2);
@@ -209,7 +217,7 @@ function jump(root) {
     let pos = 0;
     for (let i = 0; i < r; i++) hops.push([pos, pos += step[0], 'ly']);
     for (let j = 0; j < c; j++) hops.push([pos, pos += step[1], 'gd']);
-    $('mem').innerHTML = arcs(hops) + row12();
+    $('mem').innerHTML = arcs(hops, $('mem').clientWidth || 300) + row12();
     [...$('mem').querySelectorAll('.mem > span')].forEach((el, i) => { el.className = i === goal ? 'hit' : ''; });
     const down = r && `<span class="ly">往下 ${r} 层，跳 ${r > 1 ? `${r} 次，每次 ` : ''}${step[0]} 个</span>`, right = c && `<span class="gd">往右 ${c} 格，跳 ${c} 个</span>`;
     $('note').innerHTML = down || right ? `${[down, right].filter(Boolean).join('；')}。落在第 ${goal} 个数，就是 ${X[goal]}。` : `第 0 层第 0 格就是开头的 ${X[goal]}，不用跳。`;
@@ -217,16 +225,19 @@ function jump(root) {
   const tabs = VIEWS.map((v, i) => make('btn', formatShape(v.shape), () => { k = i; at = [1, 2]; draw(); }));
   $('tabs').append(...tabs);
   draw();
+  return onWidth($('mem'), draw);
 }
 
 // ---------- 隔着取、倒着读，也只是跳法不同 ----------
 function hop(root) {
   const VIEWS = READS.filter((r) => r.code.includes('[')), SAY = [['2', '从头开始，每次往后跳 2 个。'], ['-1', '从最后一个开始，每次往回跳 1 个。负号就是往回。']];
   const $ = setup(root, '<div class="codes" id="tabs"></div><p class="ask" id="code"></p><div id="mem"></div><p class="got" id="got"></p><p class="note" id="note" aria-live="polite"></p>');
+  let k = 0;
   const show = (i) => {
+    k = i;
     const [seq] = places(VIEWS[i]);
     press(tabs, i);
-    $('mem').innerHTML = arcs(seq.slice(1).map((p, j) => [seq[j], p, 'ly'])) + row12();
+    $('mem').innerHTML = arcs(seq.slice(1).map((p, j) => [seq[j], p, 'ly']), $('mem').clientWidth || 300) + row12();
     [...$('mem').querySelectorAll('.mem > span')].forEach((el, j) => { el.className = seq.includes(j) ? (j === seq[0] ? 'hit' : '') : 'skip'; });
     $('got').textContent = `[${seq.map((p) => X[p]).join(' ')}]`;
     $('code').innerHTML = `<span class="off">x[::</span><i>${SAY[i][0]}</i><span class="off">]</span> <i class="tagline">步长是 ${SAY[i][0]}</i>`;
@@ -235,6 +246,7 @@ function hop(root) {
   const tabs = VIEWS.map((v, i) => make('btn', v.code, () => show(i)));
   $('tabs').append(...tabs);
   show(0);
+  return onWidth($('mem'), () => show(k));
 }
 
 // ---------- 最后：把香蕉摊平 ----------
