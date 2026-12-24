@@ -369,10 +369,9 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 
 /* ---------- 1.6 广播 ---------- */
 .az-chapter .nb .lit { display: grid; gap: 8px; }
-.az-chapter .nb .lit.col { grid-template-columns: 16px minmax(0, 1fr); }
-.az-chapter .nb .lamp { border-radius: 4px; overflow: hidden; background: #14120C; }
-.az-chapter .nb .lit.row .lamp { height: 16px; }
-.az-chapter .nb .lamp svg { display: block; width: 100%; height: 100%; }
+.az-chapter .nb .lit.col { grid-template-columns: 22px minmax(0, 1fr); }
+.az-chapter .nb .lamp { display: grid; grid-auto-rows: 1fr; border-radius: 4px; background: var(--az-shape-bg); }
+.az-chapter .nb .lamp span { display: grid; place-items: center; font: 700 11px/1 var(--mono); color: var(--on); }
 /* 小的铺开：外面一圈是小数组，铺开以后每一格里多一个小标签，最后变成结果 */
 .az-chapter .nb .sp { display: grid; gap: 5px; max-width: 460px; margin: 16px 0 12px; }
 .az-chapter .nb .sp .chip { display: grid; place-items: center; min-width: 52px; height: 34px; padding: 0 5px; border-radius: 6px; background: var(--az-shape-bg); color: var(--on); font: 700 clamp(13px, 3.7vw, 16px)/1 var(--mono); }
@@ -410,3 +409,11 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .sp.col .chip { height: auto; }
 .az-chapter .nb .ask + .act { margin-top: 12px; }
 @media (max-width: 480px) { .az-chapter .nb .pairs .btn { min-height: 44px; padding: 0 9px; font-size: 13px; } }
+/* 调亮度 */
+.az-chapter .nb .dial { display: grid; grid-template-columns: auto minmax(0, 1fr) 1.5em; align-items: center; gap: 14px; font-size: 16px; font-weight: 600; }
+.az-chapter .nb .dial input { width: 100%; height: 44px; accent-color: #5B47C8; cursor: pointer; }
+.az-chapter .nb .dial b { font: 700 20px/1 var(--mono); color: var(--on); text-align: right; }
+.az-chapter .nb .plainframe { box-shadow: none; }
+.az-chapter .nb .zoom { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid #FFF; outline: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.az-chapter .nb .zoom span { display: grid; place-items: center; aspect-ratio: 1; font: 700 clamp(14px, 4.4vw, 20px)/1 var(--mono); transition: background 0.2s; }
+.az-chapter .nb .zoom + .dim { margin-top: 6px; text-align: center; }

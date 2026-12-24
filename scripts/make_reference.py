@@ -36,7 +36,7 @@ pixel = {
     "bright": bright.tolist(),
     "reshape": top.reshape(-1, 44).tolist(),
     "sum": top.sum(axis=0).tolist(),
-    "add": (top + np.arange(24) // 6).tolist(),
+    "add": (top + 3).tolist(),
 }
 
 shape_cases = []
@@ -141,7 +141,7 @@ reduce_ref = {
 # 1.6 广播
 sq, raw = np.array([[1, 2], [10, 20]]), np.array([[1, 2, 3], [100, 300, 200]])
 cen = raw - raw.mean(axis=1, keepdims=True)
-light_row, light_col = np.arange(24) // 4, np.arange(22) // 4
+light_col = np.arange(22) // 4
 
 
 def fails(f):
@@ -156,7 +156,7 @@ page6 = {
     "center": (m0 - m0.mean(axis=1, keepdims=True)).tolist(),
     "trap": [(sq - sq.mean(axis=1)).tolist(), (sq - sq.mean(axis=1, keepdims=True)).tolist()],
     "standard": [cen.tolist(), (cen / cen.std(axis=1, keepdims=True)).tolist()],
-    "light": [(top + light_row).tolist(), (top + light_col[:, None]).tolist()],
+    "light": (top + light_col[:, None]).tolist(),
     "error": fails(lambda: m0 - m0.mean(axis=1)),
     "which": [fails(lambda: top + light_col), fails(lambda: top + light_col[None, :])],
 }

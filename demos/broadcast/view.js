@@ -3,31 +3,29 @@ import { another, esc, make, setup } from '../shelf/dom.js';
 import { M } from '../shelf/math.js';
 import { formatShape } from '../axis/math.js';
 import { reduce } from '../reduce/math.js';
-import { BANANA, svg } from '../pixel/math.js';
-import { CENTERED, LIGHT_COL, LIGHT_ROW, PAIRS, PAIR_QUIZ, RAW, SCALED, SQUARE, SQUARE_MEANS, broadcastShapes, combine, spreadAt } from './math.js';
+import { BANANA, addAll, cellColor, crop, svg } from '../pixel/math.js';
+import { CENTERED, LIGHT_COL, PAIRS, PAIR_QUIZ, RAW, SCALED, SQUARE, SQUARE_MEANS, broadcastShapes, combine, spreadAt } from './math.js';
 
 const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
 const tidy = (n) => String(Math.round(n * 100) / 100).replace('-', '−');
 
-// ---------- 开头：打光 ----------
-function light(root) {
-  const VIEWS = [
-    ['关灯', '', '一张 22 层 24 格的香蕉图。'],
-    ['一排光', 'banana + light', '光只有一排，24 个数，左暗右亮。可加上去以后，22 层全都亮了。'],
-    ['一列光', 'banana + light[:, None]', '换成一列，22 个数，上暗下亮。每一层的 24 格，也都亮了。']
-  ];
-  const $ = setup(root, '<div class="tabs" id="tabs"></div><div class="lit" id="out"></div><p class="ask small" id="code"></p><p class="note tall" id="note" aria-live="polite"></p>', 'pixel');
-  const show = (i) => {
-    const [, code, say] = VIEWS[i], add = { kind: i === 1 ? 'row' : 'col', add: i === 1 ? LIGHT_ROW : LIGHT_COL };
-    press(tabs, i);
-    $('out').className = `lit ${['', 'row', 'col'][i]}`;
-    $('out').innerHTML = `${i ? `<div class="lamp">${svg(i === 1 ? [LIGHT_ROW.map((n) => n * 1.6 + 0.4)] : LIGHT_COL.map((n) => [n * 1.6 + 0.4])).replace('<svg', '<svg preserveAspectRatio="none"')}</div>` : ''}<div class="still">${svg(i ? combine(BANANA, add) : BANANA)}</div>`;
-    $('code').innerHTML = code ? `<i>${code}</i>` : '<span class="dim">banana</span>';
-    $('note').textContent = say;
+// ---------- 开头：调亮度。右边放大一角，看得见每一格都加了 ----------
+function bright(root) {
+  const CORNER = [[4, 7], [17, 20]], [[t, d], [l, r]] = CORNER, H = BANANA.length, W = BANANA[0].length;
+  const pct = (n, of) => `${(n / of) * 100}%`;
+  const $ = setup(root, `<label class="dial"><span>亮度</span><input type="range" id="dial" min="0" max="6" step="1" value="0"><b id="n"></b></label>
+    <div class="cropper"><div class="still"><div id="pic"></div><i class="frame plainframe" style="top:${pct(t, H)};height:${pct(d - t, H)};left:${pct(l, W)};width:${pct(r - l, W)}"></i></div><div><div class="zoom" id="zoom"></div><p class="dim">白框里放大</p></div></div>
+    <p class="ask" id="code"></p><p class="note tall" id="note" aria-live="polite"></p>`, 'pixel');
+  const draw = () => {
+    const k = Number($('dial').value), rows = addAll(BANANA, k);
+    $('n').textContent = k;
+    $('pic').innerHTML = svg(rows);
+    $('zoom').innerHTML = crop(rows, CORNER).flat().map((n) => `<span style="background:${cellColor(n)};color:${n > 5 ? '#14120C' : '#FFF'}">${n}</span>`).join('');
+    $('code').innerHTML = `banana + <i>${k}</i>`;
+    $('note').textContent = k ? `528 个数，每一个都加了 ${k}。数变大，格子就变亮。` : '往右拖，把它调亮。';
   };
-  const tabs = VIEWS.map(([t], i) => make('btn', t, () => show(i)));
-  $('tabs').append(...tabs);
-  show(0);
+  $('dial').addEventListener('input', draw);
+  draw();
 }
 
 /**
@@ -170,20 +168,25 @@ function standard(root) {
   draw();
 }
 
-// ---------- 回到香蕉 ----------
+// ---------- 最后：越往下越亮。答对了，图才会变 ----------
 function which(root) {
   const OPTIONS = [
     ['banana + light', '(22, 24) 和 (22,)，靠右对齐，24 对 22，报错。一排数对的是格，不是层。'],
     ['banana + light[None, :]', '(1, 22) 还是横着的一行，24 对 22，照样报错。'],
-    ['banana + light[:, None]', '对！变成 (22, 1)，一列数，往右铺满每一层。', true]
+    ['banana + light[:, None]', '对！变成 (22, 1)，一层一个数，往右铺满。看，越往下越亮。', true]
   ];
-  const $ = setup(root, '<div class="guess stack" id="opts"></div><p class="note tall" id="note" aria-live="polite"></p>');
+  const $ = setup(root, '<div class="lit col" id="out"></div><div class="guess stack" id="opts"></div><p class="note tall" id="note" aria-live="polite"></p>', 'pixel');
+  const paint = (on) => {
+    $('out').innerHTML = `<div class="lamp">${LIGHT_COL.map((n) => `<span>${n}</span>`).join('')}</div><div class="still">${svg(on ? combine(BANANA, { kind: 'col', add: LIGHT_COL }) : BANANA)}</div>`;
+  };
   const buttons = OPTIONS.map(([code, say, right], i) => make('btn code', code, () => {
     buttons.forEach((b, k) => { b.classList.toggle('right', k === i && !!right); b.classList.toggle('wrong', k === i && !right); });
     $('note').className = `note tall ${right ? 'good' : 'bad'}`;
     $('note').textContent = say;
+    paint(right);
   }));
   $('opts').append(...buttons);
+  paint(false);
 }
 
-export const mounts = { light, spread: basics, align, quiz, guess, center, trap, standard, which };
+export const mounts = { bright, spread: basics, align, quiz, guess, center, trap, standard, which };

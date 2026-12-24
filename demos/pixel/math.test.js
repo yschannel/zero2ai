@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
-import { BANANA, CROPS, LIGHT, SHAPE, addRow, brighten, crop, cropCode, mask, reshape, sumRows, svg, thumb } from './math.js';
+import { BANANA, CROPS, SHAPE, addAll, brighten, crop, cropCode, mask, reshape, sumRows, svg, thumb } from './math.js';
 import { roadmap } from '../../docs/.vitepress/theme/roadmap.js';
 
 const r = ref.pixel;
@@ -17,7 +17,7 @@ describe('开头的香蕉图和 NumPy 一致', () => {
   it('入口页的小图', () => {
     expect(reshape(BANANA, 44)).toEqual(r.reshape);
     expect(sumRows(BANANA)).toEqual(r.sum);
-    expect(addRow(BANANA, LIGHT)).toEqual(r.add);
+    expect(addAll(BANANA, 3)).toEqual(r.add);
   });
 });
 

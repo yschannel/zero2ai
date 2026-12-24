@@ -23,9 +23,8 @@ export function reshape(rows, cols) {
   return Array.from({ length: flat.length / cols }, (_, r) => flat.slice(r * cols, (r + 1) * cols));
 }
 export const sumRows = (rows) => rows[0].map((_, c) => rows.reduce((s, row) => s + row[c], 0));
-/** 一排 24 个数，加到每一层上 */
-export const LIGHT = Array.from({ length: SHAPE[1] }, (_, c) => Math.floor(c / 6));
-export const addRow = (rows, line) => rows.map((row) => row.map((n, c) => n + line[c]));
+/** banana + n：每一格都加上同一个数，整张图变亮 */
+export const addAll = (rows, k) => rows.map((row) => row.map((n) => n + k));
 
 // ---------- 画成图 ----------
 const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join()})`;
@@ -61,6 +60,6 @@ export function thumb(name) {
     const s = sumRows(BANANA), top = Math.max(...s);
     return svg(Array(3).fill(s.map((n) => (n * 9) / top))); // 只有一排，画粗一点才看得见
   }
-  if (name === 'add') return svg(addRow(BANANA, LIGHT));
+  if (name === 'add') return svg(addAll(BANANA, 3));
   return svg(BANANA);
 }
