@@ -12,6 +12,4 @@ next: false
 
 # 从零训练线性回归和逻辑回归
 
-<p class="az-lede">这一页还在写，先去看看已经写好的部分吧。</p>
-
-<div class="az-actions"><a class="az-btn" href="./">回到学习地图</a></div>
+<p class="az-lede">这一页正在写。</p>

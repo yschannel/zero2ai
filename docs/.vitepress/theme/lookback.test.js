@@ -30,7 +30,17 @@ describe('往回翻的记号', () => {
 it('页面按阅读顺序排', () => {
   const pages = pagesOf(roadmap)
   expect(pages.map((p) => p.link).slice(0, 3)).toEqual(['/01-numpy', '/01-1-array-shape', '/01-2-indexing'])
-  expect(markText(pages.at(-1))).toBe('回到附录刚才的位置')
+  const extra = pages.findIndex((p) => p.link === '/01-8-extra')
+  expect(pages[extra - 1].link).toBe('/01-7-practice')
+  expect(markText(pages[extra])).toBe('回到附录刚才的位置')
+})
+
+it('还在写的页不用记', () => {
+  const page = (link, status) => ({ link, status })
+  const order = pagesOf([{ items: [{ ...page('/1', 'done'), children: [page('/1-1', 'done')] }, page('/2', 'doing'), page('/3', 'todo')] }]).map((p) => p.link)
+  expect(order).toEqual(['/1', '/1-1'])
+  expect(nextMark(null, at('/2'), '/1', order)).toBe(null)
+  expect(nextMark(nextMark(null, at('/1-1'), '/2', order), at('/2'), '/1', order)).toEqual(at('/1-1'))
 })
 
 it('指向某一小节的链接，那一小节真的存在', async () => {

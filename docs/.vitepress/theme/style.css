@@ -407,6 +407,8 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 
 .az-chapter .vp-doc .az-learned-map { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none; }
 
+.az-to-map { margin-bottom: 32px; }
+
 /* 黑幕 */
 .az-spoiler {
   display: block;

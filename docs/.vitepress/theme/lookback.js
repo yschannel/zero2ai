@@ -2,9 +2,9 @@
 // 前半是纯计算，后半碰页面。记录存在 sessionStorage 里，关掉标签页就没了。
 import { canRead } from './roadmap.js'
 
-/** 所有能读的章节页，按阅读顺序排好：章的入口、小节、附录。 */
+/** 所有写好的章节页，按阅读顺序排好：章的入口、小节、附录。还在写的页能点进去，但没什么可回去看的，所以不算。 */
 export const pagesOf = (roadmap) => roadmap.flatMap((s) => s.items)
-  .flatMap((it) => [it, ...(it.children ?? []), ...(it.extra ? [it.extra] : [])]).filter(canRead)
+  .flatMap((it) => [it, ...(it.children ?? []), ...(it.extra ? [it.extra] : [])]).filter((p) => canRead(p) && p.status === 'done')
 
 /**
  * 从 from 去 to，记号该变成什么。

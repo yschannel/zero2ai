@@ -104,6 +104,16 @@ export const NextQuestion = defineComponent({
   }
 })
 
+// 每个章节页结尾的“回到学习地图”。由 index.js 统一放在上一页、下一页的上面，页面里不用写。
+export const BackToMap = defineComponent({
+  setup() {
+    const { frontmatter } = useData()
+    return () => frontmatter.value.pageClass === 'az-chapter'
+      ? h('div', { class: 'az-to-map' }, [h('a', { class: 'az-btn', href: withBase('/#map') }, '回到学习地图')])
+      : null
+  }
+})
+
 // <Draft>写作提示</Draft>：还没写的地方，上线前要全部换成正文
 export const Draft = defineComponent({
   setup(_, { slots }) {

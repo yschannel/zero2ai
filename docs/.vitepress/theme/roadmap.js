@@ -17,7 +17,7 @@ export const roadmap = [
     status: 'doing',
     items: [
       {
-        tag: '第 1 章', title: 'NumPy 入门', status: 'doing', link: '/01-numpy',
+        tag: '第 1 章', title: 'NumPy 入门', status: 'done', link: '/01-numpy',
         children: [
           { tag: '1.1', title: '数组和 shape', sub: '看见香蕉背后的数字', pic: 'digits', status: 'done', link: '/01-1-array-shape' },
           { tag: '1.2', title: '按位置取数', sub: '只裁下香蕉把', pic: 'crop', status: 'done', link: '/01-2-indexing' },
@@ -29,7 +29,7 @@ export const roadmap = [
         ],
         extra: { tag: '附', title: '零碎但有用的', sub: '列表、排序、拼接，用到再来查', status: 'done', link: '/01-8-extra' }
       },
-      { tag: '第 2 章', title: '向量化：softmax 和交叉熵', status: 'todo', link: '/02-vectorize' },
+      { tag: '第 2 章', title: '向量化：softmax 和交叉熵', status: 'doing', link: '/02-vectorize' },
       { tag: '第 3 章', title: '梯度和数值梯度检验', status: 'todo', link: '/03-gradient' },
       { tag: '第 4 章', title: '最大似然就是交叉熵', status: 'todo', link: '/04-mle' },
       { tag: '第 5 章', title: '从零训练线性回归和逻辑回归', status: 'todo', link: '/05-regression' }
