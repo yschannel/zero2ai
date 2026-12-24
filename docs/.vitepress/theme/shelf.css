@@ -477,3 +477,11 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb.sorts .codes { margin-top: 18px; }
 .az-chapter .nb.sorts .note { margin-top: 12px; }
 @media (max-width: 560px) { .az-chapter .nb .vs2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* 1.3 自己列单子 */
+.az-chapter .nb .menu { display: grid; grid-template-columns: repeat(4, 56px); gap: 4px 6px; margin: 10px 0 18px; text-align: center; }
+.az-chapter .nb .menu button { height: 50px; border-radius: 6px; background: var(--cell); font: 700 19px/1 var(--mono); color: var(--az-green); }
+.az-chapter .nb .menu button:hover { box-shadow: inset 0 0 0 2px var(--on); }
+.az-chapter .nb .menu ~ .plain { padding: 0; margin: 12px 0 8px; }
+.az-chapter .nb .plain .blank1 { background: none; }
+.az-chapter .nb .menu ~ .btn { margin-top: 10px; }

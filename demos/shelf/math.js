@@ -55,3 +55,6 @@ export const EXPERIMENTS = [
   { name: 's', code: cases.experiments[0], where: [4, 5, 6], shared: true },
   { name: 'c', code: cases.experiments[1], where: [0, 2, 4, 6, 10], shared: false }
 ];
+
+/** x[[2, 0]]：按单子上的下标取数 */
+export const takeAt = (x, at) => at.map((i) => x[i]);

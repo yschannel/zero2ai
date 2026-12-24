@@ -27,7 +27,7 @@ Python 自带的列表也能装一堆数，长得还和数组很像。可是同�
 
 <Demo name="extra/sorts" />
 
-拿着 `argsort` 给的编号去取数，`a[np.argsort(a)]`，得到的就是排好的 `a`。
+`argsort` 给的编号，正好是 1.3 说的那种单子。拿它去取数，`a[np.argsort(a)]`，得到的就是排好的 `a`。
 
 ## 拼接
 

@@ -1,5 +1,5 @@
 // 1.3 筛选和修改的 demo。在页面里写 <Demo name="masking/ask" />。
-import { CHANGES, COLS as C, EXPERIMENTS, FILTERS, FLAT, M, nonzero } from '../shelf/math.js';
+import { CHANGES, COLS as C, EXPERIMENTS, FILTERS, FLAT, M, nonzero, takeAt } from '../shelf/math.js';
 import { another, book, esc, make, setup, stepper, stepperHtml } from '../shelf/dom.js';
 
 const sheet = (cell) => FLAT.map((n, i) => { const [cls, text = n] = cell(n, i); return `<span class="${cls}">${text}</span>`; }).join('');
@@ -106,6 +106,25 @@ function where(root) {
   draw();
 }
 
+// ---------- 自己列单子：按顺序点，点一格，单子上多一个编号 ----------
+function list(root) {
+  const x = M[0], MOST = 6;
+  const $ = setup(root, `<p class="src dim">x 的 shape 是 (${x.length},)</p><div class="menu" id="cells">${x.map((_, i) => `<span class="ix">${i}</span>`).join('')}</div>
+    <p class="ask" id="code" aria-live="polite"></p><div class="plain" id="out"></div><p class="note" id="note"></p><button class="btn" id="redo" type="button">重新点</button>`);
+  let at = [2, 0];
+  const cells = x.map((n, i) => make('', n, () => { if (at.length < MOST) { at.push(i); draw(); } }, `${i} 号格子，装着 ${n}`));
+  $('cells').append(...cells);
+  function draw() {
+    cells.forEach((b, i) => { b.className = at.includes(i) ? 'inl' : ''; });
+    $('code').innerHTML = `x[<i>[${at.join(', ')}]</i>]`;
+    $('out').innerHTML = takeAt(x, at).map((n) => `<span class="hit">${n}</span>`).join('') || '<span class="blank1"></span>';
+    $('note').textContent = !at.length ? '点上面的格子，先点谁，谁就排在前面。' : at.length === MOST ? '先点这么多，按“重新点”再来。' : '接着点，单子会变长。点过的还能再点。';
+    $('redo').disabled = !at.length;
+  }
+  $('redo').addEventListener('click', () => { at = []; draw(); cells[0].focus(); });
+  draw();
+}
+
 // ---------- 改数 ----------
 function edit(root) {
   const EDITS = [
@@ -158,7 +177,7 @@ const experiment = ({ name, code, where: at, shared }) => (root) => {
 
 // ---------- 开窗还是抄写 ----------
 function rules(root) {
-  setup(root, [['m[1]', '一个数，拿一整层', true], ['m[:2, 1:3]', '切片', true], ['m[m > 6]', '条件', false]]
+  setup(root, [['m[1]', '一个数，拿一整层', true], ['m[:2, 1:3]', '切片', true], ['m[m > 6]', '条件', false], ['x[[2, 0]]', '一张单子', false]]
     .map(([code, what, view]) => `<div><span class="src">${esc(code)}</span><span class="dim">${what}</span><b class="${view ? 'ly' : 'gn'}">${view ? '开窗' : '抄写'}</b></div>`).join(''), 'which');
 }
 
@@ -182,6 +201,6 @@ function change(root) {
 }
 
 export const mounts = {
-  ask, cover, combine, quiz, where, edit, rules, change,
+  ask, cover, combine, quiz, where, list, edit, rules, change,
   'view-guess': experiment(EXPERIMENTS[0]), 'copy-guess': experiment(EXPERIMENTS[1])
 };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import { formatShape } from '../axis/math.js';
-import { CHANGES, COLS, EXPERIMENTS, FILTERS, FLAT, M, ROWS, X, cutCode, cutShape, linspace01, nonzero, pickIndex } from './math.js';
+import { CHANGES, COLS, EXPERIMENTS, FILTERS, FLAT, M, ROWS, X, cutCode, cutShape, linspace01, nonzero, pickIndex, takeAt } from './math.js';
 
 const r = ref.shelf;
 
@@ -37,4 +37,9 @@ describe('m 会不会变', () => {
     expect(e.shared).toBe(r.experiments[i].changes);
     expect(e.where.map((k) => FLAT[k])).toEqual(r.experiments[i].taken);
   }));
+});
+
+it('按单子取数', () => {
+  ref.shelf.lists.forEach(({ at, result }) => expect(takeAt(M[0], at)).toEqual(result));
+  expect(ref.shelf.listShares).toBe(false); // 正文说：单子抄写
 });

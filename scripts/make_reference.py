@@ -92,6 +92,8 @@ shelf = {
     "chain": m0[:2][1].tolist(),
     "filters": [m0[eval(c, {"m": m0})].tolist() for c in cases["filters"]],
     "nonzero": [i.tolist() for i in np.nonzero(m0 > 8)],
+    "lists": [{"at": list(at), "result": m0[0][list(at)].tolist()} for at in [(2, 0), (0, 2), (3, 3, 1), (3, 2, 1, 0), (0, 0, 0, 0, 0, 2)]],
+    "listShares": bool(np.shares_memory(m0[0], m0[0][[2, 0]])),
     "maskShape": list((m0 > 6).shape),
     "changes": [run(c)["changes"] for c in cases["changes"]],
     "experiments": [run(c) for c in cases["experiments"]],
