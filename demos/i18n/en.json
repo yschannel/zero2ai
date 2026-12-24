@@ -452,12 +452,12 @@
  "凑成对": "Pair up",
  "位置相同的两个数，凑成一对。每个 q 都碰到了每个 x。": "Numbers in the same position form a pair. Every q meets every x.",
  "各减各的，就是一张 (3, 4) 的表。": "Subtract within each pair, and you get a (3, 4) table.",
- "两个独立的书柜，一层是一张图：Q 有 2 张新图，X 有 3 张见过的图。": "Two separate bookcases, one picture per shelf: 2 new pictures in Q, 3 known ones in X.",
  "把每张图竖过来": "Stand each picture up",
- "每张图竖成一条。新图排成一列，见过的图排成一排。": "Each picture becomes a vertical strip. The new ones line up in a column, the known ones in a row.",
  "新图往右铺，见过的图往下铺，和刚才一模一样。": "The new ones spread right, the known ones spread down, exactly as before.",
  "2 行 3 列，每一格里都是一对图：一张新的，一张见过的。": "2 rows, 3 columns, and a pair of pictures in every cell: one new, one known.",
  "每一对图，一格减一格，剩下一条差，叫它 diff。": "Within each pair, subtract cell by cell. What is left is a strip of differences. Call it diff.",
  "每一条压成一个数，4 没有了。": "Each strip is pressed into one number. The 4 is gone.",
- "这就是距离矩阵。黄色的，是每张新图最像的那一张。": "This is the distance matrix. Yellow marks the best match for each new picture."
+ "这就是距离矩阵。黄色的，是每张新图最像的那一张。": "This is the distance matrix. Yellow marks the best match for each new picture.",
+ "一层就是一张图。Q 有 2 层，是 2 张新图；X 有 3 层，是 3 张见过的图。": "One shelf is one picture. Q has 2 shelves, 2 new pictures. X has 3 shelves, 3 known ones.",
+ "一张图整条一起转，竖过来。新图排成一列，见过的图排成一排。": "Each picture turns as one whole strip. The new ones line up in a column, the known ones in a row."
 }

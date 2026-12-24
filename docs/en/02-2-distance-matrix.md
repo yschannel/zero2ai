@@ -28,7 +28,9 @@ This time 6 new pictures arrive at once, and each has to be compared with the 3 
 
 ## The loop version {#循环版}
 
-Stack the 6 new pictures into `Q`, with shape `(6, 528)`. The 3 known ones are still `X`, with shape `(3, 528)`. The most direct way is three nested loops:
+Stack the 6 new pictures into `Q`, with shape `(6, 528)`: 6 shelves for 6 pictures, and 528 numbers per shelf, which are all the cells of one picture. The 3 known ones are still `X`, with shape `(3, 528)`.
+
+The most direct way is three nested loops:
 
 ```python
 D = np.zeros((6, 3))
@@ -56,9 +58,11 @@ In most of the broadcasting so far, only one side was spreading. This time <mark
 
 ## Put a whole picture in every cell {#每一格换成一张图}
 
-Now swap each number back for a picture. To keep things readable, the pictures are still shrunk to 4 cells, and there are 2 new ones.
+Now swap each number back for a picture. Before moving anything, get to know the two bookcases: <mark>one shelf is one picture, and the numbers of all its cells sit on that shelf</mark>.
 
-The moves are the same: one side becomes a column, the other a row. There is just one more axis at the end, for the cells of a picture. So after subtracting, <mark>each cell of the table holds a whole strip of differences, not one number</mark>. Press each strip into one number, and that is the distance:
+To keep things readable, each picture is still shrunk to 4 cells. `Q` is `(2, 4)`: 2 shelves, 2 new pictures. `X` is `(3, 4)`: 3 shelves, 3 known pictures.
+
+So whatever happens next, each shelf moves as one strip and never comes apart. The moves are the same as before: one side becomes a column, the other a row. There is just one more axis at the end, for the cells of a picture. After subtracting, <mark>each cell of the table holds a whole strip of differences, not one number</mark>. Press each strip into one number, and that is the distance:
 
 <Demo name="pairs/steps" />
 

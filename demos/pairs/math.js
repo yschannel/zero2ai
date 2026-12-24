@@ -74,13 +74,21 @@ export function spreadScene(W) {
 export function pairScene(W) {
   const A = Q.length, B = X.length, K = X[0].length, p = Math.min(40, (W - 28) / (2 * K)), s = p - GAP, P = W / B, off = (P - 2 * s - MINUS) / 2;
   const tall = K * p + 10, height = A * tall - 10 - GAP, cw = Math.min(56, (W - 28) / (2 * B)), right = W - K * p + GAP, right2 = W - (B - 1) * cw - s, bw = Math.min(84, P - 8), bh = 60;
+  // 开头每一层上面都写着是哪张图，层和层分开放，看得出一层就是一张图
+  const NAME = 20, gapY = p + NAME + 4, row = (n) => n * gapY + NAME;
   const items = [];
+  for (const [name, count, x] of [['Q', A, 0], ['X', B, right]]) {
+    for (const [n] of each(count)) {
+      const here = st(x, n * gapY);
+      items.push({ kind: 'name', name, v: n, w: K * p - GAP, h: NAME, lag: 1 - n / (count - 1), at: [here, ...Array(7).fill(hide(here))] });
+    }
+  }
   for (const [i, j] of each(A, B)) {
     const y = i * tall, mid = j * P + (P - s) / 2, top = (height - A * 60 - 10 * (A - 1)) / 2;
     for (const [k] of each(K)) {
       const m = st(j * P + off + s, y + k * p), d = st(mid, y, k, 90), flat = st(mid, y + 1.5 * p, 0, 90, 0), no = hide(d);
-      items.push({ kind: 'pic', v: Q[i][k], w: s, h: s, top: j === 0, lag: A === 1 ? 0 : 1 - i / (A - 1), at: [st(0, i * p, k), st(0, y, k, 90), st(j * cw, y, k, 90), st(j * P + off, y, k, 90), no, no, no, no] });
-      items.push({ kind: 'pic', v: X[j][k], w: s, h: s, top: i === 0, lag: 1 - j / (B - 1), at: [st(right, j * p, k), st(right2 + j * cw, 0, k, 90), st(right2 + j * cw, y, k, 90), st(j * P + off + s + MINUS, y, k, 90), no, no, no, no] });
+      items.push({ kind: 'pic', v: Q[i][k], w: s, h: s, top: j === 0, lag: A === 1 ? 0 : 1 - i / (A - 1), at: [st(0, row(i), k), st(0, y, k, 90), st(j * cw, y, k, 90), st(j * P + off, y, k, 90), no, no, no, no] });
+      items.push({ kind: 'pic', v: X[j][k], w: s, h: s, top: i === 0, lag: 1 - j / (B - 1), at: [st(right, row(j), k), st(right2 + j * cw, 0, k, 90), st(right2 + j * cw, y, k, 90), st(j * P + off + s + MINUS, y, k, 90), no, no, no, no] });
       items.push({ kind: 'num', v: diff[i][j][k], w: s, h: s, at: [no, no, no, no, d, no, no, no] });
       items.push({ kind: 'num', v: squared[i][j][k], w: s, h: s, late: true, at: [no, no, no, no, no, d, flat, flat] });
       items.push({ kind: 'minus', v: '−', w: MINUS, h: s, at: [hide(m), hide(m), hide(m), m, hide(m), hide(m), hide(m), hide(m)] });

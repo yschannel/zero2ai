@@ -78,6 +78,7 @@ export function film(root, scene, steps) {
     stage.innerHTML = now.items.map((it) => {
       const look = it.kind === 'pic' ? `;background:${cellColor(it.v)};color:${it.v > 5 ? '#14120C' : '#FFF'}` : '';
       const tag = it.tag ? `<small><i>Q[${it.tag[0]}]</i> <i class="gd">X[${it.tag[1]}]</i></small>` : '';
+      if (it.name) return `<span class="is-name" style="width:${it.w}px;height:${it.h}px"><b>${tr`第 ${it.v} 张：${`${it.name}[${it.v}]`}`}</b></span>`;
       return `<span class="is-${it.kind}" style="width:${it.w}px;height:${it.h}px;z-index:${it.tag ? 3 : it.top ? 2 : 1}${look}"><b>${String(it.v).replace('-', '−')}${tag}</b></span>`;
     }).join('');
     els = [...stage.children];

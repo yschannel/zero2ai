@@ -30,7 +30,7 @@ it('内存：和 nbytes 一致', () => {
 it('猜的倍数和测出来的对得上', () => expect(Math.round(TIMING.loop / TIMING.vector)).toBe(33));
 
 describe('变换动画', () => {
-  const it0 = (scene) => scene.items[0].w;
+  const it0 = (scene) => scene.items.find((it) => it.top).w; // 一个格子的边长
   const at = (scene, it, t) => place(stateAt(it, t), scene.pitch);
   it.each([['spread', spreadScene], ['pair', pairScene]])('%s：每一步都在框里，窄屏也不出界', (_, make) => {
     for (const W of [280, 296, 516]) {

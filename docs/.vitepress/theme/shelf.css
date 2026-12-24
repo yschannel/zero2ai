@@ -549,6 +549,8 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .reel .is-x { background: var(--az-blue-bg); color: var(--az-blue); }
 .az-chapter .nb .reel .is-num { color: var(--az-green); }
 .az-chapter .nb .reel .is-out { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb .reel .is-name { background: none; justify-content: start; color: var(--dim); }
+.az-chapter .nb .reel .is-name b { font: 600 13px/1 var(--vp-font-family-base); white-space: nowrap; }
 .az-chapter .nb .reel .is-minus { background: none; color: var(--dim); }
 .az-chapter .nb .reel b:has(small) { display: grid; gap: 7px; justify-items: center; font-size: 20px; }
 .az-chapter .nb .reel small { font: 700 12px/1 var(--mono); }
