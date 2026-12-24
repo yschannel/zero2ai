@@ -221,15 +221,16 @@ function jump(root) {
 
 // ---------- 隔着取、倒着读，也只是跳法不同 ----------
 function hop(root) {
-  const VIEWS = READS.filter((r) => r.code.includes('[')), SAY = ['从头开始，每次跳 2 个。', '从最后一个开始，每次往回跳 1 个。'];
-  const $ = setup(root, '<div class="codes" id="tabs"></div><div id="mem"></div><p class="got" id="got"></p><p class="note" id="note" aria-live="polite"></p>');
+  const VIEWS = READS.filter((r) => r.code.includes('[')), SAY = [['2', '从头开始，每次往后跳 2 个。'], ['-1', '从最后一个开始，每次往回跳 1 个。负号就是往回。']];
+  const $ = setup(root, '<div class="codes" id="tabs"></div><p class="ask" id="code"></p><div id="mem"></div><p class="got" id="got"></p><p class="note" id="note" aria-live="polite"></p>');
   const show = (i) => {
     const [seq] = places(VIEWS[i]);
     press(tabs, i);
     $('mem').innerHTML = arcs(seq.slice(1).map((p, j) => [seq[j], p, 'ly'])) + row12();
     [...$('mem').querySelectorAll('.mem > span')].forEach((el, j) => { el.className = seq.includes(j) ? (j === seq[0] ? 'hit' : '') : 'skip'; });
     $('got').textContent = `[${seq.map((p) => X[p]).join(' ')}]`;
-    $('note').textContent = SAY[i];
+    $('code').innerHTML = `<span class="off">x[::</span><i>${SAY[i][0]}</i><span class="off">]</span> <i class="tagline">步长是 ${SAY[i][0]}</i>`;
+    $('note').textContent = SAY[i][1];
   };
   const tabs = VIEWS.map((v, i) => make('btn', v.code, () => show(i)));
   $('tabs').append(...tabs);

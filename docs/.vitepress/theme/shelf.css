@@ -340,3 +340,5 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .hops + .mem { margin-top: 2px; }
 .az-chapter .nb .find.auto { max-width: 420px; margin-bottom: 20px; }
 .az-chapter .nb .find.auto .cells { height: auto; }
+.az-chapter .nb .ask .off { opacity: 0.45; }
+.az-chapter .nb .tagline { margin-left: 10px; font: 700 16px/1.6 var(--vp-font-family-base); }

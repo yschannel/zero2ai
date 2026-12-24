@@ -54,6 +54,7 @@ describe('同一排内存，不同的读法', () => {
     expect(v.shape.length === 1 ? got[0] : got).toEqual(r.reads[i].values);
     expect(r.reads[i].view).toBe(true);
   });
+  it('正文里写的步长和字节数', () => expect([1, 3, 4].map((i) => r.reads[i].strides)).toEqual([[32, 8], [16], [-8]]));
   it('改 b，x 跟着变，但还是一排', () => {
     expect(r.shared.x[0]).toBe(99);
     expect(r.shared.shape).toEqual([12]);
