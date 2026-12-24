@@ -72,6 +72,11 @@ export function thumb(name) {
     const near = [[9, 3, 2], [2, 3, 9], [3, 9, 2], [9, 2, 3]]; // 每一层里最近的那格最亮
     return `<svg viewBox="-0.2 -0.2 3.3 4.3" aria-hidden="true">${near.flatMap((row, y) => row.map((n, x) => `<rect x="${x}" y="${y}" width="0.88" height="0.88" rx="0.12" fill="${cellColor(n)}"/>`)).join('')}</svg>`;
   }
+  if (name === 'grid') {
+    // 一行碰一列，交叉的地方就是结果
+    const box = (x, y, n) => `<rect x="${x}" y="${y}" width="0.86" height="0.86" rx="0.12" fill="${cellColor(n)}"/>`;
+    return `<svg viewBox="-0.2 -0.2 5.3 4.6" aria-hidden="true">${[0, 1, 2].map((k) => box(k, 3.3, 5) + box(3.4, k, 5)).join('')}${box(3.4, 3.3, 9)}</svg>`;
+  }
   if (name === 'add') return svg(addAll(BANANA, 3));
   return svg(BANANA);
 }

@@ -252,7 +252,31 @@ pairs22 = {
     "bytes": [[int(np.broadcast_to(np.float64(0), s).size) * np.dtype(np.float64).itemsize for s in ((n, n, 528), (n, n))] for n in (100, 1000, 10000)],
 }
 
-out = {"pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.3 点积和矩阵乘法
+mc = json.loads((root / "demos" / "matmul" / "cases.json").read_text(encoding="utf-8"))
+mG, mqq, mxx = pQ @ nX.T, (pQ ** 2).sum(axis=1), (nX ** 2).sum(axis=1)
+mD2 = mqq[:, None] + mxx[None, :] - 2 * mG
+
+
+def at_shape(a, b):
+    try:
+        v = (np.zeros(a) @ np.zeros(b)).shape
+        return f"({v[0]},)" if len(v) == 1 else str(v)
+    except ValueError:
+        return "报错"
+
+
+near_a = np.float64(mc["near"])
+matmul23 = {
+    "G": mG.tolist(), "qq": mqq.tolist(), "xx": mxx.tolist(), "D2": mD2.tolist(), "D": np.sqrt(np.maximum(mD2, 0)).tolist(),
+    "overlap": (known @ known[0]).tolist(), "shapes": [at_shape(s["a"], s["b"]) for s in mc["shapes"]],
+    "AB": (np.array(mc["A"]) @ np.array(mc["B"])).tolist(),
+    "diffAt": message(lambda: np.zeros((3, 3, 2)) @ np.zeros((3, 3, 2))),
+    "precision": [[float(np.sqrt((near_a - b) * (near_a - b))), float(near_a * near_a + b * b - 2 * (near_a * b))] for b in (near_a + g for g in mc["gaps"])],
+    "clipped": np.maximum(np.array([-1.8e-12, 0, 4]), 0).tolist(),
+}
+
+out = {"matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

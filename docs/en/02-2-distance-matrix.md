@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.1 Euclidean distance
   link: /en/02-1-nearest
-next: false
+next:
+  text: 2.3 Dot products and matrix multiplication
+  link: /en/02-3-matmul
 ---
 
 <p class="az-kicker">2.2</p>

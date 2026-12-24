@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.1 欧氏距离
   link: /02-1-nearest
-next: false
+next:
+  text: 2.3 点积和矩阵乘法
+  link: /02-3-matmul
 ---
 
 <p class="az-kicker">2.2</p>

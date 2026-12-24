@@ -41,19 +41,19 @@ export const place = ({ x, y, i, a }, pitch) => [x + i * pitch * Math.cos((a * M
 /**
  * t 从 0 走到最后一步，中间可以是小数。
  * 换数字时旧的先淡出、新的再出现，不会叠成一团；late 的到最后才淡出，看得见它挪到位。
- * lag 是第一步里晚多少才开始动（0 到 1），几条就不会同时转、缠在一起。
+ * lag 是第一步里晚多少才开始动（0 到 1），几条就不会同时转、缠在一起。后面的步骤要错开，就在那个状态里写 d。
  */
 export function stateAt({ at, lag = 0, late = false }, t) {
   const n = Math.min(Math.floor(t), at.length - 2), a = at[n], b = at[n + 1];
-  const u = n === 0 ? clamp((t - lag * 0.5) / 0.5) : t - n, k = ease(u);
+  const wait = b.d ?? 0, u = n === 0 ? clamp((t - lag * 0.5) / 0.5) : clamp((t - n - wait) / (1 - wait)), k = ease(u);
   const o = a.o === b.o ? a.o : b.o < a.o ? (late ? 1 - clamp((u - 0.75) * 4) : 1 - clamp(u * 1.9)) : clamp((u - 0.4) * 2);
   const kx = a.a === b.a ? k : k * k; // 转的时候先转、后挪，斜着的那一下才不会顶出边框
   return { x: lerp(a.x, b.x, kx), y: lerp(a.y, b.y, k), i: lerp(a.i, b.i, k), a: lerp(a.a, b.a, k), o };
 }
-const st = (x, y, i = 0, a = 0, o = 1) => ({ x, y, i, a, o });
-const hide = (s) => ({ ...s, o: 0 });
+export const st = (x, y, i = 0, a = 0, o = 1) => ({ x, y, i, a, o });
+export const hide = (s) => ({ ...s, o: 0 });
 const GAP = 4, MINUS = 9;
-const each = (...ns) => ns.reduce((all, n) => all.flatMap((v) => Array.from({ length: n }, (_, i) => [...v, i])), [[]]);
+export const each = (...ns) => ns.reduce((all, n) => all.flatMap((v) => Array.from({ length: n }, (_, i) => [...v, i])), [[]]);
 
 /** 一列减一排：并排放着 → q 转成一列 → 各自铺开 → 凑成对 → 相减 */
 export function spreadScene(W) {

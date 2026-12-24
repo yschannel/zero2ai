@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.1 ユークリッド距離
   link: /ja/02-1-nearest
-next: false
+next:
+  text: 2.3 内積と行列の積
+  link: /ja/02-3-matmul
 ---
 
 <p class="az-kicker">2.2</p>
