@@ -570,6 +570,8 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 
 /* 代码块：横向放不下时只在自己的框里滚动 */
 .vp-doc div[class*='language-'] { overflow-x: auto; }
+/* 公式也一样。只设横向时，竖向会跟着变成 auto，高出一点点就冒出滚动条 */
+.vp-doc mjx-container { overflow-y: hidden; }
 
 .az-predict div[class*='language-'] { margin: 12px 0 0; }
 .az-predict div[class*='language-'] pre { white-space: pre-wrap; word-break: break-all; }
