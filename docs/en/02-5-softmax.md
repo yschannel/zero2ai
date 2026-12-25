@@ -36,7 +36,11 @@ Probabilities have two rules: none can be negative, and together they add up to 
 
 Take some scores that are easy to work with: banana 2, apple −1, cherries 0.5. Can we just divide by the total? The total is 1.5, so banana gets 1.33 and apple gets −0.67. There are no such probabilities.
 
-The trouble is the negative number. So first turn every score into a positive number, then share out in proportion:
+The trouble is the negative number. We first need to make every score positive, and whatever was higher must stay higher, so the ranking is kept.
+
+The exponential function $e^x$ does exactly that: whatever $x$ is, $e^x$ is positive, and the larger $x$ is, the larger $e^x$ is. In NumPy it is written `np.exp`.
+
+So there are two steps: take `exp` of every score, then share out in proportion:
 
 <Demo name="softmax/steps" />
 
@@ -48,7 +52,7 @@ e = np.exp(o)     # [7.389, 0.368, 1.649]
 p = e / e.sum()   # [0.786, 0.039, 0.175]
 ```
 
-Why `np.exp`? However low the score, $e^o$ is positive. The higher the score, the larger $e^o$, so the ranking is kept. It works on each cell separately, so the output has the same shape as the input.
+`np.exp` works on each cell separately, so the output has the same shape as the input.
 
 Back to the picture from the start. Now I can say how sure I am:
 
