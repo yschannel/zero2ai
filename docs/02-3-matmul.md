@@ -85,19 +85,37 @@ $$\begin{aligned} \sum_k (a_k - b_k)^2 &= \sum_k a_k^2 + \sum_k b_k^2 \\ &\quad 
 
 ## 拼出距离矩阵
 
-三样东西都齐了，把它们拼起来。做法和上一节的“一列减一排”一样，只是这次先加，再减掉 2 倍的 `G`：
+前面拆出了三项。两两碰面的那一项，`G` 已经算好了，还差前两项：<mark>每张图自己的平方和</mark>。
+
+它和别的图没关系，一张图算出一个数就行。`Q` 的叫 `Q_sq`，`X` 的叫 `X_sq`，sq 是 square，平方的意思：
+
+<Demo name="matmul/norms" />
+
+现在三项都有了。第 `i` 张新图和第 `j` 张见过的图，距离的平方就是：
+
+```python
+D2[i, j] = Q_sq[i] + X_sq[j] - 2 * G[i, j]
+```
+
+每一格都这样算一遍。做法和上一节的[一列减一排](/02-2-distance-matrix#一列减一排)一样，一边排成一列，一边排成一排：
 
 <Demo name="matmul/assemble" />
 
 换成 6 张真的图，整张表是这几行：
 
 ```python
-qq = (Q ** 2).sum(axis=1)    # (6,)
-xx = (X ** 2).sum(axis=1)    # (3,)
-G = Q @ X.T                  # (6, 3)
+# 每张图自己的平方和
+Q_sq = (Q ** 2).sum(axis=1)    # (6,)
+X_sq = (X ** 2).sum(axis=1)    # (3,)
 
-D2 = qq[:, None] + xx[None, :] - 2 * G
-D = np.sqrt(np.maximum(D2, 0))    # (6, 3)
+# 每两张图的点积
+G = Q @ X.T                    # (6, 3)
+
+# 距离的平方
+D2 = Q_sq[:, None] + X_sq[None, :] - 2 * G
+
+# 距离
+D = np.sqrt(np.maximum(D2, 0))
 ```
 
 最后一行多了一个 `np.maximum(D2, 0)`，先别急，等一下就知道它为什么在那。

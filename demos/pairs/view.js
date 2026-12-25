@@ -71,7 +71,7 @@ function quiz(root) {
     tr`每一层挑一个最近的，把 50 压掉，100 张新图，一张一个答案。`,
     tr`靠右对齐，528 对上了，可是 100 和 50 不相等，又都不是 1。`
   ];
-  const $ = setup(root, `<p class="dim" id="from"></p><p class="ask small" id="code"></p><div class="guess" id="opts"></div><p class="note tall" id="note" aria-live="polite"></p><button class="btn" id="next" type="button">${tr`换一题`}</button>`);
+  const $ = setup(root, `<p class="dim" id="from"></p><p class="ask small" id="code"></p><div class="guess" id="opts"></div><p class="note tall" id="note" aria-live="polite"></p><button class="btn" id="next" type="button">${tr`换一题`}</button>`, 'pick-shape');
   let q = 0;
   const ask = () => {
     const { given, code, options, right } = QUIZ[q];

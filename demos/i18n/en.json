@@ -489,10 +489,6 @@
  "对！{0} = {1}。": "Right! {0} = {1}.",
  "再看看问号的位置：它在第 {0} 行、第 {1} 列，就是 A 的第 {2} 行碰 B 的第 {3} 列。": "Look at where the question mark is: row {0}, column {1}. So it is row {2} of A meeting column {3} of B.",
  "再试一次": "Try again",
- "三样都算好了：qq 和 xx 是每张图的平方和，下面那张表是 2 * G。": "All three are ready: qq and xx are each picture's sum of squares, and the table below is 2 * G.",
- "把 qq 转过来": "Turn qq",
- "qq 转成一列，每张新图一个。xx 排成一排，每张见过的图一个。": "qq turns into a column, one per new picture. xx lines up in a row, one per known picture.",
- "一列往右铺，一排往下铺，每一格都凑齐了三个数。": "The column spreads right, the row spreads down, and every cell now has its three numbers.",
  "算出来": "Work it out",
  "这就是距离的平方，和上一节算的一模一样，可是从头到尾没有造过 diff。": "These are the squared distances, exactly the same as in the last section, and we never built diff.",
  "开方，就是距离矩阵。": "Take the square root, and there is the distance matrix.",
@@ -509,5 +505,11 @@
  "看着差不多，后面的几位其实已经开始不准了。": "Looks about right, but the last digits are already off.",
  "应该是 0.000001，拆开算却大了三成多。": "It should be 0.000001, but the expanded way is over 30% too large.",
  "距离的平方居然算成了负数，开方就成了 nan。": "The squared distance came out negative, so its square root is nan.",
- "加起来": "Add up"
+ "加起来": "Add up",
+ "每一格都乘它自己。第 0 张新图的 9、2、7、3，变成 81、4、49、9。": "Every cell is multiplied by itself. In new picture 0, 9, 2, 7, 3 become 81, 4, 49, 9.",
+ "每张图只剩一个数，就是它的平方和。第 0 张新图：81 + 4 + 49 + 9 = 143。": "One number is left per picture: its sum of squares. New picture 0: 81 + 4 + 49 + 9 = 143.",
+ "Q_sq 是一张新图一个数，X_sq 是一张见过的图一个数，下面那张表是 2 * G。": "Q_sq has one number per new picture, X_sq one per known picture. The table below is 2 * G.",
+ "把 Q_sq 转过来": "Turn Q_sq",
+ "Q_sq 转成一列，X_sq 排成一排，和上一节的 q、x 一样。": "Q_sq turns into a column, X_sq lines up in a row, just like q and x in the last section.",
+ "每一格都凑齐了三个数：新图的平方和，加上见过的图的平方和，再减去 2 倍的点积。": "Every cell has its three numbers: the new picture's sum of squares, plus the known one's, minus 2 times the dot product."
 }

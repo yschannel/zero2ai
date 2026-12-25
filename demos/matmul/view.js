@@ -4,7 +4,7 @@ import { svg } from '../pixel/math.js';
 import { FRUITS, W } from '../nearest/math.js';
 import { film } from '../pairs/dom.js';
 import { formatShape } from '../axis/math.js';
-import { A, ASKS, B, GAPS, NEAR, OVERLAP, SHAPES, TIMING, assembleScene, direct, dot, expanded, matmulScene, transpose } from './math.js';
+import { A, ASKS, B, GAPS, NEAR, OVERLAP, SHAPES, TIMING, assembleScene, direct, dot, expanded, matmulScene, normsScene, transpose } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
@@ -92,11 +92,18 @@ function quiz(root) {
   draw();
 }
 
+// ---------- 每张图自己的平方和 ----------
+const norms = (root) => film(root, normsScene, [
+  { say: tr`还是那两个书柜，一层就是一张图。`, heads: [['Q', '(2, 4)'], ['X', '(3, 4)']] },
+  { go: tr`平方`, say: tr`每一格都乘它自己。第 0 张新图的 9、2、7、3，变成 81、4、49、9。`, heads: [['Q ** 2', '(2, 4)'], ['X ** 2', '(3, 4)']] },
+  { go: tr`每层加起来`, say: tr`每张图只剩一个数，就是它的平方和。第 0 张新图：81 + 4 + 49 + 9 = 143。`, heads: [['Q_sq', '(2,)'], ['X_sq', '(3,)']] }
+]);
+
 // ---------- 拼出距离矩阵 ----------
 const assemble = (root) => film(root, assembleScene, [
-  { say: tr`三样都算好了：qq 和 xx 是每张图的平方和，下面那张表是 2 * G。`, heads: [['qq', '(2,)'], ['xx', '(3,)']] },
-  { go: tr`把 qq 转过来`, say: tr`qq 转成一列，每张新图一个。xx 排成一排，每张见过的图一个。`, heads: [['qq[:, None]', '(2, 1)'], ['xx[None, :]', '(1, 3)']] },
-  { go: tr`铺开`, say: tr`一列往右铺，一排往下铺，每一格都凑齐了三个数。`, heads: [['qq[:, None] + xx[None, :] - 2 * G', '(2, 3)']] },
+  { say: tr`Q_sq 是一张新图一个数，X_sq 是一张见过的图一个数，下面那张表是 2 * G。`, heads: [['Q_sq', '(2,)'], ['X_sq', '(3,)']] },
+  { go: tr`把 Q_sq 转过来`, say: tr`Q_sq 转成一列，X_sq 排成一排，和上一节的 q、x 一样。`, heads: [['Q_sq[:, None]', '(2, 1)'], ['X_sq[None, :]', '(1, 3)']] },
+  { go: tr`铺开`, say: tr`每一格都凑齐了三个数：新图的平方和，加上见过的图的平方和，再减去 2 倍的点积。`, heads: [['Q_sq[:, None] + X_sq[None, :] - 2 * G', '(2, 3)']] },
   { go: tr`算出来`, say: tr`这就是距离的平方，和上一节算的一模一样，可是从头到尾没有造过 diff。`, heads: [['D2', '(2, 3)']] },
   { go: tr`开方`, say: tr`开方，就是距离矩阵。`, heads: [['D', '(2, 3)']] }
 ]);
@@ -140,4 +147,4 @@ function precision(root) {
   show(0);
 }
 
-export const mounts = { overlap, multiply, shapes, quiz, assemble, race, precision };
+export const mounts = { overlap, multiply, shapes, quiz, norms, assemble, race, precision };

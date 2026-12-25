@@ -50,6 +50,24 @@ export function matmulScene(W) {
   return { pitch: p, height: F + R * p - GAP, items };
 }
 
+/** 每张图自己的平方和：每一格平方 → 每一层压成一个数 */
+export function normsScene(W) {
+  const K = 4, p = Math.min(44, (W - 14) / (2 * K)), s = p - GAP, gapY = p + NAME + 4, wide = 46, items = [];
+  for (const [name, M, totals, x] of [['Q', Q, QQ, 0], ['X', X, XX, W - K * p + GAP]]) {
+    M.forEach((row, n) => {
+      const y = n * gapY + NAME, label = st(x, n * gapY), one = st(x, y);
+      items.push({ kind: 'name', name, v: n, w: K * p - GAP, h: NAME, at: [label, label, label] });
+      row.forEach((v, k) => {
+        const here = st(x, y, k);
+        items.push({ kind: 'pic', v, w: s, h: s, at: [here, hide(here), hide(here)] });
+        items.push({ kind: 'num', v: v * v, w: s, h: s, late: true, at: [hide(here), here, hide(st(x + (wide - s) / 2, y))] });
+      });
+      items.push({ kind: name.toLowerCase(), v: totals[n], w: wide, h: s, top: true, at: [hide(one), hide(one), one] });
+    });
+  }
+  return { pitch: p, height: Math.max(Q.length, X.length) * gapY - 4, items };
+}
+
 /** 一列 + 一排 − 2G，拼出距离矩阵 */
 export function assembleScene(W) {
   const R = Q.length, C = X.length, tw = 46, th = 24, sign = 13, head = 52, P = Math.min(120, (W - head) / C), H = 3 * (th + 3) + 14, top = th + 14, pitch = tw + 4;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import { D, sums, stateAt, place } from '../pairs/math.js';
-import { A, ASKS, B, G, GAPS, NEAR, OVERLAP, QQ, SHAPES, TIMING, XX, assembleScene, direct, expanded, matmul, matmulScene } from './math.js';
+import { A, ASKS, B, G, GAPS, NEAR, OVERLAP, QQ, SHAPES, TIMING, XX, assembleScene, direct, expanded, matmul, matmulScene, normsScene } from './math.js';
 
 const r = ref.matmul;
 
@@ -28,7 +28,7 @@ it('精度：两种算法的每一位都和 NumPy 一样，最后真的是负数
 });
 
 describe('动画', () => {
-  it.each([['multiply', matmulScene, 8], ['assemble', assembleScene, 5]])('%s：每一步都在框里', (_, make, n) => {
+  it.each([['multiply', matmulScene, 8], ['norms', normsScene, 3], ['assemble', assembleScene, 5]])('%s：每一步都在框里', (_, make, n) => {
     for (const W of [262, 296, 516]) {
       const scene = make(W);
       scene.items.forEach((it) => {

@@ -85,19 +85,37 @@ When computing `diff` in the last section, each strip had to be added up after s
 
 ## Put the distance matrix together {#拼出距离矩阵}
 
-All three pieces are ready, so put them together. It works like "a column minus a row" from the last section, except that we add first, then subtract 2 times `G`:
+Expanding gave us three terms. The one where two pictures meet is `G`, and we already have it. The first two are still missing: <mark>each picture's own sum of squares</mark>.
+
+It has nothing to do with the other pictures, so one number per picture is enough. Call it `Q_sq` for `Q` and `X_sq` for `X`, where sq stands for square:
+
+<Demo name="matmul/norms" />
+
+Now all three terms are there. For new picture `i` and known picture `j`, the squared distance is:
+
+```python
+D2[i, j] = Q_sq[i] + X_sq[j] - 2 * G[i, j]
+```
+
+Do this for every cell. It works like [a column minus a row](/en/02-2-distance-matrix#一列减一排) in the last section: one side becomes a column, the other a row:
 
 <Demo name="matmul/assemble" />
 
 With the 6 real pictures, the whole table takes these lines:
 
 ```python
-qq = (Q ** 2).sum(axis=1)    # (6,)
-xx = (X ** 2).sum(axis=1)    # (3,)
-G = Q @ X.T                  # (6, 3)
+# each picture's sum of squares
+Q_sq = (Q ** 2).sum(axis=1)    # (6,)
+X_sq = (X ** 2).sum(axis=1)    # (3,)
 
-D2 = qq[:, None] + xx[None, :] - 2 * G
-D = np.sqrt(np.maximum(D2, 0))    # (6, 3)
+# dot product of every pair
+G = Q @ X.T                    # (6, 3)
+
+# squared distances
+D2 = Q_sq[:, None] + X_sq[None, :] - 2 * G
+
+# distances
+D = np.sqrt(np.maximum(D2, 0))
 ```
 
 The last line has an extra `np.maximum(D2, 0)`. Hold on a moment, and you will see why it is there.
