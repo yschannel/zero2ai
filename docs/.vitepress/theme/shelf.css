@@ -588,6 +588,7 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb .reel .is-slot { background: none; border: 1.5px dashed var(--line); }
 .az-chapter .nb .reel .is-frame { background: none; border: 2.5px solid var(--on); border-radius: 7px; }
 .az-chapter .nb .reel .is-frame.c { border-color: var(--az-blue); }
+.az-chapter .nb .reel .is-frame.g { border: 2px solid var(--dim); }
 /* 中间的数对上就消失 */
 .az-chapter .nb.shapebox .inner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 84px; margin: 10px 0; font: 700 clamp(19px, 5.4vw, 25px)/1.5 var(--mono); }
 .az-chapter .nb.shapebox .inner em { font-style: normal; color: var(--dim); }

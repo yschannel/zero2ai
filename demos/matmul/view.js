@@ -100,8 +100,8 @@ const norms = (root) => film(root, normsScene, [
 ]);
 
 // ---------- 拼出距离矩阵 ----------
-const assemble = (root) => film(root, assembleScene, [
-  { say: tr`Q_sq 是一张新图一个数，X_sq 是一张见过的图一个数，下面那张表是 2 * G。`, heads: [['Q_sq', '(2,)'], ['X_sq', '(3,)']] },
+const assemble = (root) => film(root, (width) => assembleScene(width, tr`2 * G (2, 3)，就是 2ab 那一项`), [
+  { say: tr`Q_sq 是 a²，X_sq 是 b²，框里是 2ab，比如 264 = 2 × 132。`, heads: [['Q_sq', '(2,)'], ['X_sq', '(3,)']] },
   { go: tr`把 Q_sq 转过来`, say: tr`Q_sq 转成一列，X_sq 排成一排，和上一节的 q、x 一样。`, heads: [['Q_sq[:, None]', '(2, 1)'], ['X_sq[None, :]', '(1, 3)']] },
   { go: tr`铺开`, say: tr`每一格都凑齐了三个数：新图的平方和，加上见过的图的平方和，再减去 2 倍的点积。`, heads: [['Q_sq[:, None] + X_sq[None, :] - 2 * G', '(2, 3)']] },
   { go: tr`算出来`, say: tr`这就是距离的平方，和上一节算的一模一样，可是从头到尾没有造过 diff。`, heads: [['D2', '(2, 3)']] },

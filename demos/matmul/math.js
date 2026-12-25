@@ -68,8 +68,8 @@ export function normsScene(W) {
   return { pitch: p, height: Math.max(Q.length, X.length) * gapY - 4, items };
 }
 
-/** 一列 + 一排 − 2G，拼出距离矩阵 */
-export function assembleScene(W) {
+/** 一列 + 一排 − 2G，拼出距离矩阵。label 是开头框住 2G 的那个框上写的字 */
+export function assembleScene(W, label = '2 * G') {
   const R = Q.length, C = X.length, tw = 46, th = 24, sign = 13, head = 52, P = Math.min(120, (W - head) / C), H = 3 * (th + 3) + 14, top = th + 14, pitch = tw + 4;
   const items = [], cx = (j) => head + j * P + (P - tw - sign) / 2 + sign, cy = (i) => top + i * H;
   const right = W - C * pitch + 4;
@@ -85,5 +85,10 @@ export function assembleScene(W) {
     items.push({ kind: 'out', v: sums[i][j], w: bw, h: bh, tag: [i, j], late: true, at: [no, no, no, big, no] });
     items.push({ kind: D[i][j] === Math.min(...D[i]) ? 'out' : 'num', v: D[i][j], w: bw, h: bh, tag: [i, j], at: [no, no, no, no, big] });
   }
-  return { pitch, height: top + R * H - 14, items };
+  // 开头把 2G 框起来，等 Q_sq、X_sq 铺进来再撤掉
+  const gy = top + 2 * (th + 3), edge = cx(C - 1) + tw, pad = Math.min(10, W - edge), box = st(cx(0) - pad, gy - pad), text = st(cx(0) - pad, gy - pad - NAME - 2);
+  const early = (s) => [s, s, hide(s), hide(s), hide(s)];
+  items.push({ kind: 'frame', cls: 'g', w: edge - cx(0) + 2 * pad, h: (R - 1) * H + th + 2 * pad, at: early(box) });
+  items.push({ kind: 'name', text: label, w: W - text.x, h: NAME, at: early(text) });
+  return { pitch, height: top + R * H - 14 + 12, items };
 }
