@@ -25,6 +25,7 @@ export function film(root, scene, steps) {
       el.style.opacity = s.o;
       el.style.visibility = s.o < 0.01 ? 'hidden' : '';
       el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${it.flat ? 0 : s.a.toFixed(2)}deg)`;
+      if (it.grow) el.style.width = `${(it.w * s.g).toFixed(2)}px`;
       if (!it.flat) el.firstChild.style.transform = `rotate(${(-s.a).toFixed(2)}deg)`; // 盒子在转，数字一直是正的
     });
     $('seek').value = t;
@@ -79,7 +80,7 @@ export function film(root, scene, steps) {
       const look = it.kind === 'pic' ? `;background:${cellColor(it.v)};color:${it.v > 5 ? '#14120C' : '#FFF'}` : '';
       const tag = it.tag ? `<small><i>Q[${it.tag[0]}]</i> <i class="gd">X[${it.tag[1]}]</i></small>` : '';
       if (it.text) return `<span class="is-name" style="width:${it.w}px;height:${it.h}px"><b>${it.text}</b></span>`;
-      if (it.kind === 'frame' || it.kind === 'slot') return `<span class="is-${it.kind} ${it.cls ?? ''}" style="width:${it.w}px;height:${it.h}px;z-index:${it.kind === 'frame' ? 4 : 0}"><b></b></span>`;
+      if (it.kind === 'frame' || it.kind === 'slot' || it.kind === 'bar') return `<span class="is-${it.kind} ${it.cls ?? ''}" style="width:${it.w}px;height:${it.h}px;z-index:${it.kind === 'frame' ? 4 : 0}"><b></b></span>`;
       if (it.name) return `<span class="is-name" style="width:${it.w}px;height:${it.h}px"><b>${tr`第 ${it.v} 张：${`${it.name}[${it.v}]`}`}</b></span>`;
       return `<span class="is-${it.kind} ${it.cls ?? ''}" style="width:${it.w}px;height:${it.h}px;z-index:${it.tag ? 3 : it.top ? 2 : 1}${look}"><b>${String(it.v).replace('-', '−')}${tag}</b></span>`;
     }).join('');

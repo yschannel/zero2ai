@@ -290,7 +290,23 @@ linear24 = {
     "same": bool(((many @ known.T + known_b).argmax(axis=1) == np.stack([dist(known, m) for m in many]).argmin(axis=1)).all()),
 }
 
-out = {"linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.5 softmax。用的是没减最大值的写法，得分都不大，不会溢出
+sc = json.loads((root / "demos" / "softmax" / "cases.json").read_text(encoding="utf-8"))
+
+
+def softmax(o):
+    e = np.exp(np.array(o, dtype=float))
+    return e / e.sum()
+
+
+softmax25 = {
+    "exp": np.exp(np.array(sc["o"])).tolist(), "p": softmax(sc["o"]).tolist(), "shift": softmax(np.array(sc["shift"]) + 100).tolist(),
+    "double": softmax(np.array(sc["shift"]) * 2).tolist(), "quiz": [softmax(q["o"]).tolist() for q in sc["quiz"]],
+    "ln2": softmax([5, 5 + np.log(2)]).tolist(), "two": [softmax([2, 0])[0].item(), softmax([0, 2])[0].item()],
+    "tooBig": [str(v) for v in softmax([1133, -1561.5, -332])],
+}
+
+out = {"softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

@@ -72,6 +72,10 @@ export function thumb(name) {
     const near = [[9, 3, 2], [2, 3, 9], [3, 9, 2], [9, 2, 3]]; // 每一层里最近的那格最亮
     return `<svg viewBox="-0.2 -0.2 3.3 4.3" aria-hidden="true">${near.flatMap((row, y) => row.map((n, x) => `<rect x="${x}" y="${y}" width="0.88" height="0.88" rx="0.12" fill="${cellColor(n)}"/>`)).join('')}</svg>`;
   }
+  if (name === 'share') {
+    // 一整条，按比例分给三个答案
+    return `<svg viewBox="0 0 10 10" aria-hidden="true">${[[0, 6.8, 9], [7.1, 1.9, 5], [9.3, 0.7, 3]].map(([x, w, n]) => `<rect x="${x}" y="3" width="${w}" height="4" rx="0.3" fill="${cellColor(n)}"/>`).join('')}</svg>`;
+  }
   if (name === 'weight') {
     // 有的格子加分，有的扣分
     const sign = [1, 0, -1, 0, 1, 0, -1, 0, 1];

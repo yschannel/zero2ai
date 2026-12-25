@@ -645,3 +645,33 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .custom-block.details div[class*='language-'] pre { padding: 12px 0; }
 .az-chapter .custom-block.details div[class*='language-'] code { padding: 0 12px; }
 .az-chapter .custom-block.details :is(th, td) { padding: 6px 8px; font-size: 14px; white-space: nowrap; }
+
+/* ---------- 2.5 softmax ---------- */
+/* 一整条按概率分段：最大的一段是黄色，另外两段深浅不同的灰 */
+.az-chapter .nb :is(.reel .is-bar, .share i) { background: var(--dim); }
+.az-chapter .nb :is(.reel .is-bar, .share i).b2 { background: color-mix(in srgb, var(--dim) 45%, var(--az-surface)); }
+.az-chapter .nb :is(.reel .is-bar, .share i).best { background: var(--az-answer-bg); }
+.az-chapter .nb .reel .is-bar { border-radius: 0; box-shadow: inset -1px 0 0 var(--az-surface); }
+.az-chapter .nb .share { display: flex; height: 22px; border-radius: 4px; overflow: hidden; }
+.az-chapter .nb .share i { flex-basis: 0; box-shadow: inset -1px 0 0 var(--az-surface); }
+.az-chapter .nb.morph .ends { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin: 6px 0 10px; font-size: 15px; font-weight: 600; }
+.az-chapter .nb.morph .seek { margin: 0; }
+.az-chapter .nb.morph .known strong { display: block; font: 700 18px/1.5 var(--mono); }
+.az-chapter .nb.morph .share { margin-top: 12px; }
+.az-chapter .nb.shiftguess .twoways:empty { display: none; }
+.az-chapter .nb.shiftguess .twoways dd { font-size: clamp(13px, 3.6vw, 16px); white-space: nowrap; }
+.az-chapter .nb.shifts .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.az-chapter .nb.shifts .tabs .btn { flex: 0 0 auto; padding-inline: 12px; white-space: nowrap; }
+.az-chapter .nb.shifts .share { max-width: 420px; margin: 12px 0; }
+.az-chapter .nb .trio { display: grid; grid-template-columns: 1.4em repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; max-width: 420px; }
+.az-chapter .nb .trio small { text-align: center; font-size: 13px; color: var(--dim); }
+.az-chapter .nb .trio b, .az-chapter .nb .opt b { padding: 9px 0; border-radius: 4px; background: var(--cell); color: var(--az-green); font: 700 16px/1.2 var(--mono); text-align: center; }
+.az-chapter .nb .trio b.best { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb.sharequiz .opts { display: grid; gap: 10px; max-width: 420px; margin: 16px 0 6px; }
+.az-chapter .nb.sharequiz .opt { padding: 8px; border: 2px solid var(--line); border-radius: 10px; }
+.az-chapter .nb.sharequiz .opt:not(:disabled):hover { border-color: var(--on); }
+.az-chapter .nb.sharequiz .opt span { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.az-chapter .nb.sharequiz .opt .share { height: 14px; }
+.az-chapter .nb.sharequiz .opt .share .best { background: color-mix(in srgb, var(--dim) 70%, var(--vp-c-text-1)); } /* 选项里不用黄色，黄色是答案 */
+.az-chapter .nb.sharequiz .opt.right { border-color: var(--az-ok-bd); }
+.az-chapter .nb.sharequiz .opt.wrong { border-color: var(--az-bad-bd); }

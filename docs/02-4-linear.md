@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.3 点积和矩阵乘法
   link: /02-3-matmul
-next: false
+next:
+  text: 2.5 softmax
+  link: /02-5-softmax
 ---
 
 <p class="az-kicker">2.4</p>
