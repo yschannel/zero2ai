@@ -41,7 +41,7 @@ demos/
   flatten/                拍扁香蕉，banana.json 是那张 28×24 的数字图
   shelf/                  第 1 章共用的数据、计算和界面小工具，题目在 cases.json
   array-shape/ indexing/ masking/ reshape/ reduce/ broadcast/   第 1 章各子页的 demo
-  nearest/ pairs/ matmul/ linear/ softmax/   2.1 到 2.5 的 demo
+  nearest/ pairs/ matmul/ linear/ softmax/ stable/   2.1 到 2.6 的 demo
   pixel/                  每节开头的香蕉图，和入口页的小图
   i18n/                   互动图文字的英日译文，和三种语言对不对得上的测试
   fixtures/               NumPy 生成的参考答案

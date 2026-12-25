@@ -306,7 +306,54 @@ softmax25 = {
     "tooBig": [str(v) for v in softmax([1133, -1561.5, -332])],
 }
 
-out = {"softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.6 数值稳定性
+tc = json.loads((root / "demos" / "stable" / "cases.json").read_text(encoding="utf-8"))
+words = lambda a: [repr(float(v)) for v in a]
+
+
+def warns(x):
+    import warnings
+    with warnings.catch_warnings(record=True) as got:
+        warnings.simplefilter("always")
+        np.exp(np.float64(x))
+    return bool(got)
+
+
+def stable(o):
+    shifted = o - o.max()
+    e = np.exp(shifted)
+    return e / e.sum()
+
+
+def run_quiz(q):
+    """真的把小测里的几行跑一遍，和循环版逐层算的答案比"""
+    O = np.random.default_rng(1).normal(size=q["shape"]) * 3
+    try:
+        m = eval(q["max"], {"O": O})
+        e = np.exp(O - m)
+        got = e / eval(q["sum"], {"e": e})
+    except ValueError:
+        return "error"
+    return "right" if np.allclose(got, np.stack([stable(o) for o in O])) else "wrong"
+
+
+warned = [warns(710.0), warns(-746.0)]  # 要在下面关掉警告之前测
+with np.errstate(all="ignore"):
+    tO, raw = np.array(tc["O"], dtype=float), np.array([1133, -1561.5, -332])
+    rmax = tO.max(axis=1, keepdims=True)
+    te = np.exp(tO - rmax)
+    rsum = te.sum(axis=1, keepdims=True)
+    stable26 = {
+        "edges": words(np.exp(np.array([709.0, 710, -745, -746, -1000]))), "warned": warned,
+        "divided": [words(softmax(raw / d)) for d in tc["divide"]],
+        "sets": [[words(softmax(np.array(o) - c)) for c in (0, min(o), max(o))] for o in tc["sets"]],
+        "rowMax": rmax.ravel().tolist(), "rowSum": rsum.ravel().tolist(), "e": te.tolist(), "P": (te / rsum).tolist(),
+        "quiz": [run_quiz(q) for q in tc["quiz"]], "final": words(stable(raw)),
+        "check": [bool(np.isfinite(a).all()) for a in (stable(raw), softmax(raw))],
+        "cherry": float(stable(np.array([146, 846.5, 1635]) / 500)[2]),
+    }
+
+out = {"stable": stable26, "softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.4 线性层
   link: /02-4-linear
-next: false
+next:
+  text: 2.6 数值稳定性
+  link: /02-6-stability
 ---
 
 <p class="az-kicker">2.5</p>
