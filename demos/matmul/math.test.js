@@ -25,6 +25,7 @@ it('精度：两种算法的每一位都和 NumPy 一样，最后真的是负数
   expect(GAPS.map((g) => [direct(NEAR, NEAR + g), expanded(NEAR, NEAR + g)])).toEqual(r.precision);
   expect(expanded(NEAR, NEAR + GAPS.at(-1))).toBeLessThan(0);
   expect(r.clipped).toEqual([0, 0, 4]);
+  expect(r.nan).toEqual([true, true, true, true, true]);
 });
 
 describe('动画', () => {

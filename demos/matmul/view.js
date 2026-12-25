@@ -140,7 +140,7 @@ function precision(root) {
     const b = NEAR + GAPS[i], sq = expanded(NEAR, b), root2 = sq < 0 ? 'nan' : neat(Math.sqrt(sq)), bad = i > 2;
     press(tabs, i);
     $('out').innerHTML = `<dt>${tr`上一节的算法`}</dt><dd>${sup(neat(direct(NEAR, b)))}</dd><dt>a² + b² − 2ab</dt><dd class="${bad ? 'off' : ''}">${sup(neat(sq))}</dd><dt>${tr`开方以后`}</dt><dd class="${bad ? 'off' : ''}">${sup(root2)}</dd>`;
-    $('note').textContent = [tr`两种算法一样。`, tr`还是一样。`, tr`看着差不多，后面的几位其实已经开始不准了。`, tr`应该是 0.000001，拆开算却大了三成多。`, tr`距离的平方居然算成了负数，开方就成了 nan。`][i];
+    $('note').textContent = [tr`两种算法一样。`, tr`还是一样。`, tr`看着差不多，后面的几位其实已经开始不准了。`, tr`应该是 0.000001，拆开算却大了三成多。`, tr`平方居然算成了负数，开不了方，得到 nan，意思是“不是一个数”。`][i];
   };
   const tabs = GAPS.map((g, i) => make('btn', plain(g), () => show(i)));
   $('tabs').append(...tabs);

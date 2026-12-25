@@ -273,6 +273,8 @@ matmul23 = {
     "AB": (np.array(mc["A"]) @ np.array(mc["B"])).tolist(),
     "diffAt": message(lambda: np.zeros((3, 3, 2)) @ np.zeros((3, 3, 2))),
     "precision": [[float(np.sqrt((near_a - b) * (near_a - b))), float(near_a * near_a + b * b - 2 * (near_a * b))] for b in (near_a + g for g in mc["gaps"])],
+    # 正文里对 nan 的几句话：负数开方、0 / 0 得 nan；一个 nan 传染整个结果；和自己也不相等
+    "nan": [bool(v) for v in (np.isnan(np.sqrt(np.float64(-1))), np.isnan(np.float64(0) / np.float64(0)), np.isnan(np.array([1, np.nan, 3]).sum()), np.isnan(np.nan * 0), np.nan != np.nan)],
     "clipped": np.maximum(np.array([-1.8e-12, 0, 4]), 0).tolist(),
 }
 

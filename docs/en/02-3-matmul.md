@@ -134,7 +134,11 @@ The formula is right, but a computer only keeps a dozen or so digits and drops t
 
 The sums of squares are in the thousands, while the real difference is tiny. <mark>When two large, nearly equal numbers are subtracted, the leading digits all cancel, and what is left is exactly the small error from the dropped digits.</mark>
 
-Now you know what `np.maximum(D2, 0)` does. It turns cells that came out negative into 0 before the square root, so no `nan` appears.
+That last `nan` stands for "not a number". A negative number has no square root, yet NumPy does not stop with an error. It only gives a warning, puts `nan` in that cell, and carries on.
+
+The trouble is that it spreads: <mark>add, subtract, multiply, divide or sum, and if a single `nan` is involved, the result is `nan`</mark>. One bad cell spoils everything that uses it later.
+
+Now you know what `np.maximum(D2, 0)` does. It turns cells that came out negative into 0 before the square root, so `nan` never gets a chance to appear.
 
 <Kagami>
 
@@ -146,6 +150,7 @@ So both ways are useful. With many pictures, use `@`. With few, or when very sma
 
 <Def>
 <Term name="Cancellation">When two nearly equal numbers are subtracted, most of their significant digits cancel, so a rounding error that was tiny becomes a large part of the result.</Term>
+<Term name="nan">A special floating-point value meaning that no meaningful result exists, as with the square root of a negative number or 0 divided by 0. It is not equal to anything, not even itself.</Term>
 <Term name="np.maximum(a, b)">Takes the larger of the two at every position, so the result is as big as the original. np.max is different: it presses a whole row of numbers into one.</Term>
 </Def>
 

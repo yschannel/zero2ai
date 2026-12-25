@@ -504,7 +504,6 @@
  "还是一样。": "Still the same.",
  "看着差不多，后面的几位其实已经开始不准了。": "Looks about right, but the last digits are already off.",
  "应该是 0.000001，拆开算却大了三成多。": "It should be 0.000001, but the expanded way is over 30% too large.",
- "距离的平方居然算成了负数，开方就成了 nan。": "The squared distance came out negative, so its square root is nan.",
  "加起来": "Add up",
  "每一格都乘它自己。第 0 张新图的 9、2、7、3，变成 81、4、49、9。": "Every cell is multiplied by itself. In new picture 0, 9, 2, 7, 3 become 81, 4, 49, 9.",
  "每张图只剩一个数，就是它的平方和。第 0 张新图：81 + 4 + 49 + 9 = 143。": "One number is left per picture: its sum of squares. New picture 0: 81 + 4 + 49 + 9 = 143.",
@@ -512,5 +511,6 @@
  "Q_sq 转成一列，X_sq 排成一排，和上一节的 q、x 一样。": "Q_sq turns into a column, X_sq lines up in a row, just like q and x in the last section.",
  "每一格都凑齐了三个数：新图的平方和，加上见过的图的平方和，再减去 2 倍的点积。": "Every cell has its three numbers: the new picture's sum of squares, plus the known one's, minus 2 times the dot product.",
  "2 * G (2, 3)，就是 2ab 那一项": "2 * G (2, 3): the 2ab term",
- "Q_sq 是 a²，X_sq 是 b²，框里是 2ab，比如 264 = 2 × 132。": "Q_sq is a², X_sq is b², and the frame holds 2ab, e.g. 264 = 2 × 132."
+ "Q_sq 是 a²，X_sq 是 b²，框里是 2ab，比如 264 = 2 × 132。": "Q_sq is a², X_sq is b², and the frame holds 2ab, e.g. 264 = 2 × 132.",
+ "平方居然算成了负数，开不了方，得到 nan，意思是“不是一个数”。": "The square came out negative. It has no square root, so we get nan, “not a number”."
 }
