@@ -58,6 +58,8 @@ Back to the picture from the start. Now I can say how sure I am:
 
 <Demo name="softmax/sure" />
 
+But <mark>this percentage is not my accuracy</mark>. When I say 90%, I have only given 90% of the probability to that answer. It doesn't mean I get nine out of ten such pictures right. To find out how far to trust the number, you have to check many pictures against the right answers.
+
 ## Shifting and scaling {#平移和缩放}
 
 Another set of scores: banana 1, apple 2, cherries 3. Guess first:
