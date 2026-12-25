@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
-import { FLAT_FRUITS } from '../nearest/math.js';
-import { D, place, stateAt } from '../pairs/math.js';
+import { squares } from '../matmul/math.js';
+import { FLAT_FRUITS, KNOWN4 } from '../nearest/math.js';
+import { D, Q, place, stateAt } from '../pairs/math.js';
 import { ANSWER, B4, FAIR, FRUIT_B, O4, ONE, PLAIN, PRODUCTS, QUIZ, SCORES, TRUTH, W, argmax, batchScene, brush, scoreScene, scores } from './math.js';
 
 const r = ref.linear;
@@ -28,6 +29,7 @@ describe('正文里说的几件事', () => {
     expect(O4.map(argmax)).toEqual(D.map((row) => row.indexOf(Math.min(...row))));
   });
   it('W 是见过的图、b 是负的平方和的一半时，得分最高的就是离得最近的', () => expect(r.same).toBe(true));
+  it('拓展里的验算：得分 =（新图的平方和 − 距离的平方）/ 2', () => { expect(squares([Q[1], ...KNOWN4])).toEqual([40, 125, 37, 124]); expect(O4[1]).toEqual([25, 1, 36].map((d) => (40 - d) / 2)); });
   it('涂法答案：香蕉正分，另外两个是负的', () => expect(scores(FLAT_FRUITS, ANSWER).map(Math.sign)).toEqual([1, -1, -1]));
   it('苹果亮的格子最多，偏置也扣得最多', () => { const lit = FLAT_FRUITS.map((f) => f.filter(Boolean).length); expect([argmax(lit), FRUIT_B.indexOf(Math.min(...FRUIT_B))]).toEqual([1, 1]); });
   it('刷子只改碰到的格子', () => { const w = brush(ANSWER.map(() => 0), [5, 5], [5, 8], -1); expect([w[5 * 24 + 6], w[0], Math.max(...w)]).toEqual([-1, 0, 0]); });

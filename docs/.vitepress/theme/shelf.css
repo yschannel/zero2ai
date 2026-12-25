@@ -638,3 +638,10 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb.scorebox .many .r { grid-template-columns: 2.7em auto auto; }
 .az-chapter .nb.scorebox .four span { width: clamp(32px, 9.4vw, 44px); }
 .az-chapter .nb.scorebox .end.head { background: none; color: var(--dim); }
+
+/* 折叠的拓展框：框里地方窄，代码和表格收紧一点 */
+.az-chapter .custom-block.details summary { font-size: 16px; }
+.az-chapter .custom-block.details .lang { display: none; }
+.az-chapter .custom-block.details div[class*='language-'] pre { padding: 12px 0; }
+.az-chapter .custom-block.details div[class*='language-'] code { padding: 0 12px; }
+.az-chapter .custom-block.details :is(th, td) { padding: 6px 8px; font-size: 14px; white-space: nowrap; }

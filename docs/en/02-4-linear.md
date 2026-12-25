@@ -50,24 +50,52 @@ Where do the weights come from? The laziest way is to use the pictures I have se
 
 The apple is the culprit. It has the most bright cells, so whatever picture comes in, a good part of it lines up with the apple, which collects points for nothing. So every answer gets one more number, to take those free points back. This number is called the **bias**, `b`. <mark>There is one per answer, and it does not depend on which picture comes in</mark>.
 
-How much should we take off? The last section already worked it out. The squared distance has three terms:
+In a real model, `W` is not copied and nobody works out `b` by hand. The model learns both, which comes in later chapters. The three values of `b` in the figure above come from a special method. If you are curious, open this:
+
+::: details Going further: where the `b` in the figure comes from
+
+To be clear, this method covers one case only: `W` is copied straight from the pictures I have seen, and we want "highest score" to mean "nearest".
+
+[The last section](/en/02-3-matmul#把平方拆开) split the squared distance into three terms. For new picture `i` and known picture `j`:
 
 ```python
-D2[i, j] = Q_sq[i] + X_sq[j] - 2 * G[i, j]
+D2[i, j] = (Q_sq[i] + X_sq[j]
+            - 2 * G[i, j])
 ```
 
-When one new picture is compared with the three answers, `Q_sq[i]` is the same every time, so ignore it. The smaller the remaining `X_sq[j] - 2 * G[i, j]`, the nearer. Flip it around: the larger `G[i, j] - X_sq[j] / 2`, the nearer. So:
+- `Q_sq[i]` is the new picture's own sum of squares. For one new picture it is the same whichever answer you compare with, so it doesn't affect which is nearest.
+- The smaller the remaining `X_sq[j] - 2 * G[i, j]`, the nearer. Divide by −2 and the direction flips: the larger `G[i, j] - X_sq[j] / 2`, the nearer.
+
+`G[i, j]` is the dot product, which is the score before adding `b`. So the number to add is:
 
 ```python
-W = X
 b = -X_sq / 2
 ```
 
-So "find the nearest picture" from the earlier sections was a linear layer all along. Its `W` and `b` were simply copied from the pictures I had seen. A real model doesn't copy them. It learns them, which comes in later chapters.
+Let's check with the 4-cell pictures. `x` is a new picture, and the three shelves of `W` are the three known pictures. The comments give each sum of squares:
+
+```python
+x = [4, 2, 4, 2]      # new, 40
+W = [[8, 3, 6, 4],    # banana, 125
+     [4, 1, 4, 2],    # apple, 37
+     [9, 5, 3, 3]]    # cherries, 124
+```
+
+| Answer | Dot | `b` | Score | Distance² |
+| --- | --- | --- | --- | --- |
+| banana | 70 | −62.5 | 7.5 | 25 |
+| apple | 38 | −18.5 | **19.5** | **1** |
+| cherries | 64 | −62 | 2 | 36 |
+
+The score is exactly `(40 - squared distance) / 2`: the nearer, the higher. The dot product alone would pick banana. With `b`, we get apple, which is right.
+
+So "find the nearest picture" from [2.1](/en/02-1-nearest) is a linear layer written another way. This way of classifying has a name: the **minimum distance classifier**.
+
+:::
 
 ## A whole batch, one line of code {#一批图-一行代码}
 
-Replace the `X.T` of the last section with `W.T`, then add `b` at the end. The `W` and `b` here are the copied kind from just now:
+Replace the `X.T` of the last section with `W.T`, then add `b` at the end. The pictures are 4 cells again, `W` is the three known pictures, and `b` is already worked out:
 
 <Demo name="linear/batch" />
 
