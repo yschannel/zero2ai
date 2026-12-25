@@ -72,6 +72,11 @@ export function thumb(name) {
     const near = [[9, 3, 2], [2, 3, 9], [3, 9, 2], [9, 2, 3]]; // 每一层里最近的那格最亮
     return `<svg viewBox="-0.2 -0.2 3.3 4.3" aria-hidden="true">${near.flatMap((row, y) => row.map((n, x) => `<rect x="${x}" y="${y}" width="0.88" height="0.88" rx="0.12" fill="${cellColor(n)}"/>`)).join('')}</svg>`;
   }
+  if (name === 'loss') {
+    // 负对数那条曲线：左边陡，右边贴着 0
+    const line = Array.from({ length: 40 }, (_, k) => { const p = 0.02 + (k / 39) * 0.98; return `${k ? 'L' : 'M'}${(0.6 + p * 9).toFixed(2)} ${(9.2 + Math.log(p) * 2.2).toFixed(2)}`; }).join('');
+    return `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0.6 0.4V9.4H9.8" fill="none" stroke="${cellColor(4)}" stroke-width="0.35"/><path d="${line}" fill="none" stroke="${cellColor(9)}" stroke-width="0.6"/></svg>`;
+  }
   if (name === 'overflow') {
     // 一根比一根高，最后一根顶破了格子
     return `<svg viewBox="0 0 10 10" aria-hidden="true">${[[0.4, 0.5, 2], [2.8, 1.4, 4], [5.2, 3.9, 6], [7.6, 10, 9]].map(([x, h, n]) => `<rect x="${x}" y="${10 - h}" width="2" height="${h}" fill="${cellColor(n)}"/>`).join('')}<path d="M0 1.6H10" stroke="#FFF" stroke-width="0.35" stroke-dasharray="0.9 0.6"/></svg>`;

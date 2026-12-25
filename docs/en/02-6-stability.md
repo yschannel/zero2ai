@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.5 softmax
   link: /en/02-5-softmax
-next: false
+next:
+  text: 2.7 Cross-entropy
+  link: /en/02-7-cross-entropy
 ---
 
 <p class="az-kicker">2.6</p>

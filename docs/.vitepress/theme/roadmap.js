@@ -38,7 +38,7 @@ export const roadmap = [
           { tag: '2.4', title: '线性层', sub: '给每个答案打一个分', pic: 'weight', status: 'done', link: '/02-4-linear' },
           { tag: '2.5', title: 'softmax', sub: '把分数变成概率', pic: 'share', status: 'done', link: '/02-5-softmax' },
           { tag: '2.6', title: '数值稳定性', sub: '数太大，算出来全是 nan', pic: 'overflow', status: 'done', link: '/02-6-stability' },
-          { tag: '2.7', title: '交叉熵', sub: '用一个数，说清猜得有多差', status: 'todo' },
+          { tag: '2.7', title: '交叉熵', sub: '用一个数，说清猜得有多差', pic: 'loss', status: 'done', link: '/02-7-cross-entropy' },
           { tag: '2.8', title: '动手写 softmax 和交叉熵', sub: '换你来写，当场运行', status: 'todo' }
         ]
       },

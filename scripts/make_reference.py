@@ -353,7 +353,39 @@ with np.errstate(all="ignore"):
         "cherry": float(stable(np.array([146, 846.5, 1635]) / 500)[2]),
     }
 
-out = {"stable": stable26, "softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.7 交叉熵
+ec = json.loads((root / "demos" / "entropy" / "cases.json").read_text(encoding="utf-8"))
+eP, eY = np.array(ec["P"]), np.eye(3)[ec["answers"]]
+elogs = -np.log(eP)
+elosses = (eY * elogs).sum(axis=1)
+new6 = np.array([[531, -1435.5, -570], [83, 1098.5, 2272], [734, 3205.5, 1537], [146, 846.5, 1635], [1133, -1561.5, -332], [860, 3142.5, 1229]])
+truth6, Y6 = np.array([0, 2, 1, 2, 0, 1]), np.eye(3)[[0, 2, 1, 2, 0, 1]]
+
+
+def cross_entropy(P, Y):
+    safe_P = np.clip(P, 1e-12, 1)
+    return -(Y * np.log(safe_P)).sum(axis=1)
+
+
+def model6(scores):
+    prob = np.stack([stable(o) for o in scores / 500])
+    each = cross_entropy(prob, Y6)
+    return {"right": prob[np.arange(6), truth6].tolist(), "losses": each.tolist(), "mean": float(each.mean())}
+
+
+prob6 = np.stack([stable(o) for o in new6 / 500])
+with np.errstate(all="ignore"):
+    sure = np.array([[1.0, 0, 0]])
+    entropy27 = {
+        "logs": elogs.tolist(), "kept": (eY * elogs).tolist(), "losses": elosses.tolist(), "mean": float(elosses.mean()), "Y": eY.astype(int).tolist(),
+        "marks": (-np.log(np.array(ec["marks"]))).tolist(), "models": [model6(new6 - known_b), model6(new6)],
+        "pick": bool(np.allclose(-np.log(prob6[np.arange(6), truth6]), cross_entropy(prob6, Y6))),
+        "quiz": [cross_entropy(np.array(q["P"]), np.eye(3)[q["answers"]]).tolist() for q in ec["quiz"]],
+        "zero": repr(float(-(sure * np.log(sure)).sum())), "clipped": repr(abs(float(cross_entropy(sure, sure)[0]))),
+        "clamped": repr(-max(1e-12, float(np.log(0.3)))),
+    }
+
+out = {"entropy": entropy27, "stable": stable26, "softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

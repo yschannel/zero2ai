@@ -703,3 +703,34 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb:is(.nanguess, .stablequiz) .code2 { margin: 0 0 14px; font-size: clamp(13px, 3.7vw, 16px); overflow-x: auto; }
 .az-chapter .nb.stablequiz .btn { padding-inline: 14px; }
 @media (prefers-reduced-motion: reduce) { .az-chapter .nb .ruler s { transition: none; } }
+
+/* ---------- 2.7 交叉熵 ---------- */
+.az-chapter .nb.judges .still.small { max-width: 130px; margin: 0 auto 12px; }
+.az-chapter .nb.judges .share { max-width: 420px; margin: 12px 0; }
+.az-chapter .nb.curves .plot { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.az-chapter .nb.curves .plot path { fill: none; }
+.az-chapter .nb.curves .plot .axis { stroke: var(--line); stroke-width: 1.5; }
+.az-chapter .nb.curves .plot .line { stroke: var(--dim); stroke-width: 2.5; }
+.az-chapter .nb.curves .plot .drop { stroke: var(--az-answer-bg); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.az-chapter .nb.curves .plot circle { fill: var(--az-answer-bg); }
+.az-chapter .nb.curves .plot text { fill: var(--dim); font: 600 11px var(--mono); }
+.az-chapter .nb.curves .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.az-chapter .nb.curves .tabs .btn { flex: 0 0 auto; padding-inline: 8px; }
+.az-chapter .nb.batches .lossrows { display: grid; grid-template-columns: 44px auto minmax(0, 1fr); gap: 6px 14px; align-items: center; margin: 14px 0; max-width: 460px; }
+.az-chapter .nb.batches .lossrows small { font-size: 13px; color: var(--dim); }
+.az-chapter .nb.batches .lossrows b { font: 700 15px/1 var(--mono); color: var(--az-green); }
+.az-chapter .nb.batches .bar { display: flex; align-items: center; gap: 8px; }
+.az-chapter .nb.batches .bar i { height: 16px; min-width: 2px; background: var(--dim); transition: width 0.5s ease; }
+.az-chapter .nb.batches .bar u { text-decoration: none; font: 700 14px/1 var(--mono); }
+.az-chapter .nb.entropyquiz .lossquiz { display: grid; gap: 8px; max-width: 420px; margin-bottom: 8px; }
+.az-chapter .nb.entropyquiz :is(.headrow, .pickrow span) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 3.2em; gap: 6px; }
+.az-chapter .nb.entropyquiz .headrow { padding: 0 10px; }
+.az-chapter .nb.entropyquiz .headrow small { text-align: center; font-size: 13px; color: var(--dim); }
+.az-chapter .nb.entropyquiz .pickrow { padding: 8px; border: 2px solid var(--line); border-radius: 10px; text-align: left; }
+.az-chapter .nb.entropyquiz .pickrow:not(:disabled):hover { border-color: var(--on); }
+.az-chapter .nb.entropyquiz .pickrow small { display: block; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+.az-chapter .nb.entropyquiz .pickrow :is(b, em) { padding: 8px 0; border-radius: 4px; background: var(--cell); color: var(--az-green); font: 700 15px/1.2 var(--mono); text-align: center; }
+.az-chapter .nb.entropyquiz .pickrow em { background: none; color: var(--vp-c-text-1); }
+.az-chapter .nb.entropyquiz .pickrow .best { background: var(--az-answer-bg); color: var(--az-answer-fg); }
+.az-chapter .nb.entropyquiz .pickrow.right { border-color: var(--az-ok-bd); }
+.az-chapter .nb.entropyquiz .pickrow.wrong { border-color: var(--az-bad-bd); }
