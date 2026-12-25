@@ -3,6 +3,7 @@
 用法：python scripts/make_reference.py
 """
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -175,12 +176,17 @@ for s1, s2 in pairs:
         r, ok = None, False
     broadcast_cases.append({"a": list(s1), "b": list(s2), "ok": ok, "result": r})
 
-# 1.7 动手练习：每道测试的正确结果，页面和检查都用它
+# 1.7 和 2.8 动手练习：每道测试的正确结果，页面和检查都用它
 practice_dir = root / "demos" / "practice"
 practice = json.loads((practice_dir / "cases.json").read_text(encoding="utf-8"))
 want = {}
 for t in practice["tasks"]:
     outs = [np.asarray(eval(t["answer"], {"np": np, t["arg"]: np.array(practice["x"] if c["input"] == "x" else c["input"])})) for c in t["tests"]]
+    want[t["name"]] = [{"shape": list(v.shape), "value": v.tolist()} for v in outs]
+for t in json.loads((practice_dir / "softmax.json").read_text(encoding="utf-8"))["tasks"]:
+    scope = {"np": np, "math": math}
+    exec(f"def f({', '.join(t['args'])}):\n    " + "\n    ".join(t["answer"]), scope)
+    outs = [np.asarray(scope["f"](*map(np.array, c["inputs"]))) for c in t["tests"] if "inputs" in c]
     want[t["name"]] = [{"shape": list(v.shape), "value": v.tolist()} for v in outs]
 (practice_dir / "want.json").write_text(json.dumps(want, ensure_ascii=False) + "\n", encoding="utf-8")
 

@@ -23,7 +23,7 @@ npm run docs:build   # 构建，结束前必须跑通
 - 第 2 章起也按页分目录：2.1 是 `demos/nearest/`，题目在它自己的 `cases.json`，苹果和樱桃在 `fruits.json`（22×24，和香蕉一样大）。四格小图用 `.four` 和 `pixel/math.js` 的 `px`，底色就是亮度。2.2 是 `demos/pairs/`，测速的数字来自 Kagami 电脑上的实测，不要随手改。
 - 连续变换的动画用 `demos/pairs/dom.js` 的 `film`：`math.js` 给出每个格子在每一步的位置，它负责播放、一步步走和拖进度条。2.3（`demos/matmul/`）也用它，`@` 统一画成“行在左下、列在右上、交叉处是结果”，紫色框一行，蓝色框一列。2.4（`demos/linear/`）也用它；参数（权重和偏置）画成紫色的空心格子，和图里的格子分开。2.5（`demos/softmax/`）也用它；概率统一画成一整条，按比例分段（`.share`），最大的一段是黄色。2.6 是 `demos/stable/`，“装不装得下”统一画成一把尺子（`.ruler`），左边是 0，右边是 inf。2.7 是 `demos/entropy/`，6 张新图的得分统一用 2.4 的结果除以 500。
 - 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
-- `demos/practice/`（1.7）：读者手写代码，在浏览器里用 Pyodide 跑真的 NumPy。`worker.mjs` 在后台线程里跑，`check.py` 负责对答案，`math.js` 的 `why()` 把报错翻成一句人话。Python 的文件由 `scripts/copy-python.mjs` 从 npm 包和 `vendor/python/` 复制到 `docs/public/py/`（不进仓库）。测试用同一份 `check.py`，加题要补上“写错会怎样”的用例。
+- `demos/practice/`（1.7 和 2.8，题目分别在 `cases.json` 和 `softmax.json`）：读者手写代码，在浏览器里用 Pyodide 跑真的 NumPy。`worker.mjs` 在后台线程里跑，`check.py` 负责对答案，`math.js` 的 `why()` 把报错翻成一句人话。Python 的文件由 `scripts/copy-python.mjs` 从 npm 包和 `vendor/python/` 复制到 `docs/public/py/`（不进仓库）。测试用同一份 `check.py`，加题要补上“写错会怎样”的用例。
 - 往回翻：`theme/lookback.js` 和 `Lookback.vue` 会记下读者从哪一段离开，屏幕底下给一个“回到 1.7 刚才的位置”。正文里提到前面讲过的内容，要链接到那一小节（`/01-3-masking#自己列一张单子`），不要只写“1.3 说过”；改了小节标题，测试会提醒哪些链接断了。
 - 一章的附录写在 `roadmap.js` 的 `extra` 里，不算读者进度。
 - 新 demo 的样式要限定在自己的范围里（`.nb.workshop .xxx`），不要直接写 `.nb .row` 或 `#note` 这种通用的名字，会改到别的图。

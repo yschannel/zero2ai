@@ -444,6 +444,8 @@ a.az-sub:hover b { color: var(--vp-c-brand-1); }
 .az-chapter .nb :is(.io, .test) .plain, .az-chapter .nb.sorts .plain { padding: 0; }
 .az-chapter .nb :is(.io, .test) .plain { flex-wrap: wrap; }
 .az-chapter .nb :is(.io, .test) :is(.bk, .plain) span { width: 40px; height: 34px; font-size: 15px; }
+.az-chapter .nb.digits3 :is(.io, .test) :is(.bk, .plain) span { width: 54px; }
+.az-chapter .nb.digits3 .test code { white-space: normal; overflow-wrap: anywhere; }
 .az-chapter .nb .plain .wideone { width: auto !important; padding: 0 12px; color: var(--dim); }
 .az-chapter .vp-doc .nb pre { margin: 0; background: none; overflow-x: auto; }
 .az-chapter .nb pre.fn { font: 600 clamp(13px, 3.7vw, 17px)/1.8 var(--mono); color: var(--vp-c-text-1); white-space: pre; }

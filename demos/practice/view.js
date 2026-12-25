@@ -1,17 +1,23 @@
-// 1.7 动手练习：自己写代码，在浏览器里用真的 NumPy 跑测试。在页面里写 <Demo name="practice/workshop" />。
+// 1.7 和 2.8 动手练习：自己写代码，在浏览器里用真的 NumPy 跑测试。在页面里写 <Demo name="practice/workshop" />、<Demo name="practice/losses" />。
 import { book, esc, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
-import { TASKS, bundle, passed, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, bundle, passed, solution, starter, why } from './math.js';
 import { localLink, tr } from '../i18n/index.js';
 
-const num = (v) => (typeof v === 'number' ? String(+v.toFixed(1)).replace('-', '−') : v === true ? 'True' : v === false ? 'False' : esc(v));
+let digits = 1; // 小数留几位，每套题自己定
+const num = (v) => (typeof v === 'number' ? String(+v.toFixed(digits)).replace('-', '−') : v === true ? 'True' : v === false ? 'False' : esc(v));
 const shapeText = (r) => (r.shape.length ? formatShape(r.shape) : tr`一个数`);
 /** 一个结果画成什么样：一个数、一排数、一张表 */
 const picture = (v, cls) => (!Array.isArray(v) ? `<div class="plain"><span class="${cls}">${num(v)}</span></div>`
   : !Array.isArray(v[0]) ? `<div class="plain">${v.map((n) => `<span class="${cls}">${num(n)}</span>`).join('')}</div>`
     : Array.isArray(v[0][0]) ? v.map((t) => picture(t, cls)).join('') : book(v, () => cls, num));
 const shapeOf = (v) => (Array.isArray(v[0]) ? [v.length, v[0].length] : [v.length]);
-const KEYS = ['(', ')', '[', ']', ':', ',', '.', '=', '>', '%', '-', 'axis='];
+const code = (v) => esc(JSON.stringify(v).replaceAll(',', ', '));
+/** 两套题。句子写成函数，等显示时才翻译 */
+const SETS = {
+  basic: { tasks: TASKS, key: 'zero2ai:practice', digits: 1, keys: ['(', ')', '[', ']', ':', ',', '.', '=', '>', '%', '-', 'axis='], copy: () => tr`复制我写的六个函数`, all: () => tr`六个都是你自己写出来的！` },
+  loss: { tasks: TASKS2, key: 'zero2ai:practice2', digits: 3, keys: ['(', ')', '=', ',', '.', ':', '-', '*', '/', '_', 'np.', 'axis='], copy: () => tr`复制我写的四个函数`, all: () => tr`四个都是你自己写出来的！` }
+};
 const LIMIT = 8000; // 一次最多跑 8 秒
 
 // ---------- 后台的 Python：第一次用到才下载。读者翻去别的页再回来，还是同一个，不用重新等 ----------
@@ -38,11 +44,11 @@ function python() {
   return {
     start,
     get state() { return state; },
-    run(task, code, done) {
+    run(task, code, other, done) {
       start();
       if (!worker) return;
       wait = { done };
-      worker.postMessage({ code, name: task.name, tests: task.tests });
+      worker.postMessage({ code, name: task.name, tests: task.tests, loop: task.loop, against: task.against, other });
       clock();
     },
     /** 换一个界面来听消息；没有界面时传空，正在跑的结果就不要了 */
@@ -52,11 +58,12 @@ function python() {
 let shared = null;
 
 // 写过的代码记在读者自己的浏览器里，刷新不会丢
-const KEY = 'zero2ai:practice';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
-const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* 存不了就算了 */ } };
+const load = (key) => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
+const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* 存不了就算了 */ } };
 
-function workshop(root) {
+function workshop(root, set) {
+  const { tasks: TASKS, key: KEY, keys: KEYS } = set;
+  digits = set.digits;
   const $ = setup(root, `<div class="pips" id="pips"></div>
     <p class="todo" id="ask"></p>
     <div class="io" id="io"></div>
@@ -67,13 +74,13 @@ function workshop(root) {
     <p class="note" id="state" aria-live="polite"></p>
     <div class="tests" id="tests" aria-live="polite"></div>
     <p class="note" id="note" aria-live="polite"></p>
-    <div class="acts"><button class="act" id="next" type="button">${tr`下一个`}</button><button class="btn" id="copy" type="button">${tr`复制我写的六个函数`}</button></div>`, 'workshop');
-  const old = load(), box = $('code');
+    <div class="acts"><button class="act" id="next" type="button">${tr`下一个`}</button><button class="btn" id="copy" type="button">${set.copy()}</button></div>`, 'workshop', `digits${set.digits}`);
+  const old = load(KEY), box = $('code');
   const codes = TASKS.map((t) => old[t.name]?.code ?? starter(t)), won = TASKS.map((t) => Boolean(old[t.name]?.won));
   const tips = TASKS.map(() => 0), results = TASKS.map(() => null);
   let q = Math.max(0, TASKS.findIndex((t) => t.name === old.at)), busy = false;
   if (!old.at) q = Math.max(0, won.indexOf(false));
-  const keep = () => save({ ...Object.fromEntries(TASKS.map((t, i) => [t.name, { code: codes[i], won: won[i] }])), at: TASKS[q].name });
+  const keep = () => save(KEY, { ...Object.fromEntries(TASKS.map((t, i) => [t.name, { code: codes[i], won: won[i] }])), at: TASKS[q].name });
 
   const py = (shared ??= python());
   const heard = (s, k) => {
@@ -109,14 +116,14 @@ function workshop(root) {
     const said = (e) => `<span class="errline">${esc(e.error)}${e.line ? tr`（第 ${e.line} 行）` : ''}</span>`;
     const got = (x) => (x.error ? said(x) : x.none ? '<span class="errline">None</span>' : x.method || x.text ? `<span class="errline">${esc(x.method || x.text)}</span>` : `${x.value == null ? '' : picture(x.value, 'mine')}<small>${shapeText(x)}</small>`);
     $('tests').innerHTML = !r || r.slow ? '' : r.error ? `<p>${said(r)}</p>` : (r.tests ?? []).map((x, i) => {
-      const { say, input, want } = t.tests[i];
-      return `<div class="test ${x.ok ? 'ok' : 'no'}"><p><b>${x.ok ? '✓' : '✗'}</b> ${tr(say)}${i ? `&emsp;<code>${esc(JSON.stringify(input).replaceAll(',', ', '))}</code>` : ''}</p>${x.ok ? '' : `<dl><dt>${tr`你的`}</dt><dd>${got(x)}</dd><dt>${tr`应该是`}</dt><dd>${picture(want.value, 'hit')}<small>${shapeText(want)}</small></dd></dl>`}</div>`;
+      const { say, inputs, want = x.want } = t.tests[i], given = x.input ? `<code>o = ${code(x.input)}</code>` : i && inputs ? inputs.map((v, k) => `<code>${inputs.length > 1 ? `${t.args[k]} = ` : ''}${code(v)}</code>`).join(' ') : '';
+      return `<div class="test ${x.ok ? 'ok' : 'no'}"><p><b>${x.ok ? '✓' : '✗'}</b> ${tr(say)}${given ? `&emsp;${given}` : ''}</p>${x.ok ? '' : !want ? `<p>${got(x)}</p>` : `<dl><dt>${tr`你的`}</dt><dd>${got(x)}</dd><dt>${tr`应该是`}</dt><dd>${picture(want.value, 'hit')}<small>${shapeText(want)}</small></dd></dl>`}</div>`;
     }).join('') + (r.printed ? `<div class="test"><p>${tr`你 print 的`}</p><pre class="fn">${esc(r.printed)}</pre></div>` : '');
     $('note').className = `note ${ok ? 'good' : 'bad'}`;
-    $('note').textContent = !r ? '' : r.slow ? tr`跑了 8 秒还没完，我把它停了。是不是写了个停不下来的循环？` : !ok ? why(t, r) : won.every(Boolean) ? tr`六个都是你自己写出来的！` : tr`两道测试都过了！`;
+    $('note').textContent = !r ? '' : r.slow ? tr`跑了 8 秒还没完，我把它停了。是不是写了个停不下来的循环？` : !ok ? why(t, r) : won.every(Boolean) ? set.all() : tr`测试都过了！`;
     $('next').hidden = !ok || won.every(Boolean);
     $('copy').hidden = !won.every(Boolean);
-    $('copy').textContent = tr`复制我写的六个函数`;
+    $('copy').textContent = set.copy();
   }
   function tip() {
     $('tip').innerHTML = tips[q] ? `<p>${esc(tr(TASKS[q].hint))} <a href="${url(TASKS[q].see.link)}">${tr`回 ${TASKS[q].see.tag} 看看`}</a></p>${tips[q] > 1 ? `<pre class="fn">${esc(solution(TASKS[q]))}</pre><p>${tr`看懂以后，自己敲一遍。写法不止这一种，能过就行。`}</p>` : ''}` : '';
@@ -130,10 +137,10 @@ function workshop(root) {
     });
   }
   function draw() {
-    const t = TASKS[q], { input, want } = t.tests[0];
+    const t = TASKS[q], { inputs, want } = t.tests[0];
     marks();
     $('ask').textContent = tr(t.ask);
-    $('io').innerHTML = `<figure><figcaption>${tr`给你 ${t.arg}`} <b>${formatShape(shapeOf(input))}</b></figcaption>${picture(input, '')}</figure><figure><figcaption>${tr`要得到`} <b>${shapeText(want)}</b></figcaption>${picture(want.value, 'hit')}</figure>`;
+    $('io').innerHTML = `${inputs.map((v, k) => `<figure><figcaption>${tr`给你 ${t.args[k]}`} <b>${formatShape(shapeOf(v))}</b></figcaption>${picture(v, '')}</figure>`).join('')}<figure><figcaption>${tr`要得到`} <b>${shapeText(want)}</b></figcaption>${picture(want.value, 'hit')}</figure>`;
     box.value = codes[q];
     box.setAttribute('aria-label', tr`写 ${t.name} 的代码`);
     box.setSelectionRange(box.value.length, box.value.length);
@@ -158,7 +165,9 @@ function workshop(root) {
     results[at] = null;
     show();
     buttons();
-    py.run(TASKS[at], codes[at], (r) => {
+    // 要对照的那一题，自己写的过了就用自己的，没过先用答案的
+    const rival = TASKS.findIndex((t) => t.name === TASKS[at].against);
+    py.run(TASKS[at], codes[at], rival < 0 ? '' : won[rival] ? codes[rival] : solution(TASKS[rival]), (r) => {
       busy = false;
       results[at] = r;
       if (passed(r)) won[at] = true;
@@ -183,4 +192,4 @@ function workshop(root) {
   return () => py.listen(null);
 }
 
-export const mounts = { workshop };
+export const mounts = { workshop: (root) => workshop(root, SETS.basic), losses: (root) => workshop(root, SETS.loss) };

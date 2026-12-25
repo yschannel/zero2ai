@@ -72,6 +72,10 @@ export function thumb(name) {
     const near = [[9, 3, 2], [2, 3, 9], [3, 9, 2], [9, 2, 3]]; // 每一层里最近的那格最亮
     return `<svg viewBox="-0.2 -0.2 3.3 4.3" aria-hidden="true">${near.flatMap((row, y) => row.map((n, x) => `<rect x="${x}" y="${y}" width="0.88" height="0.88" rx="0.12" fill="${cellColor(n)}"/>`)).join('')}</svg>`;
   }
+  if (name === 'code') {
+    // 几行缩进的代码，最后一行是 return
+    return `<svg viewBox="0 0 10 10" aria-hidden="true">${[[0.6, 1.2, 6, 5], [1.8, 3.4, 5, 3], [1.8, 5.6, 6.4, 3], [1.8, 7.8, 4.2, 9]].map(([x, y, w, n]) => `<rect x="${x}" y="${y}" width="${w}" height="1.1" rx="0.3" fill="${cellColor(n)}"/>`).join('')}</svg>`;
+  }
   if (name === 'loss') {
     // 负对数那条曲线：左边陡，右边贴着 0
     const line = Array.from({ length: 40 }, (_, k) => { const p = 0.02 + (k / 39) * 0.98; return `${k ? 'L' : 'M'}${(0.6 + p * 9).toFixed(2)} ${(9.2 + Math.log(p) * 2.2).toFixed(2)}`; }).join('');

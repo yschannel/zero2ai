@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.6 Numerical stability
   link: /en/02-6-stability
-next: false
+next:
+  text: 2.8 Write softmax and cross-entropy yourself
+  link: /en/02-8-practice
 ---
 
 <p class="az-kicker">2.7</p>

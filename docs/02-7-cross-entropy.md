@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.6 数值稳定性
   link: /02-6-stability
-next: false
+next:
+  text: 2.8 动手写 softmax 和交叉熵
+  link: /02-8-practice
 ---
 
 <p class="az-kicker">2.7</p>

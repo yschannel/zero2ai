@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.6 数値安定性
   link: /ja/02-6-stability
-next: false
+next:
+  text: 2.8 softmax と交差エントロピーを書いてみる
+  link: /ja/02-8-practice
 ---
 
 <p class="az-kicker">2.7</p>

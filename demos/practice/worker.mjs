@@ -37,7 +37,7 @@ async function start() {
 
 const ready = start();
 ready.then(() => postMessage({ ready: true }), (e) => postMessage({ failed: String(e) }));
-onmessage = async ({ data: { id, code, name, tests } }) => {
+onmessage = async ({ data: { id, code, name, tests, loop, against, other } }) => {
   const check = await ready;
-  postMessage({ id, result: JSON.parse(check(code, name, JSON.stringify(tests))) });
+  postMessage({ id, result: JSON.parse(check(code, name, JSON.stringify(tests), Boolean(loop), against ?? '', other ?? '')) });
 };

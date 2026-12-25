@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { TASKS, bundle, passed, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, bundle, passed, solution, starter, why } from './math.js';
 
-let run;
+let run, run2;
 beforeAll(async () => {
   const at = (p) => fileURLToPath(new URL(`../../${p}/`, import.meta.url));
   const py = await loadPyodide({ indexURL: at('node_modules/pyodide'), packageBaseUrl: at('vendor/python'), packageCacheDir: at('vendor/python') });
@@ -15,6 +15,12 @@ beforeAll(async () => {
   run = (name, body) => {
     const t = TASKS.find((x) => x.name === name);
     const r = JSON.parse(check(body.startsWith('def') ? body : starter(t) + body, name, JSON.stringify(t.tests)));
+    return { ok: passed(r), oks: r.tests?.map((x) => x.ok), say: passed(r) ? '' : why(t, r), r };
+  };
+  // 2.8：body 是函数里的几行，用 ; 隔开；要缩进的整段写
+  run2 = (name, body, other = solution(TASKS2[0])) => {
+    const t = TASKS2.find((x) => x.name === name);
+    const r = JSON.parse(check(body.startsWith('def') ? body : starter(t) + body.split('; ').join('\n    '), name, JSON.stringify(t.tests), Boolean(t.loop), t.against ?? '', other));
     return { ok: passed(r), oks: r.tests?.map((x) => x.ok), say: passed(r) ? '' : why(t, r), r };
   };
 }, 60000);
@@ -68,3 +74,53 @@ it('奇怪的返回值不会把检查弄坏', () => {
 });
 it('只测一层，会放过忘写 axis 的错', () => expect(run('center_rows', 'x - x.mean()').oks).toEqual([false, true]));
 it('复制走的是六个函数', () => expect(bundle(TASKS.map(solution)).match(/def /g).length).toBe(6));
+
+describe('2.8：softmax 和交叉熵', () => {
+  it('四个答案都能过', () => TASKS2.forEach((t) => expect([t.name, run2(t.name, solution(t)).ok, run2(t.name, solution(t)).say]).toEqual([t.name, true, ''])));
+  it('别的正确写法也能过', () => {
+    for (const [name, body] of [
+      ['softmax', 'z = np.exp(o - np.max(o)); return z / np.sum(z)'],
+      ['softmax_rows', 'm = O.max(axis=1)[:, None]; e = np.exp(O - m); return e / e.sum(axis=1)[:, None]'],
+      ['softmax_rows', 'def softmax_rows(O):\n    out = []\n    for o in O:\n        e = np.exp(o - o.max())\n        out.append(e / e.sum())\n    return np.array(out)'],
+      ['cross_entropy', 'p = P[np.arange(len(P)), Y.argmax(axis=1)]; return -np.log(np.clip(p, 1e-12, 1)).mean()'],
+      ['cross_entropy', 'def cross_entropy(P, Y):\n    total = 0\n    for p, y in zip(P, Y):\n        for a, b in zip(p, y):\n            if b == 1:\n                total -= math.log(max(a, 1e-12))\n    return total / len(P)'],
+      ['softmax_loop', 'm = max(o); e = [math.exp(v - m) for v in o]; return [v / sum(e) for v in e]'],
+      ['softmax_loop', 'def softmax_loop(o):\n    m = o[0]\n    for v in o:\n        if v > m:\n            m = v\n    total = 0.0\n    for v in o:\n        total += math.exp(v - m)\n    out = []\n    for v in o:\n        out.append(math.exp(v - m) / total)\n    return np.array(out)']
+    ]) expect([body, run2(name, body).ok]).toEqual([body, true]);
+  });
+  it.each([
+    ['softmax', 'e = np.exp(o); return e / e.sum()', '溢出'],
+    ['softmax', 'e = np.exp(o - o.min()); return e / e.sum()', '先减掉最大的'],
+    ['softmax', 'shifted = o - o.max(); return np.exp(shifted)', '数不对'],
+    ['softmax', 'e = np.exp(o - o.max()); e / e.sum()', '要写 return'],
+    ['softmax', 'e = np.exp(o - o.max); return e / e.sum()', ''],
+    ['softmax_rows', 'm = O.max(axis=1); e = np.exp(O - m); return e / e.sum(axis=1)', '铺不开'],
+    ['softmax_rows', 'e = np.exp(O - O.max()); return e / e.sum(axis=1, keepdims=True)', '整张表'],
+    ['softmax_rows', 'e = np.exp(O - O.max(axis=1, keepdims=True)); return e / e.sum()', '每一层加起来是不是 1'],
+    ['softmax_rows', 'e = np.exp(O - O.max(axis=0, keepdims=True)); return e / e.sum(axis=0, keepdims=True)', '每一层加起来是不是 1'],
+    ['cross_entropy', 'return -(Y * np.log(P)).sum(axis=1).mean()', 'P 里有 0'],
+    ['cross_entropy', 'return -(Y * np.log(np.clip(P, 1e-12, 1))).sum(axis=1)', '还要求平均'],
+    ['cross_entropy', 'return (Y * np.log(np.clip(P, 1e-12, 1))).sum(axis=1).mean()', '少了一个负号'],
+    ['cross_entropy', 'return -(Y * np.log(np.clip(P, 1e-12, 1))).sum()', '求的是和'],
+    ['cross_entropy', 'P[P == 0] = 1e-12; return -(Y * np.log(P)).sum(axis=1).mean()', '自己也被改了'],
+    ['softmax_loop', 'e = np.exp(o - o.max()); return e / e.sum()', '用循环写'],
+    ['softmax_loop', 'e = [math.exp(v) for v in o]; return [v / sum(e) for v in e]', '装不下'],
+    ['softmax_loop', 'e = [math.exp(o) for v in o]; return e', '一次只算一个数'],
+    ['softmax_loop', 'm = max(o); e = [math.exp(v - m) for v in o]; return [round(v / sum(e), 3) for v in e]', '']
+  ])('写错的 %s：%s', (name, body, part) => {
+    const got = run2(name, body);
+    expect([got.ok, got.say.length > 0]).toEqual([false, true]);
+    expect(got.say).toContain(part);
+  });
+  it('正方形忘了 keepdims 不报错，但第二道拦得住', () => {
+    const got = run2('softmax_rows', 'def softmax_rows(O):\n    if O.shape[0] == O.shape[1]:\n        e = np.exp(O - O.max(axis=1))\n        return e / e.sum(axis=1)\n    e = np.exp(O - O.max(axis=1, keepdims=True))\n    return e / e.sum(axis=1, keepdims=True)');
+    expect([got.oks, got.r.tests[1].error]).toEqual([[true, false], undefined]);
+  });
+  it('随机对照：你的 softmax 写错了，循环版会揪出来，并给出是哪一组', () => {
+    const got = run2('softmax_loop', solution(TASKS2[3]), 'def softmax(o):\n    return np.full(len(o), 1 / len(o))');
+    expect(got.oks).toEqual([true, true, false]);
+    expect(got.say).toContain('对不上');
+    expect(got.r.tests[2].input.length).toBeGreaterThan(1);
+  });
+  it('合起来的文件带上 math', () => { const f = bundle(TASKS2.map(solution)); expect([f.match(/def /g).length, f.startsWith('import math\n\nimport numpy as np')]).toEqual([4, true]); });
+});

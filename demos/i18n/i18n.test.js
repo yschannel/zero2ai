@@ -5,6 +5,7 @@ import { parseAst } from 'rollup/parseAst';
 import { createMarkdownRenderer } from 'vitepress';
 import { describe, expect, it } from 'vitest';
 import cases from '../practice/cases.json';
+import chapter2 from '../practice/softmax.json';
 import { linkIn, localRoadmap, originalOf } from '../../docs/.vitepress/theme/locales.js';
 import ui from '../../docs/.vitepress/theme/locales.json';
 import { roadmap, statusLabel } from '../../docs/.vitepress/theme/roadmap.js';
@@ -41,7 +42,7 @@ const demoFiles = readdirSync(new URL('demos/', root)).filter((d) => !unused.inc
 
 describe('互动图的对照表', () => {
   const found = demoFiles.map((f) => [f, chineseIn(read(f))]);
-  const keys = new Set([...found.flatMap(([, r]) => r.keys), ...cases.tasks.flatMap((t) => [t.ask, t.hint, ...t.tests.map((x) => x.say)])]);
+  const keys = new Set([...found.flatMap(([, r]) => r.keys), ...[...cases.tasks, ...chapter2.tasks].flatMap((t) => [t.ask, t.hint, ...t.tests.map((x) => x.say)])]);
   it('没有忘了包 tr 的中文', () => expect(found.flatMap(([f, r]) => r.loose.map((s) => `${f}: ${s}`))).toEqual([]));
   it.each([['en', en], ['ja', ja]])('%s：每一句都有译文，没有用不到的', (_, dict) => {
     expect([...keys].filter((k) => !dict[k])).toEqual([]);
