@@ -278,7 +278,19 @@ matmul23 = {
     "clipped": np.maximum(np.array([-1.8e-12, 0, 4]), 0).tolist(),
 }
 
-out = {"matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# 2.4 线性层
+lc = json.loads((root / "demos" / "linear" / "cases.json").read_text(encoding="utf-8"))
+lx, lW, lb = np.array(lc["x"]), np.array(lc["W"]), -mxx / 2
+rng = np.random.default_rng(0)
+many = rng.integers(0, 10, size=(200, known.shape[1]))  # 随便 200 张图，看两种办法选出来的是不是同一个
+known_b = -(known ** 2).sum(axis=1) / 2
+linear24 = {
+    "products": (lW * lx).tolist(), "scores": (lW @ lx).tolist(), "b": lb.tolist(), "O": (pQ @ nX.T + lb).tolist(),
+    "quiz": [(np.array(q["W"]) @ np.array(q["x"]) + np.array(q["b"])).tolist() for q in lc["quiz"]], "fruitB": known_b.tolist(),
+    "same": bool(((many @ known.T + known_b).argmax(axis=1) == np.stack([dist(known, m) for m in many]).argmin(axis=1)).all()),
+}
+
+out = {"linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

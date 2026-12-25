@@ -72,6 +72,11 @@ export function thumb(name) {
     const near = [[9, 3, 2], [2, 3, 9], [3, 9, 2], [9, 2, 3]]; // 每一层里最近的那格最亮
     return `<svg viewBox="-0.2 -0.2 3.3 4.3" aria-hidden="true">${near.flatMap((row, y) => row.map((n, x) => `<rect x="${x}" y="${y}" width="0.88" height="0.88" rx="0.12" fill="${cellColor(n)}"/>`)).join('')}</svg>`;
   }
+  if (name === 'weight') {
+    // 有的格子加分，有的扣分
+    const sign = [1, 0, -1, 0, 1, 0, -1, 0, 1];
+    return `<svg viewBox="-0.1 -0.1 3.1 3.1" aria-hidden="true">${sign.map((s, k) => { const x = k % 3, y = Math.floor(k / 3); return `<rect x="${x}" y="${y}" width="0.9" height="0.9" rx="0.12" fill="${cellColor(s > 0 ? 9 : s < 0 ? 3 : 1)}"/>${s ? `<path d="M${x + 0.22} ${y + 0.45}h0.46${s > 0 ? `M${x + 0.45} ${y + 0.22}v0.46` : ''}" stroke="${s > 0 ? '#14120C' : '#FFF'}" stroke-width="0.13"/>` : ''}`; }).join('')}</svg>`;
+  }
   if (name === 'grid') {
     // 一行碰一列，交叉的地方就是结果
     const box = (x, y, n) => `<rect x="${x}" y="${y}" width="0.86" height="0.86" rx="0.12" fill="${cellColor(n)}"/>`;

@@ -10,7 +10,9 @@ goals:
 prev:
   text: 2.2 距離行列
   link: /ja/02-2-distance-matrix
-next: false
+next:
+  text: 2.4 線形層
+  link: /ja/02-4-linear
 ---
 
 <p class="az-kicker">2.3</p>

@@ -81,7 +81,7 @@ export function film(root, scene, steps) {
       if (it.text) return `<span class="is-name" style="width:${it.w}px;height:${it.h}px"><b>${it.text}</b></span>`;
       if (it.kind === 'frame' || it.kind === 'slot') return `<span class="is-${it.kind} ${it.cls ?? ''}" style="width:${it.w}px;height:${it.h}px;z-index:${it.kind === 'frame' ? 4 : 0}"><b></b></span>`;
       if (it.name) return `<span class="is-name" style="width:${it.w}px;height:${it.h}px"><b>${tr`第 ${it.v} 张：${`${it.name}[${it.v}]`}`}</b></span>`;
-      return `<span class="is-${it.kind}" style="width:${it.w}px;height:${it.h}px;z-index:${it.tag ? 3 : it.top ? 2 : 1}${look}"><b>${String(it.v).replace('-', '−')}${tag}</b></span>`;
+      return `<span class="is-${it.kind} ${it.cls ?? ''}" style="width:${it.w}px;height:${it.h}px;z-index:${it.tag ? 3 : it.top ? 2 : 1}${look}"><b>${String(it.v).replace('-', '−')}${tag}</b></span>`;
     }).join('');
     els = [...stage.children];
     draw();
