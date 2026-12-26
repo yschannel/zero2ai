@@ -1,0 +1,61 @@
+"""第 4、5 章的参考答案：似然、高斯、先验、线性回归、逻辑回归。由 make_reference.py 调用。"""
+import json
+
+import numpy as np
+
+
+def chapter45(root):
+    read = lambda p: json.loads((root / "demos" / p / "cases.json").read_text(encoding="utf-8"))
+    # 4.1、4.2
+    table = [[c * p**k * (1 - p) ** (3 - k) for k, c in enumerate((1, 3, 3, 1))] for p in np.round(np.arange(1, 10) / 10, 1)]
+    with np.errstate(all="ignore"):
+        zero = repr(float(0 * np.log(np.float64(0.0)) + 5 * np.log(np.float64(1.0))))
+    # 4.3
+    x = np.array(read("gauss")["lengths"])
+    dens = lambda v, m, s: np.exp(-((v - m) ** 2) / (2 * s * s)) / (s * np.sqrt(2 * np.pi))
+    r = np.random.default_rng(0).normal(0, 2, (20000, 5))
+    gauss = {"mu": x.mean(), "var": np.var(x), "best": np.log(dens(x, x.mean(), x.std())).sum(), "off": np.log(dens(x, 22, 0.9)).sum(), "bias": r.var(axis=1).mean(), "fair": r.var(axis=1, ddof=1).mean()}
+    # 5.1 到 5.3
+    c = read("linreg")
+    X, y, km = (np.array(c[k], dtype=float) for k in ("x", "y", "km"))
+    A = np.column_stack([X, np.ones(len(X))])
+    w = np.linalg.solve(A.T @ A, A.T @ y)
+    mse, grad = lambda w: ((A @ w - y) ** 2).mean(), lambda w: 2 / len(y) * A.T @ (A @ w - y)
+    H = 2 / len(y) * A.T @ A
+    runs = {}
+    for lr in (0.004, 0.05, 0.093, 0.105):
+        v = np.zeros(2)
+        for _ in range(100):
+            v = v - lr * grad(v)
+        runs[str(lr)] = mse(v)
+    linreg = {"best": w.tolist(), "floor": mse(w), "nobias": float(X @ y / (X @ X)), "nobiasMse": float(((X * (X @ y / (X @ X)) - y) ** 2).mean()), "grad": grad(np.array([1.5, 10.0])).tolist(), "steep": sorted(np.linalg.eigvalsh(H).tolist(), reverse=True), "runs": runs}
+    # 5.4：距离从公里换成米，要多少步才能把离谷底的距离缩到 1/100
+    cost = y + 1.5 * km
+    cost = cost - cost.mean()
+
+    def steps(F, cap=10**8):
+        B = 2 / len(y) * F.T @ F
+        lam, V = np.linalg.eigh(B)
+        best = np.linalg.solve(B, 2 / len(y) * F.T @ cost)
+        q, d = 1 - 1.8 / lam.max() * lam, V.T @ -best
+        ok = lambda n: np.linalg.norm(d * q**n) <= np.linalg.norm(best) / 100
+        hi = 1
+        while not ok(hi) and hi < cap:
+            hi *= 2
+        lo = hi // 2
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            lo, hi = (lo, mid) if ok(mid) else (mid, hi)
+        return hi
+
+    mid = lambda a: a - a.mean()
+    scale = {str(k): steps(np.column_stack([mid(X), mid(km) * k])) for k in (1, 2, 5, 10, 1000)}
+    scale["tidy"] = steps(np.column_stack([mid(X) / X.std(), mid(km) / km.std()]))
+    # 5.5
+    P = np.array(read("logistic")["points"], dtype=float)
+    F, t, v = np.column_stack([P[:, :2], np.ones(len(P))]), P[:, 2], np.zeros(3)
+    for _ in range(600):
+        v = v - 0.5 / len(P) * F.T @ (1 / (1 + np.exp(-F @ v)) - t)
+    q = 1 / (1 + np.exp(-F @ v))
+    logistic = {"w": v.tolist(), "loss": float(-(t * np.log(q) + (1 - t) * np.log(1 - q)).mean()), "accuracy": float(((q >= 0.5) == (t == 1)).mean())}
+    return json.loads(json.dumps({"table": table, "zero": zero, "gauss": gauss, "linreg": linreg, "scale": scale, "logistic": logistic}, default=float))

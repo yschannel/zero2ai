@@ -1,0 +1,8 @@
+{
+  "tasks": [
+    {"name": "log_likelihood", "args": ["p", "x"], "ask": "x 是抛硬币的结果，算 p 的对数似然", "answer": ["k = x.sum()", "n = len(x)", "return k * np.log(p) + (n - k) * np.log(1 - p)"], "hint": "x 里 1 是正面，加起来就是正面的次数 k。k 个 log p，加上 n − k 个 log(1 − p)。", "see": {"tag": "4.2", "link": "/04-2-mle#取对数"}, "tests": [{"say": "上面的 p 和 x", "inputs": [0.5, [1, 1, 0]]}, {"say": "一次给三个 p，一起打分", "inputs": [[0.2, 0.5, 0.7], [1, 0, 1, 1]]}]},
+    {"name": "best_p", "args": ["values", "grid"], "ask": "grid 是候选的 p，values 是它们的得分，挑出得分最高的那个 p", "answer": ["return grid[np.argmax(values)]"], "hint": "先在 values 里找最大的在第几个，再到 grid 里取那一个。", "see": {"tag": "4.2", "link": "/04-2-mle#两种找法"}, "tests": [{"say": "上面这两排", "inputs": [[-9.2, -6.1, -7.4], [0.3, 0.7, 0.9]]}, {"say": "最好的在最前面", "inputs": [[-1, -2, -3, -4], [0.1, 0.2, 0.3, 0.4]]}]},
+    {"name": "gaussian_mle", "args": ["x"], "ask": "一排数，算出最大似然的 μ 和 σ²", "answer": ["mu = x.mean()", "var = ((x - mu) ** 2).mean()", "return np.array([mu, var])"], "hint": "μ 是平均值；σ² 是每个数减去 μ、平方、再求平均，除以的是 n。把两个数放进 np.array([…]) 里交出来。", "see": {"tag": "4.3", "link": "/04-3-gaussian#最好的-μ-和-σ"}, "tests": [{"say": "上面这个 x", "inputs": [[1, 3, 5]]}, {"say": "8 根香蕉的长度", "inputs": [[16.8, 17.9, 18.4, 18.9, 19.3, 19.6, 20.7, 21.6]]}]},
+    {"name": "nll", "args": ["p", "y"], "ask": "逻辑回归的损失：平均的负对数似然", "answer": ["p = np.clip(p, 1e-12, 1 - 1e-12)", "logs = y * np.log(p) + (1 - y) * np.log(1 - p)", "return -logs.mean()"], "hint": "先把 p 夹在 1e-12 和 1 − 1e-12 之间。y 是 1 看 log p，y 是 0 看 log(1 − p)，加起来求平均，添个负号。", "see": {"tag": "4.4", "link": "/04-4-origin#答案是抛出来的"}, "tests": [{"say": "上面的 p 和 y", "inputs": [[0.9, 0.2, 0.7], [1, 0, 1]]}, {"say": "p 正好是 0 和 1", "inputs": [[1, 0, 0.5], [1, 0, 1]]}]}
+  ]
+}

@@ -53,6 +53,28 @@ export function svg(rows, color = cellColor) {
   return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
 }
 
+// 第 3 到 5 章的小图：几条线、几个块，都画在 10×10 里
+const C = cellColor, dash = (d, n, w = 0.6, more = '') => `<path d="${d}" fill="none" stroke="${C(n)}" stroke-width="${w}" stroke-linecap="round" ${more}/>`, ball = (x, y, r = 0.9, n = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C(n)}"/>`;
+const PURPLE = '#9682FF';
+const SMALL_PICS = {
+  slope: () => dash('M0.8 1.5C3 9.5 5.5 9.8 9.2 5.5', 5) + dash('M0.9 2.2L4 8.2', 9) + ball(2.2, 4.8),
+  nudge: () => dash('M0.8 9C4 8.6 7 6 9 1', 4) + dash('M2.4 9.2L8.8 2.6', 9) + ball(4, 7.6, 0.8) + ball(8, 3.4, 0.8),
+  chain: () => [1.9, 5, 8.1].map((x, i) => `<circle cx="${x}" cy="5" r="1.7" fill="none" stroke="${C(4 + i * 2.5)}" stroke-width="0.8"/>`).join(''),
+  flat: () => dash('M0.6 2.2H4C6 2.2 6.4 8.6 9.4 8.6', 5) + ball(1.8, 1.3),
+  mix: () => [[2, 1.6, 9], [5, 1.6, 5], [8, 1.6, 3]].map(([x, y, n]) => `<rect x="${x - 1.2}" y="${y - 1}" width="2.4" height="2.4" rx="0.3" fill="${C(n)}"/>${dash(`M${x} 3.6L5 5.6`, 4, 0.35)}`).join('') + `<rect x="3.2" y="5.8" width="3.6" height="3.6" rx="0.4" fill="${C(8)}"/>`,
+  check: () => `<circle cx="4.2" cy="4.2" r="2.9" fill="none" stroke="${C(6)}" stroke-width="0.8"/>` + dash('M6.5 6.5L9.2 9.2', 6, 1) + dash('M2.9 4.3L3.9 5.3L5.6 3.1', 9, 0.6),
+  coin: () => `<circle cx="5" cy="5" r="3.9" fill="${C(8)}"/><circle cx="5" cy="5" r="2.8" fill="none" stroke="#14120C" stroke-width="0.4"/><text x="5" y="6.5" text-anchor="middle" font-size="4" font-weight="700" fill="#14120C">?</text>`,
+  peak: () => dash('M0.8 9C4 9 4.6 2.4 5.6 2.4S7.6 9 9.2 9', 5) + ball(5.6, 2.2),
+  bell: () => dash('M0.6 8C3.4 8 3.6 1.8 5 1.8S6.6 8 9.4 8', 9) + [2.6, 4.2, 5.1, 6, 7.6].map((x) => ball(x, 9, 0.45, 6)).join(''),
+  origin: () => ball(2, 2.4, 1.1, 6) + ball(2, 7.6, 1.1, 6) + dash('M3.4 2.8L6.6 4.6M3.4 7.2L6.6 5.4', 4) + ball(7.9, 5, 1.4),
+  tug: () => dash('M0.6 9C3 9 3 3 4 3S5.4 9 7 9', 4) + dash('M3.6 9C6 9 7 1.6 9.4 1.2', 5) + dash('M5.6 9.4V2', 9, 0.6, 'stroke-dasharray="1 1"'),
+  fit: () => dash('M0.8 8.6L9.2 2', 9) + [[2, 6.2], [3.6, 7.6], [5.6, 3.6], [7.6, 4.8]].map(([x, y]) => ball(x, y, 0.65, 6)).join(''),
+  bowl: () => dash('M0.8 1.4C2 11.4 8 11.4 9.2 1.4', 5) + `<ellipse cx="5" cy="1.5" rx="4.2" ry="0.9" fill="none" stroke="${C(4)}" stroke-width="0.4"/>` + ball(5, 8.1),
+  hops: () => dash('M0.8 1.4C2 11.4 8 11.4 9.2 1.4', 4) + dash('M1.4 3.4L8.2 4.8L2.8 6.6L6.6 8', 9, 0.5) + ball(6.6, 8, 0.7),
+  scale: () => `<ellipse cx="5" cy="2.6" rx="4.4" ry="1" fill="none" stroke="${C(5)}" stroke-width="0.5"/><circle cx="5" cy="7" r="2.3" fill="none" stroke="${C(9)}" stroke-width="0.6"/>`,
+  split: () => dash('M1 2L9 8.4', 9) + [[6, 2], [8, 3.4], [7.6, 5.4]].map(([x, y]) => ball(x, y, 0.75, 9)).join('') + [[2, 5], [3.6, 7.6], [1.8, 8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.75" fill="${PURPLE}"/>`).join('')
+};
+
 /** 入口页每一节的小图：这一节对香蕉做了什么。 */
 export function thumb(name) {
   if (name === 'digits') {
@@ -99,6 +121,8 @@ export function thumb(name) {
     const box = (x, y, n) => `<rect x="${x}" y="${y}" width="0.86" height="0.86" rx="0.12" fill="${cellColor(n)}"/>`;
     return `<svg viewBox="-0.2 -0.2 5.3 4.6" aria-hidden="true">${[0, 1, 2].map((k) => box(k, 3.3, 5) + box(3.4, k, 5)).join('')}${box(3.4, 3.3, 9)}</svg>`;
   }
+  if (SMALL_PICS[name]) return `<svg viewBox="0 0 10 10" aria-hidden="true">${SMALL_PICS[name]()}</svg>`;
+  if (name === 'grown') return svg(BANANA.map((row, y) => row.map((n, x) => (n ? Math.max(3, n) : (x * 7 + y * 13) % 5 === 0 ? 2 : 0))));
   if (name === 'add') return svg(addAll(BANANA, 3));
   return svg(BANANA);
 }

@@ -183,10 +183,14 @@ want = {}
 for t in practice["tasks"]:
     outs = [np.asarray(eval(t["answer"], {"np": np, t["arg"]: np.array(practice["x"] if c["input"] == "x" else c["input"])})) for c in t["tests"]]
     want[t["name"]] = [{"shape": list(v.shape), "value": v.tolist()} for v in outs]
-for t in json.loads((practice_dir / "softmax.json").read_text(encoding="utf-8"))["tasks"]:
+def given(x):
+    return eval(x["py"], {"np": np}) if isinstance(x, dict) else np.array(x) if isinstance(x, list) else x
+
+
+for t in [t for name in ("softmax", "gradient", "likelihood", "training") for t in json.loads((practice_dir / f"{name}.json").read_text(encoding="utf-8"))["tasks"]]:
     scope = {"np": np, "math": math}
     exec(f"def f({', '.join(t['args'])}):\n    " + "\n    ".join(t["answer"]), scope)
-    outs = [np.asarray(scope["f"](*map(np.array, c["inputs"]))) for c in t["tests"] if "inputs" in c]
+    outs = [np.asarray(scope["f"](*map(given, c["inputs"]))) for c in t["tests"] if "inputs" in c]
     want[t["name"]] = [{"shape": list(v.shape), "value": v.tolist()} for v in outs]
 (practice_dir / "want.json").write_text(json.dumps(want, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -391,7 +395,14 @@ with np.errstate(all="ignore"):
         "clamped": repr(-max(1e-12, float(np.log(0.3)))),
     }
 
-out = {"entropy": entropy27, "stable": stable26, "softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
+# ---------- 第 3 章 梯度 ----------
+from chapter3 import chapter3  # noqa: E402
+from chapter45 import chapter45  # noqa: E402
+
+ch3 = chapter3(root, known.astype(float), known_b)
+ch45 = chapter45(root)
+
+out = {"ch3": ch3, "ch45": ch45, "entropy": entropy27, "stable": stable26, "softmax": softmax25, "linear": linear24, "matmul": matmul23, "pairs": pairs22, "nearest": nearest, "extra": extra, "numpy": np.__version__, "sums": sums, "banana": banana, "pixel": pixel, "reshape": reshape, "reduceDemo": reduce_ref, "page6": page6, "shelf": shelf, "reduce": shape_cases, "broadcast": broadcast_cases}
 path = root / "demos" / "fixtures" / "numpy-reference.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", path)

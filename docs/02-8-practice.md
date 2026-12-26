@@ -9,7 +9,9 @@ goals:
 prev:
   text: 2.7 交叉熵
   link: /02-7-cross-entropy
-next: false
+next:
+  text: 第 3 章 梯度
+  link: /03-gradient
 ---
 
 <p class="az-kicker">2.8</p>

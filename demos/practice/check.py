@@ -27,7 +27,7 @@ def plain(v):
     return v if isinstance(v, bool) or np.isfinite(v) else str(v)
 
 
-def compare(out, want):
+def compare(out, want, tol=None):
     if out is None:
         return {"ok": False, "none": True}
     if callable(out) and not isinstance(out, np.ndarray):
@@ -39,7 +39,7 @@ def compare(out, want):
     if a is None or a.dtype.kind not in "biuf":
         return {"ok": False, "text": repr(out)[:200]}
     b = np.array(want["value"])
-    ok = a.shape == b.shape and a.dtype.kind != "b" and bool(np.allclose(a, b))
+    ok = a.shape == b.shape and a.dtype.kind != "b" and bool(np.allclose(a, b) if tol is None else np.allclose(a, b, rtol=tol, atol=tol))
     return {"ok": ok, "shape": list(a.shape), "value": plain(a.tolist()) if a.size <= 60 and a.ndim <= 3 else None}
 
 
@@ -56,6 +56,13 @@ def rivals(f, other, times):
         if not r["ok"]:
             return {**r, "input": x.tolist(), "want": {"shape": list(want.shape), "value": plain(want.tolist())}}
     return {"ok": True, "shape": [], "value": times}
+
+
+def given(x):
+    """题目给的一个参数：{"py": "lambda …"} 是函数，数就是数，一堆数变成数组。"""
+    if isinstance(x, dict):
+        return eval(x["py"], {"np": np})
+    return np.array(x) if isinstance(x, list) else x
 
 
 def check(source, name, tests, loop=False, against="", other=""):
@@ -81,11 +88,12 @@ def check(source, name, tests, loop=False, against="", other=""):
                     exec(compile(other, "other", "exec"), ours)
                     results.append(rivals(f, ours[against], t["random"]))
                     continue
-                args = [np.array(x) for x in t["inputs"]]
-                before = [x.copy() for x in args]
-                r = compare(f(*args), t["want"])
-                if r["ok"] and not all(np.array_equal(x, y) for x, y in zip(args, before)):
-                    r = {**r, "ok": False, "changed": True}
+                args = [given(x) for x in t["inputs"]]
+                before = [x.copy() if isinstance(x, np.ndarray) else x for x in args]
+                r = compare(f(*args), t["want"], t.get("tol"))
+                touched = [i for i, (x, y) in enumerate(zip(args, before)) if isinstance(y, np.ndarray) and not np.array_equal(x, y)]
+                if r["ok"] and touched:
+                    r = {**r, "ok": False, "changed": touched[0] + 1}
             except BaseException as e:
                 r = {"ok": False, **explain(e)}
             results.append(r)

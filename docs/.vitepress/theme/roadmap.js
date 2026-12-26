@@ -42,9 +42,41 @@ export const roadmap = [
           { tag: '2.8', title: '动手写 softmax 和交叉熵', sub: '换你来写，当场运行', pic: 'code', status: 'done', link: '/02-8-practice' }
         ]
       },
-      { tag: '第 3 章', title: '梯度和数值梯度检验', status: 'todo', link: '/03-gradient' },
-      { tag: '第 4 章', title: '最大似然就是交叉熵', status: 'todo', link: '/04-mle' },
-      { tag: '第 5 章', title: '从零训练线性回归和逻辑回归', status: 'todo', link: '/05-regression' }
+      {
+        tag: '第 3 章', title: '梯度', status: 'done', link: '/03-gradient',
+        children: [
+          { tag: '3.1', title: '梯度', sub: '闭着眼睛，摸出哪边是下坡', pic: 'slope', status: 'done', link: '/03-1-gradient' },
+          { tag: '3.2', title: '数值梯度', sub: '拧一点点，看损失变多少', pic: 'nudge', status: 'done', link: '/03-2-numeric' },
+          { tag: '3.3', title: '链式法则', sub: '一关一关，把倍数乘起来', pic: 'chain', status: 'done', link: '/03-3-chain' },
+          { tag: '3.4', title: '交叉熵和平方误差', sub: '错得最离谱，反而学不动', pic: 'flat', status: 'done', link: '/03-4-saturate' },
+          { tag: '3.5', title: '梯度的矩阵形式', sub: '把三张图混成一张', pic: 'mix', status: 'done', link: '/03-5-matrix' },
+          { tag: '3.6', title: '梯度检验', sub: '不报错的错，怎么抓', pic: 'check', status: 'done', link: '/03-6-check' },
+          { tag: '3.7', title: '动手写梯度', sub: '换你来写，当场运行', pic: 'code', status: 'done', link: '/03-7-practice' }
+        ]
+      },
+      {
+        tag: '第 4 章', title: '最大似然', status: 'done', link: '/04-mle',
+        children: [
+          { tag: '4.1', title: '似然', sub: '看着结果，审问原因', pic: 'coin', status: 'done', link: '/04-1-likelihood' },
+          { tag: '4.2', title: '最大似然估计', sub: '取个对数，爬到山顶', pic: 'peak', status: 'done', link: '/04-2-mle' },
+          { tag: '4.3', title: '高斯分布', sub: '用一座钟，罩住一堆香蕉', pic: 'bell', status: 'done', link: '/04-3-gaussian' },
+          { tag: '4.4', title: '损失函数的来历', sub: '交叉熵不是凑出来的', pic: 'origin', status: 'done', link: '/04-4-origin' },
+          { tag: '4.5', title: '先验', sub: '常识和数据拔河', pic: 'tug', status: 'done', link: '/04-5-prior' },
+          { tag: '4.6', title: '动手写似然', sub: '换你来写，当场运行', pic: 'code', status: 'done', link: '/04-6-practice' }
+        ]
+      },
+      {
+        tag: '第 5 章', title: '从零训练', status: 'done', link: '/05-regression',
+        children: [
+          { tag: '5.1', title: '线性回归', sub: '让所有正方形的面积最小', pic: 'fit', status: 'done', link: '/05-1-linear-regression' },
+          { tag: '5.2', title: '正规方程', sub: '一步跳到碗底', pic: 'bowl', status: 'done', link: '/05-2-normal-equation' },
+          { tag: '5.3', title: '梯度下降', sub: '步子太大，会飞出去', pic: 'hops', status: 'done', link: '/05-3-descent' },
+          { tag: '5.4', title: '特征缩放', sub: '公里换成米，训练就垮了', pic: 'scale', status: 'done', link: '/05-4-scaling' },
+          { tag: '5.5', title: '逻辑回归', sub: '一条线，分开熟的和没熟的', pic: 'split', status: 'done', link: '/05-5-logistic' },
+          { tag: '5.6', title: '训练一个认香蕉的模型', sub: '从全 0 开始，看它自己学会', pic: 'grown', status: 'done', link: '/05-6-train' },
+          { tag: '5.7', title: '动手写训练', sub: '换你来写，当场运行', pic: 'code', status: 'done', link: '/05-7-practice' }
+        ]
+      }
     ]
   },
   {

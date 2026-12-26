@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { TASKS, TASKS2, bundle, passed, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, TASKS3, TASKS4, TASKS5, bundle, passed, solution, starter, why } from './math.js';
 
-let run, run2;
+let run, run2, more;
 beforeAll(async () => {
   const at = (p) => fileURLToPath(new URL(`../../${p}/`, import.meta.url));
   const py = await loadPyodide({ indexURL: at('node_modules/pyodide'), packageBaseUrl: at('vendor/python'), packageCacheDir: at('vendor/python') });
@@ -22,6 +22,11 @@ beforeAll(async () => {
     const t = TASKS2.find((x) => x.name === name);
     const r = JSON.parse(check(body.startsWith('def') ? body : starter(t) + body.split('; ').join('\n    '), name, JSON.stringify(t.tests), Boolean(t.loop), t.against ?? '', other));
     return { ok: passed(r), oks: r.tests?.map((x) => x.ok), say: passed(r) ? '' : why(t, r), r };
+  };
+  more = (name, body) => {
+    const t = [...TASKS3, ...TASKS4, ...TASKS5].find((x) => x.name === name);
+    const r = JSON.parse(check(body.startsWith('def') ? body : starter(t) + body.split('; ').join('\n    '), name, JSON.stringify(t.tests)));
+    return { ok: passed(r), say: passed(r) ? '' : why(t, r), r };
   };
 }, 60000);
 
@@ -123,4 +128,35 @@ describe('2.8：softmax 和交叉熵', () => {
     expect(got.r.tests[2].input.length).toBeGreaterThan(1);
   });
   it('合起来的文件带上 math', () => { const f = bundle(TASKS2.map(solution)); expect([f.match(/def /g).length, f.startsWith('import math\n\nimport numpy as np')]).toEqual([4, true]); });
+});
+
+describe('3.7、4.6、5.7', () => {
+  it('答案都能过', () => [...TASKS3, ...TASKS4, ...TASKS5].forEach((t) => expect([t.name, more(t.name, solution(t)).say, more(t.name, solution(t)).ok]).toEqual([t.name, '', true])));
+  it('别的正确写法也能过', () => {
+    for (const [name, body] of [
+      ['numerical_grad', 'I = np.eye(len(w)) * 1e-5; return np.array([(f(w + e) - f(w - e)) / 2e-5 for e in I])'],
+      ['weight_grad', "return np.einsum('ij,ik->jk', P - Y, X) / len(X)"],
+      ['log_likelihood', 'return np.log(p) * x.sum() + np.log(1 - p) * (1 - x).sum()'],
+      ['gaussian_mle', 'return np.array([np.mean(x), np.var(x)])'],
+      ['add_bias', 'return np.column_stack([X, np.ones(len(X))])'],
+      ['gradient_descent', 'w = np.array(w0); a = [w := w - lr * grad(w) for _ in range(steps)]; return w'],
+      ['predict', 'return np.where(X @ w >= 0, 1, 0)']
+    ]) expect([body, more(name, body).say]).toEqual([body, '']);
+  });
+  it.each([
+    ['numerical_grad', 'w = np.array(w, dtype=float); g = np.zeros_like(w)\n    for i in range(len(w)):\n        old = w[i]\n        w[i] = old + 1e-5\n        a = f(w)\n        w[i] = old - 1e-5\n        g[i] = (a - f(w)) / 2e-5\n    return g', '改回去了吗'],
+    ['weight_grad', 'return X.T @ (P - Y) / len(X)', '躺倒了'],
+    ['weight_grad', 'return (Y - P).T @ X / len(X)', '正负全反了'],
+    ['weight_grad', 'return (P - Y).T @ X', '忘了除以 n'],
+    ['rel_error', 'return np.linalg.norm(a - b) / (np.linalg.norm(a) + np.linalg.norm(b))', '分母太小'],
+    ['best_p', 'return values[np.argmax(grid)]', ''],
+    ['gaussian_mle', 'return np.array([x.mean(), x.std()])', 'μ 对了'],
+    ['nll', 'return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()', '两头都要'],
+    ['add_bias', 'return np.hstack((X, np.ones(X.shape[0])))', ''],
+    ['standardize', 'return (X - X.mean(axis=1, keepdims=True)) / X.std(axis=1, keepdims=True)', ''],
+    ['mse_grad', 'return X.T @ (X @ w - y) / len(X)', '掉下来一个 2'],
+    ['mse_grad', 'return 2 * X.T @ (X @ w - y)', '忘了除以 n'],
+    ['gradient_descent', 'w = w0\n    for i in range(steps):\n        w -= lr * grad(w)\n    return w', '也被改了'],
+    ['predict', 'return (X @ w > 0).astype(int)', '']
+  ])('写错的 %s：%s', (name, body, part) => { const got = more(name, body); expect([got.ok, got.say.length > 0]).toEqual([false, true]); expect(got.say).toContain(part); });
 });

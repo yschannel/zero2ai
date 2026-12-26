@@ -24,6 +24,9 @@ npm run docs:build   # 构建，结束前必须跑通
 - 连续变换的动画用 `demos/pairs/dom.js` 的 `film`：`math.js` 给出每个格子在每一步的位置，它负责播放、一步步走和拖进度条。2.3（`demos/matmul/`）也用它，`@` 统一画成“行在左下、列在右上、交叉处是结果”，紫色框一行，蓝色框一列。2.4（`demos/linear/`）也用它；参数（权重和偏置）画成紫色的空心格子，和图里的格子分开。2.5（`demos/softmax/`）也用它；概率统一画成一整条，按比例分段（`.share`），最大的一段是黄色。2.6 是 `demos/stable/`，“装不装得下”统一画成一把尺子（`.ruler`），左边是 0，右边是 inf。2.7 是 `demos/entropy/`，6 张新图的得分统一用 2.4 的结果除以 500。
 - 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
 - `demos/practice/`（1.7 和 2.8，题目分别在 `cases.json` 和 `softmax.json`）：读者手写代码，在浏览器里用 Pyodide 跑真的 NumPy。`worker.mjs` 在后台线程里跑，`check.py` 负责对答案，`math.js` 的 `why()` 把报错翻成一句人话。Python 的文件由 `scripts/copy-python.mjs` 从 npm 包和 `vendor/python/` 复制到 `docs/public/py/`（不进仓库）。测试用同一份 `check.py`，加题要补上“写错会怎样”的用例。
+- 第 3 到 5 章：共用的计算在 `demos/plot/math.js`（坐标、随机数、softmax 回归的损失和梯度），共用的界面在 `demos/plot/dom.js`（`plot` 坐标图、`range` 滑块、`choose` 选择题、`guess` 先猜、`paint` 正负两色的小图、`surface` 能转的曲面、`ticker` 动画），样式在 `theme/stage0.css`，只对 `setup` 时带 `wide`、`mid`、`choose` 的图生效。正数黄、负数紫，走过的路黄，真相绿。参考答案由 `scripts/chapter3.py`、`scripts/chapter45.py` 算，测试都在 `demos/plot/stage0.test.js`，正文里写到的数也在里面核对。5.1 到 5.4 用同一份“外卖买香蕉”的订单（`demos/linreg/cases.json`）。
+- 练习题的 `inputs` 里可以放函数：`{ "py": "lambda w: …" }`；`tol` 可以把允许的误差收紧。3.7、4.6、5.7 的题在 `gradient.json`、`likelihood.json`、`training.json`。
+- 第 3 到 5 章先只有中文。某一节定稿以后再翻英日，没翻完时 `npm test` 会报错，部署也会停住，这是故意的，不要为了让测试通过去改测试。
 - 往回翻：`theme/lookback.js` 和 `Lookback.vue` 会记下读者从哪一段离开，屏幕底下给一个“回到 1.7 刚才的位置”。正文里提到前面讲过的内容，要链接到那一小节（`/01-3-masking#自己列一张单子`），不要只写“1.3 说过”；改了小节标题，测试会提醒哪些链接断了。
 - 一章的附录写在 `roadmap.js` 的 `extra` 里，不算读者进度。
 - 新 demo 的样式要限定在自己的范围里（`.nb.workshop .xxx`），不要直接写 `.nb .row` 或 `#note` 这种通用的名字，会改到别的图。

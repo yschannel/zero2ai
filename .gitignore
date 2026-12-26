@@ -4,3 +4,4 @@ docs/.vitepress/cache/
 .DS_Store
 *.zip
 docs/public/py/
+__pycache__/
