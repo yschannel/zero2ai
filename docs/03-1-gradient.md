@@ -19,38 +19,52 @@ next:
 
 # 梯度
 
-图和答案都固定，损失就只是参数的函数。把全部参数记成一个向量 $\theta$：
+**梯度**是一支箭头：<mark>它指向损失增长最快的方向，越长，增长得越快</mark>。
 
-$$L(\theta): \mathbb{R}^{1587} \to \mathbb{R}$$
+图和答案不变，损失就只随参数变。假设参数只有两个，地图上的一个位置就是一组 $(w_0, w_1)$，越亮，损失越大。拖动黄点，看箭头怎么变：
 
-**梯度** $\nabla L$ 也是一个向量：<mark>它的方向是 $L$ 增长最快的方向，长度是沿这个方向的增长率</mark>。
-
-先看只有两个参数的 $L$。拖动黄点，再转动紫色的方向 $u$，看斜率什么时候最大：
-
-<Demo name="gradient/compass" />
+<Demo name="gradient/field" />
 
 <Brief
-  why="训练就是反复沿 −∇L 更新参数。从线性回归到大模型，都是这一步。"
-  can="说清梯度的方向和长度从哪来，并用它预测走一步损失会降多少。"
+  why="想让损失变小，就朝箭头的反方向走一步。训练就是反复这样走。"
+  can="算出这支箭头，说清它的方向从哪来，并预测走一步损失会降多少。"
 />
+
+<Hitomi chat>
+
+接下来公式会多一些。别怕，它们说的都是刚才那支箭头。
+
+</Hitomi>
 
 ## 定义
 
+两个参数，就有两个偏导数：往右走，损失增长多快；往上走，损失增长多快。拼成一个向量，就是那支箭头，记作 $\nabla L$：
+
+$$\nabla L = \left(\frac{\partial L}{\partial w_0}, \frac{\partial L}{\partial w_1}\right)$$
+
+我们的模型有 1587 个参数，地图画不出来了，写法却没变。用向量 $\theta$ 表示全部参数，有几个参数，就有几个偏导数：
+
 $$\nabla L(\theta) = \left(\frac{\partial L}{\partial \theta_1}, \frac{\partial L}{\partial \theta_2}, \dots, \frac{\partial L}{\partial \theta_d}\right)$$
 
-定义里只有偏导数，也就是沿每条坐标轴的斜率。为什么拼在一起，就成了增长最快的方向？
+可偏导数只量了沿坐标轴的方向。为什么拼在一起，就指向增长最快的方向？
 
 ## 为什么增长最快
 
-$L$ 可微时，在 $\theta$ 附近可以用一次函数近似：
+回到那张地图，每个方向都试一遍。紫箭头 $u$ 的长度是 1，它和梯度的夹角记作 $\varphi$。转动它，看沿 $u$ 走的斜率什么时候最大。细线是等高线，同一条线上损失相等：
 
-$$L(\theta + \Delta) \approx L(\theta) + \nabla L \cdot \Delta$$
+<Demo name="gradient/compass" />
 
-沿单位向量 $u$ 走，斜率就是点积，叫**方向导数**。$\varphi$ 是 $u$ 和 $\nabla L$ 的夹角：
+转一圈，斜率画出一条余弦曲线，最高点正好在 $\varphi = 0$。写成式子，沿 $u$ 的斜率叫**方向导数**：
 
 $$D_u L = \nabla L \cdot u = \lVert \nabla L \rVert \cos\varphi$$
 
-上图那条曲线就是它。在同一点上，$\lVert \nabla L \rVert$ 不变，斜率只由 $\cos\varphi$ 决定：
+它是点积，因为 $L$ 可微时，在 $\theta$ 附近可以用一次函数近似：
+
+$$L(\theta + \Delta) \approx L(\theta) + \nabla L \cdot \Delta$$
+
+沿 $u$ 走一小步 $h$，也就是 $\Delta = hu$，损失约增长 $h \, (\nabla L \cdot u)$，除以 $h$ 就是斜率。
+
+在同一点上，$\lVert \nabla L \rVert$ 不变，斜率只由 $\cos\varphi$ 决定：
 
 | $\varphi$ | 斜率 | 意思 |
 | --- | --- | --- |

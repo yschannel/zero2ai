@@ -46,12 +46,14 @@ export const Kagami = defineComponent({
 })
 
 // <Hitomi>……</Hitomi>：第 3 章起，每节最多一处，用一句话点破这一节的本质。
+// <Hitomi chat>……</Hitomi>：不讲数学，只是陪读者说一句话，比如公式变多之前先打个招呼。
 export const Hitomi = defineComponent({
-  setup(_, { slots }) {
+  props: { chat: Boolean },
+  setup(props, { slots }) {
     const { tr } = useLang()
     return () => h('div', { class: 'az-say is-insight' }, [
       h('img', { src: withBase('/hitomi.png'), alt: '', width: 52, height: 52 }),
-      h('div', [h('span', { class: 'az-say-who' }, tr`Hitomi，一眼看穿`), h('div', { class: 'az-say-text' }, slots.default?.())])
+      h('div', [h('span', { class: 'az-say-who' }, props.chat ? 'Hitomi' : tr`Hitomi，一眼看穿`), h('div', { class: 'az-say-text' }, slots.default?.())])
     ])
   }
 })

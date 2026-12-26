@@ -4,33 +4,75 @@ import { svg } from '../pixel/math.js';
 import { H, W as WIDE } from '../nearest/math.js';
 import { CELLS, KNOWN, KNOWN_Y, axes, clamp, cloneModel, fix, gradOf, stepDown } from '../plot/math.js';
 import { biggest, canvasPic, choose, drag, paint, plot, press, range, still, surface, ticker } from '../plot/dom.js';
-import { G0, HILL_RATE, HILL_STARTS, NAMES, NEW6, RATE, START, TRUTH, contour, hill, hillGrad, report, slopeAlong } from './math.js';
+import { G0, BOTTOM, GENTLE, HILL_RATE, HILL_STARTS, NAMES, NEW6, RATE, START, SLOPE_AT, TRUTH, contour, hill, hillGrad, report, slopeAlong } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const picture = (flat) => svg(Array.from({ length: H }, (_, r) => flat.slice(r * WIDE, (r + 1) * WIDE)));
 
+// ---------- 两个参数的地图：越亮，损失越大。开头和“为什么增长最快”用的是同一张 ----------
+const R = 2.4, a = axes({ w: 300, h: 300, x: [-R, R], y: [-R, R], l: 6, r: 6, t: 6, b: 6 });
+/** 从 at 朝角度 t 画一支长 len 的箭头 */
+const arrow = (cls, [x, y], t, len, tip = 9) => { const p = [a.X(x), a.Y(y)], q = [p[0] + len * Math.cos(t), p[1] - len * Math.sin(t)], w = (s) => `${(q[0] - tip * Math.cos(t + s)).toFixed(1)} ${(q[1] + tip * Math.sin(t + s)).toFixed(1)}`; return `<path class="${cls}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.45)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.45)}"/>`; };
+function heat(n = 72) {
+  const c = document.createElement('canvas'), LOW = [16, 18, 24], HIGH = [92, 98, 114];
+  c.width = c.height = n;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(n, n);
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+    const v = clamp((hill(-R + (2 * R * (k + 0.5)) / n, R - (2 * R * (r + 0.5)) / n) - 0.4) / 2.2, 0, 1);
+    for (let i = 0; i < 3; i++) img.data[(r * n + k) * 4 + i] = LOW[i] + (HIGH[i] - LOW[i]) * v;
+    img.data[(r * n + k) * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+const land = (label, inside) => `<svg class="pl map heat" viewBox="0 0 300 300" role="img" aria-label="${label}"><image href="${heat()}" width="300" height="300" preserveAspectRatio="none"/>${inside}<g id="in"></g><text x="${a.w - 10}" y="${a.h - 10}" text-anchor="end">w₀ →</text><text x="10" y="18">↑ w₁</text></svg>`;
+const place = (x, y) => [clamp(a.toX(x), -2.2, 2.2), clamp(a.toY(y), -2.2, 2.2)];
+const goldArrow = (at, g) => { const size = Math.hypot(...g); return size > 0.05 ? arrow('gold', at, Math.atan2(g[1], g[0]), size * 46) : ''; };
+
+// ---------- 开头：一个点，一支箭头 ----------
+function field(root) {
+  const $ = setup(root, `<div id="top"></div><div class="tabs wrap" id="tabs"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const small = [];
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const p = [i * 0.5, j * 0.5], g = hillGrad(...p); small.push(arrow('wind', p, Math.atan2(g[1], g[0]), Math.min(24, 2 + Math.hypot(...g) * 15), 4)); }
+  $('top').innerHTML = land(tr`两个参数的地图，越亮损失越大。拖动黄点，黄箭头是那里的梯度`, small.join(''));
+  const SPOTS = [[SLOPE_AT, tr`陡的地方`], [GENTLE, tr`缓的地方`], [BOTTOM, tr`最低点`]];
+  let at = SLOPE_AT, to = SLOPE_AT;
+  const draw = () => {
+    const g = hillGrad(...at), size = Math.hypot(...g);
+    $('in').innerHTML = `${goldArrow(at, g)}<circle class="ball" cx="${a.X(at[0])}" cy="${a.Y(at[1])}" r="8"/>`;
+    $('note').textContent = size < 0.05 ? tr`这里是平的，往哪个方向走，斜率都是 0，箭头也就缩没了。` : size > 0.9 ? tr`这里很陡，箭头很长。它指着变亮最快的方向。` : size < 0.5 ? tr`这里比较平，箭头很短。它还是指着变亮最快的方向。` : tr`箭头指着变亮最快的方向，越陡的地方越长。`;
+    press(tabs, SPOTS.findIndex(([p]) => p === to));
+  };
+  const t = ticker((dt) => { const k = Math.min(1, dt / 110), d = Math.hypot(to[0] - at[0], to[1] - at[1]); at = d < 0.01 ? to : at.map((v, i) => v + (to[i] - v) * k); draw(); return at !== to; });
+  const tabs = SPOTS.map(([p, s]) => make('btn', s, () => { to = p; if (still()) { at = p; draw(); } else t.start(); }));
+  $('tabs').append(...tabs);
+  drag(root.querySelector('.map'), (x, y) => { t.stop(); at = to = place(x, y); draw(); });
+  draw();
+  return () => t.stop();
+}
+
 // ---------- 转动方向，看斜率：最大的那个方向就是梯度 ----------
 function compass(root) {
-  const R = 2.4, a = axes({ w: 300, h: 300, x: [-R, R], y: [-R, R], l: 6, r: 6, t: 6, b: 6 }), DEG = Math.PI / 180;
+  const DEG = Math.PI / 180;
   const LINES = [0.45, 0.65, 0.9, 1.15, 1.4, 1.65, 1.9, 2.2, 2.5].map((v) => contour(v).map(([p, q]) => `M${a.X(p[0]).toFixed(1)} ${a.Y(p[1]).toFixed(1)}L${a.X(q[0]).toFixed(1)} ${a.Y(q[1]).toFixed(1)}`).join('')).map((d) => `<path class="ring" d="${d}"/>`).join('');
   const $ = setup(root, `<div class="duo even"><div id="top"></div><div id="curve"></div></div>${range('t', [-180, 180, 1], 100, tr`u 和 ∇L 的夹角 φ`)}
     <div class="tabs wrap" id="tabs"></div><p class="src two2" id="val" aria-live="polite"></p><p class="note tall" id="note" aria-live="polite"></p>`, 'wide');
-  $('top').innerHTML = `<svg class="pl map" viewBox="0 0 300 300" role="img" aria-label="${tr`损失的等高线图，拖动黄点换位置，两个箭头是梯度和选定的方向`}">${LINES}<g id="in"></g><text x="${a.w - 10}" y="${a.h - 10}" text-anchor="end">w₀ →</text><text x="10" y="18">↑ w₁</text></svg>`;
+  $('top').innerHTML = land(tr`损失的等高线图，拖动黄点换位置，两个箭头是梯度和选定的方向`, LINES);
   const arrow = (cls, [x, y], t, len) => { const p = [a.X(x), a.Y(y)], q = [p[0] + len * Math.cos(t), p[1] - len * Math.sin(t)], w = (s) => `${(q[0] - 9 * Math.cos(t + s)).toFixed(1)} ${(q[1] + 9 * Math.sin(t + s)).toFixed(1)}`; return `<path class="${cls}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.45)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.45)}"/>`; };
-  let at = [0.95, -0.75];
+  let at = SLOPE_AT;
   const draw = () => {
     const phi = Number($('t').value), g = hillGrad(...at), size = Math.hypot(...g), base = Math.atan2(g[1], g[0]), t = base + phi * DEG, s = slopeAlong(at, t);
     const b = axes({ w: 300, h: 300, x: [-180, 180], y: [-1.9, 1.9], l: 34 });
     $('tV').textContent = `${fix(phi, 0)}°`;
-    $('in').innerHTML = `${size > 0.05 ? arrow('gold', at, base, 16 + size * 42) : ''}${arrow('tan', at, t, 58)}<circle class="ball" cx="${a.X(at[0])}" cy="${a.Y(at[1])}" r="7"/>`;
+    $('in').innerHTML = `${goldArrow(at, g)}${arrow('tan', at, t, 58)}<circle class="ball" cx="${a.X(at[0])}" cy="${a.Y(at[1])}" r="7"/>`;
     $('curve').innerHTML = plot(b, { xs: [[-180, '−180°'], [-90, '−90°'], [0, '0°'], [90, '90°'], [180, '180°']], ys: [-1, 0, 1], y: tr`沿 u 的斜率`, label: tr`夹角和斜率的关系，是一条余弦曲线` }, `<path class="grid" d="M${b.X(0)} ${b.t}V${b.h - b.b}"/><path class="gold" d="${b.path((d) => size * Math.cos(d * DEG))}"/><circle class="ball" cx="${b.X(phi)}" cy="${b.Y(s)}" r="7"/>`);
-    $('val').innerHTML = `∇L = (${fix(g[0])}, ${fix(g[1])})   ‖∇L‖ = ${fix(size)}\n${tr`沿 u 量出的斜率`}  <b>${fix(s, 3)}</b>\n‖∇L‖ cos φ      <b>${fix(size * Math.cos(phi * DEG), 3)}</b>`;
+    $('val').innerHTML = `${tr`沿 u 量出的斜率`} <b>${fix(s, 3)}</b>\n${tr`‖∇L‖ cos φ 算出的`} <b>${fix(size * Math.cos(phi * DEG), 3)}</b>`;
     $('note').textContent = size < 0.05 ? tr`∇L 几乎是 0：往哪个方向走，斜率都是 0。` : Math.abs(phi) < 4 ? tr`u 和 ∇L 同向：斜率最大，正好等于 ‖∇L‖。` : Math.abs(Math.abs(phi) - 90) < 4 ? tr`u 和 ∇L 垂直：斜率是 0，正沿着等高线走。` : Math.abs(phi) > 176 ? tr`u 和 ∇L 反向：斜率最小，是 −‖∇L‖，下降最快。` : tr`黄箭头是 ∇L，紫箭头是单位向量 u。拖黄点换位置，拖滑块转方向。`;
     press(tabs, [0, 90, 180].indexOf(phi));
   };
   const tabs = [[0, tr`同向`], [90, tr`垂直`], [180, tr`反向`]].map(([d, s]) => make('btn', s, () => { $('t').value = d; draw(); }));
   $('tabs').append(...tabs);
-  drag(root.querySelector('.map'), (x, y) => { at = [clamp(a.toX(x), -2.2, 2.2), clamp(a.toY(y), -2.2, 2.2)]; draw(); });
+  drag(root.querySelector('.map'), (x, y) => { at = place(x, y); draw(); });
   $('t').addEventListener('input', draw);
   draw();
 }
@@ -104,4 +146,4 @@ const quiz = choose([
   { ask: '某一点 ∇L = 0，能断定什么？', options: ['L 在这里最小', 'L 在这里等于 0', '只能说 L 在这里的一阶变化是 0'], right: 2, why: '全局最小、局部最小、局部最大、鞍点，梯度都是 0。' }
 ]);
 
-export const mounts = { compass, map, descent, grow, quiz };
+export const mounts = { field, compass, map, descent, grow, quiz };

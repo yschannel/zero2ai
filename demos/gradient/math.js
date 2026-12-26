@@ -24,6 +24,8 @@ export { NEW6, TRUTH };
 // 假想的山谷：两个权重，两个坑，左边的深。只用来看“往哪走”
 export const hill = (x, y) => 1.9 - 1.5 * Math.exp(-((x + 1.1) ** 2 + (y + 0.6) ** 2) / 1.3) - 0.95 * Math.exp(-((x - 1.2) ** 2 + (y - 0.9) ** 2) / 0.9) + 0.09 * (x * x + y * y);
 export const hillGrad = (x, y, e = 1e-5) => [(hill(x + e, y) - hill(x - e, y)) / (2 * e), (hill(x, y + e) - hill(x, y - e)) / (2 * e)];
+/** 地图上三个有代表性的位置：陡、缓、左边那个坑的最低点（梯度是 0） */
+export const SLOPE_AT = [-0.5, 0], GENTLE = [1.7, -1.5], BOTTOM = [-1.01917, -0.55583];
 export const HILL_STARTS = [[1.9, -1.4], [0.3, 1.9], [-1.9, 1.7], [0.35, 0.05]];
 
 /** 在 p 这一点，沿着角度 t 走，损失的斜率。直接用差分量出来，不经过梯度 */
