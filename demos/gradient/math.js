@@ -26,10 +26,15 @@ export const hill = (x, y) => 1.9 - 1.5 * Math.exp(-((x + 1.1) ** 2 + (y + 0.6) 
 export const hillGrad = (x, y, e = 1e-5) => [(hill(x + e, y) - hill(x - e, y)) / (2 * e), (hill(x, y + e) - hill(x, y - e)) / (2 * e)];
 /** 地图上三个有代表性的位置：陡、缓、左边那个坑的最低点（梯度是 0） */
 export const SLOPE_AT = [-0.5, 0], GENTLE = [1.7, -1.5], BOTTOM = [-1.01917, -0.55583];
-export const HILL_STARTS = [[1.9, -1.4], [0.3, 1.9], [-1.9, 1.7], [0.35, 0.05]];
+export const HILL_STARTS = [[-0.2, -1.4], [1.8, 1.6], [0.35, 0.05], [-1.9, 1.7]];
 
 /** 在 p 这一点，沿着角度 t 走，损失的斜率。直接用差分量出来，不经过梯度 */
 export const slopeAlong = ([x, y], t, e = 1e-5) => (hill(x + e * Math.cos(t), y + e * Math.sin(t)) - hill(x - e * Math.cos(t), y - e * Math.sin(t))) / (2 * e);
+/** 从 SLOPE_AT 沿着梯度的方向走 step 那么远：真的损失，和直线（一阶近似）说的 */
+export function flatStep(step) {
+  const [x, y] = SLOPE_AT, g = hillGrad(x, y), slope = Math.hypot(...g), along = (s) => hill(x + (s * g[0]) / slope, y + (s * g[1]) / slope);
+  return { now: along(0), after: along(step), line: slope * step, slope, along };
+}
 export const HILL_RATE = 0.45;
 /** 等高线：在 n×n 的格子上找高度正好是 level 的地方，连成一小段一小段 */
 export function contour(level, r = 2.4, n = 60) {

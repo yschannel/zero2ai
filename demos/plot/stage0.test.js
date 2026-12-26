@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
-import { BOTTOM, DEAD, G0, GENTLE, SLOPE_AT, contour, hill, hillGrad, lossAt, report, slopeAlong, walk } from '../gradient/math.js';
+import { BOTTOM, DEAD, G0, GENTLE, SLOPE_AT, contour, flatStep, hill, hillGrad, lossAt, report, slopeAlong, walk } from '../gradient/math.js';
 import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
@@ -38,6 +38,7 @@ describe('第 3 章', () => {
   it('3.1：沿任何方向量出的斜率，都等于 ‖∇L‖ cos φ；一阶近似的预测', () => {
     for (const at of [[0.95, -0.75], [-1.5, 1], [2, 2]]) { const g = hillGrad(...at), base = Math.atan2(g[1], g[0]); for (let d = -180; d <= 180; d += 15) expect(slopeAlong(at, base + (d * Math.PI) / 180)).toBeCloseTo(Math.hypot(...g) * Math.cos((d * Math.PI) / 180), 6); }
     const long = (p) => Math.hypot(...hillGrad(...p)); expect(long(BOTTOM)).toBeLessThan(1e-3); expect(long(SLOPE_AT)).toBeGreaterThan(2 * long(GENTLE));
+    const far = flatStep(0.9), near2 = flatStep(0.02); expect(far.line - far.after).toBeCloseTo(0.371 - far.now, 2); expect(Math.abs(near2.now + near2.line - near2.after)).toBeLessThan(0.02 * near2.line);
     contour(1.4).flat().forEach(([x, y]) => expect(hill(x, y)).toBeCloseTo(1.4, 1));
     expect((lossAt(200, 1e-4) - lossAt(200, -1e-4)) / 2e-4).toBeCloseTo(G0.W[0][200], 6);
     const size2 = [...G0.W, G0.b].reduce((s, w) => s + norm(w) ** 2, 0);
@@ -102,3 +103,14 @@ describe('第 5 章', () => {
 });
 
 it('小工具', () => { expect([clamp(5, 0, 3), fix(-0.001), fix(-1.5, 1)]).toEqual([3, '0.00', '−1.5']); expect(readFileSync(new URL('./dom.js', import.meta.url), 'utf8')).toContain('surface'); });
+
+describe('能点的公式：页面里的零件和 demo 里的名字一一对应', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const pages = readdirSync('docs').filter((f) => /^0[345]-.*\.md$/.test(f));
+  for (const page of pages) for (const [, dir, name, body] of readFileSync(`docs/${page}`, 'utf8').matchAll(/<Demo name="([\w-]+)\/([\w-]+)">\n([\s\S]*?)<\/Demo>/g)) it(`${page} ${dir}/${name}`, () => {
+    const parts = [...body.matchAll(/^- (.+)$/gm)].filter(([, s]) => s.replace(/\$[^$]*\$/, '').trim()).length;
+    const code = readFileSync(`demos/${dir}/view.js`, 'utf8'), from = code.indexOf(`function ${name}(`), names = /formula\(eqEl, \[([^\]]*)\]/.exec(code.slice(from))[1].split(',');
+    expect(names.length).toBe(parts);
+    expect(new Set(names.map((s) => s.trim().replace(/'/g, '').split(' ')[0])).size).toBe(parts);
+  });
+});
