@@ -1,41 +1,43 @@
-// 3.1 梯度的 demo。在页面里写 <Demo name="gradient/nudge" />。
+// 3.1 梯度的 demo。在页面里写 <Demo name="gradient/compass" />。
 import { make, setup } from '../shelf/dom.js';
 import { svg } from '../pixel/math.js';
 import { H, W as WIDE } from '../nearest/math.js';
-import { CELLS, KNOWN, KNOWN_Y, axes, cloneModel, fix, gradOf, stepDown } from '../plot/math.js';
-import { biggest, canvasPic, choose, paint, plot, press, range, still, surface, ticker } from '../plot/dom.js';
-import { G0, HILL_STARTS, NAMES, NEW6, RATE, SPOTS, START, TRUTH, cellName, hill, hillGrad, lossAt, report } from './math.js';
+import { CELLS, KNOWN, KNOWN_Y, axes, clamp, cloneModel, fix, gradOf, stepDown } from '../plot/math.js';
+import { biggest, canvasPic, choose, drag, paint, plot, press, range, still, surface, ticker } from '../plot/dom.js';
+import { G0, HILL_RATE, HILL_STARTS, NAMES, NEW6, RATE, START, TRUTH, contour, hill, hillGrad, report, slopeAlong } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const picture = (flat) => svg(Array.from({ length: H }, (_, r) => flat.slice(r * WIDE, (r + 1) * WIDE)));
 
-// ---------- 拧一个旋钮 ----------
-function nudge(root) {
-  const a = axes({ x: [-0.5, 0.5], y: [0.6, 2.8], h: 210 });
-  const $ = setup(root, `<div class="tabs" id="tabs"></div><div class="duo"><div class="still aim" id="pic"></div><div id="plot"></div></div>
-    ${range('v', [-0.5, 0.5, 0.01], 0, tr`拧它`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'wide');
-  let k = SPOTS[0];
-  $('pic').innerHTML = `${picture(KNOWN[0])}<i class="mark" id="mark"></i>`;
+// ---------- 转动方向，看斜率：最大的那个方向就是梯度 ----------
+function compass(root) {
+  const R = 2.4, a = axes({ w: 300, h: 300, x: [-R, R], y: [-R, R], l: 6, r: 6, t: 6, b: 6 }), DEG = Math.PI / 180;
+  const LINES = [0.45, 0.65, 0.9, 1.15, 1.4, 1.65, 1.9, 2.2, 2.5].map((v) => contour(v).map(([p, q]) => `M${a.X(p[0]).toFixed(1)} ${a.Y(p[1]).toFixed(1)}L${a.X(q[0]).toFixed(1)} ${a.Y(q[1]).toFixed(1)}`).join('')).map((d) => `<path class="ring" d="${d}"/>`).join('');
+  const $ = setup(root, `<div class="duo even"><div id="top"></div><div id="curve"></div></div>${range('t', [-180, 180, 1], 100, tr`u 和 ∇L 的夹角 φ`)}
+    <div class="tabs wrap" id="tabs"></div><p class="src two2" id="val" aria-live="polite"></p><p class="note tall" id="note" aria-live="polite"></p>`, 'wide');
+  $('top').innerHTML = `<svg class="pl map" viewBox="0 0 300 300" role="img" aria-label="${tr`损失的等高线图，拖动黄点换位置，两个箭头是梯度和选定的方向`}">${LINES}<g id="in"></g><text x="${a.w - 10}" y="${a.h - 10}" text-anchor="end">w₀ →</text><text x="10" y="18">↑ w₁</text></svg>`;
+  const arrow = (cls, [x, y], t, len) => { const p = [a.X(x), a.Y(y)], q = [p[0] + len * Math.cos(t), p[1] - len * Math.sin(t)], w = (s) => `${(q[0] - 9 * Math.cos(t + s)).toFixed(1)} ${(q[1] + 9 * Math.sin(t + s)).toFixed(1)}`; return `<path class="${cls}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.45)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.45)}"/>`; };
+  let at = [0.95, -0.75];
   const draw = () => {
-    const v = Number($('v').value), L = lossAt(k, v), s = (lossAt(k, v + 1e-5) - lossAt(k, v - 1e-5)) / 2e-5, now = KNOWN.map((x) => x[k]);
-    $('vV').textContent = `${cellName(k)} = ${fix(v)}`;
-    Object.assign($('mark').style, { left: `${((k % WIDE) / WIDE) * 100}%`, top: `${(Math.floor(k / WIDE) / H) * 100}%`, width: `${100 / WIDE}%`, height: `${100 / H}%` });
-    $('plot').innerHTML = plot(a, { xs: [-0.5, 0, 0.5], ys: [1, 2], y: tr`损失`, label: tr`这个权重和损失的关系` }, `<path class="line" d="${a.path((x) => lossAt(k, x), 60)}"/>
-      <path class="tan" d="M${a.X(v - 0.16)} ${a.Y(L - 0.16 * s)}L${a.X(v + 0.16)} ${a.Y(L + 0.16 * s)}"/><circle class="ball" cx="${a.X(v)}" cy="${a.Y(L)}" r="6"/>`);
-    $('note').textContent = tr`损失 ${L.toFixed(3)}，斜率 ${fix(s)}。` + (Math.abs(s) < 1e-3 ? (now.some(Boolean) ? tr`这里已经平了，再拧也没什么用。` : tr`三张图在这一格都是 0，拧它没有任何用。`) : s < 0 ? tr`往大了拧，损失会降。` : tr`往大了拧，损失反而升，该往小了拧。`);
-    press(tabs, SPOTS.indexOf(k));
+    const phi = Number($('t').value), g = hillGrad(...at), size = Math.hypot(...g), base = Math.atan2(g[1], g[0]), t = base + phi * DEG, s = slopeAlong(at, t);
+    const b = axes({ w: 300, h: 300, x: [-180, 180], y: [-1.9, 1.9], l: 34 });
+    $('tV').textContent = `${fix(phi, 0)}°`;
+    $('in').innerHTML = `${size > 0.05 ? arrow('gold', at, base, 16 + size * 42) : ''}${arrow('tan', at, t, 58)}<circle class="ball" cx="${a.X(at[0])}" cy="${a.Y(at[1])}" r="7"/>`;
+    $('curve').innerHTML = plot(b, { xs: [[-180, '−180°'], [-90, '−90°'], [0, '0°'], [90, '90°'], [180, '180°']], ys: [-1, 0, 1], y: tr`沿 u 的斜率`, label: tr`夹角和斜率的关系，是一条余弦曲线` }, `<path class="grid" d="M${b.X(0)} ${b.t}V${b.h - b.b}"/><path class="gold" d="${b.path((d) => size * Math.cos(d * DEG))}"/><circle class="ball" cx="${b.X(phi)}" cy="${b.Y(s)}" r="7"/>`);
+    $('val').innerHTML = `∇L = (${fix(g[0])}, ${fix(g[1])})   ‖∇L‖ = ${fix(size)}\n${tr`沿 u 量出的斜率`}  <b>${fix(s, 3)}</b>\n‖∇L‖ cos φ      <b>${fix(size * Math.cos(phi * DEG), 3)}</b>`;
+    $('note').textContent = size < 0.05 ? tr`∇L 几乎是 0：往哪个方向走，斜率都是 0。` : Math.abs(phi) < 4 ? tr`u 和 ∇L 同向：斜率最大，正好等于 ‖∇L‖。` : Math.abs(Math.abs(phi) - 90) < 4 ? tr`u 和 ∇L 垂直：斜率是 0，正沿着等高线走。` : Math.abs(phi) > 176 ? tr`u 和 ∇L 反向：斜率最小，是 −‖∇L‖，下降最快。` : tr`黄箭头是 ∇L，紫箭头是单位向量 u。拖黄点换位置，拖滑块转方向。`;
+    press(tabs, [0, 90, 180].indexOf(phi));
   };
-  const aim = (n) => { k = n; $('v').value = 0; draw(); };
-  const tabs = [tr`香蕉亮的格子`, tr`苹果亮的格子`, tr`谁都不亮的`].map((t, i) => make('btn', t, () => aim(SPOTS[i])));
+  const tabs = [[0, tr`同向`], [90, tr`垂直`], [180, tr`反向`]].map(([d, s]) => make('btn', s, () => { $('t').value = d; draw(); }));
   $('tabs').append(...tabs);
-  $('pic').addEventListener('click', (e) => { const r = $('pic').getBoundingClientRect(); aim(Math.min(H - 1, Math.floor(((e.clientY - r.top) / r.height) * H)) * WIDE + Math.min(WIDE - 1, Math.floor(((e.clientX - r.left) / r.width) * WIDE))); });
-  $('v').addEventListener('input', draw);
+  drag(root.querySelector('.map'), (x, y) => { at = [clamp(a.toX(x), -2.2, 2.2), clamp(a.toY(y), -2.2, 2.2)]; draw(); });
+  $('t').addEventListener('input', draw);
   draw();
 }
 
-// ---------- 1584 个都拧一遍 ----------
+// ---------- 损失对 W 的梯度，画成三张图 ----------
 function map(root) {
-  const $ = setup(root, `<div class="acts"><button class="act" id="go" type="button">${tr`挨个拧一遍`}</button><button class="btn" id="flip" type="button" aria-pressed="false">${tr`取反方向`}</button></div>
+  const $ = setup(root, `<div class="acts"><button class="act" id="go" type="button">${tr`求出全部偏导数`}</button><button class="btn" id="flip" type="button" aria-pressed="false">${tr`看 −∇L`}</button></div>
     <div class="three">${NAMES.map((n, j) => `<figure>${canvasPic(`c${j}`)}<figcaption>${tr`${tr(n)}那一层`}</figcaption></figure>`).join('')}</div>
     <p class="keyline"><i class="plus"></i>${tr`正`}<i class="less"></i>${tr`负`}<b id="count"></b></p><p class="note tall" id="note" aria-live="polite"></p>`, 'wide');
   const top = biggest(...G0.W);
@@ -45,7 +47,7 @@ function map(root) {
     $('count').textContent = `${done} / ${3 * CELLS}`;
     $('flip').disabled = done < 3 * CELLS;
     $('flip').setAttribute('aria-pressed', String(sign < 0));
-    $('note').textContent = done < 3 * CELLS ? tr`一格一个权重。拧一点，记下斜率，再拧下一个。` : sign > 0 ? tr`这就是梯度：每个权重一个斜率，排得和 W 一模一样。香蕉的形状是反着的，紫色是“往大了拧，损失会降”。` : tr`反过来看，每一层都浮出了自己要认的水果：黄色的该调大，紫色的该调小。`;
+    $('note').textContent = done < 3 * CELLS ? tr`W 有 3 × 528 个权重，一格是一个偏导数 ∂L/∂W[j, k]。` : sign > 0 ? tr`∂L/∂W，和 W 一样是 (3, 528)。紫色是负的：增大这些权重，损失下降。每一层里紫色的，正是它该认的水果。` : tr`−∇L，下降最快的方向：黄色的权重要增大，紫色的要减小。三种水果各自浮了出来。`;
   };
   const t = ticker((dt) => { done = Math.min(3 * CELLS, done + Math.round(dt * 0.6)); draw(); return done < 3 * CELLS; });
   $('go').addEventListener('click', () => { t.stop(); sign = 1; done = still() ? 3 * CELLS : 0; draw(); if (!still()) t.start(); });
@@ -54,19 +56,19 @@ function map(root) {
   return () => t.stop();
 }
 
-// ---------- 蒙着眼下山 ----------
+// ---------- 梯度下降，预测的下降量和实际的比一比 ----------
 function descent(root) {
   const $ = setup(root, `<canvas class="hill" id="hill" role="img" aria-label="${tr`两个权重和损失组成的山谷，可以拖着转`}"></canvas>
-    <div class="acts"><button class="act" id="go" type="button">${tr`朝反方向走一步`}</button><button class="btn" id="new" type="button">${tr`换个起点`}</button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+    <div class="acts"><button class="act" id="go" type="button">${tr`走一步`}</button><button class="btn" id="new" type="button">${tr`换个起点`}</button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   const s = surface($('hill'), { f: hill, box: [[-2.4, 2.4], [-2.4, 2.4]], top: 2.9, names: ['w₀', 'w₁'], turn: 0.5 });
   let n = 0, trail = [HILL_STARTS[0]];
   const draw = () => {
-    const at = trail.at(-1), g = hillGrad(...at), size = Math.hypot(...g), L = hill(...at);
+    const at = trail.at(-1), g = hillGrad(...at), size = Math.hypot(...g), L = hill(...at), was = trail.at(-2), old = was && [hill(...was), Math.hypot(...hillGrad(...was))];
     s.draw({ ball: at, trail, arrow: size > 0.06 ? [at, at.map((v, i) => v - (g[i] / size) * Math.min(0.9, 0.3 + size * 0.4))] : null });
-    $('note').textContent = tr`损失 ${L.toFixed(2)}，走了 ${trail.length - 1} 步。` + (size < 0.06 ? (L < 0.9 ? tr`四周都平了，到底了。` : tr`四周也平了，可这是个浅坑，隔壁还有更深的。只看脚下，是看不出来的。`) : tr`白色箭头是梯度的反方向，也就是脚下最陡的下坡。`);
+    $('note').textContent = (old ? tr`第 ${trail.length - 1} 步：一阶近似预测降 ${(HILL_RATE * old[1] ** 2).toFixed(3)}，实际降了 ${fix(old[0] - L, 3)}，损失 ${L.toFixed(3)}。` : tr`损失 ${L.toFixed(3)}，白箭头是 −∇L 的方向。`) + (size < 0.06 ? (L < 0.9 ? tr`∇L ≈ 0，到了最低点。` : tr`∇L ≈ 0，可这只是局部最小值，旁边还有更低的。`) : '');
     $('go').disabled = size < 0.06;
   };
-  $('go').addEventListener('click', () => { const at = trail.at(-1), g = hillGrad(...at); trail = [...trail, at.map((v, i) => v - 0.45 * g[i])]; draw(); });
+  $('go').addEventListener('click', () => { const at = trail.at(-1), g = hillGrad(...at); trail = [...trail, at.map((v, i) => v - HILL_RATE * g[i])]; draw(); });
   $('new').addEventListener('click', () => { n = (n + 1) % HILL_STARTS.length; trail = [HILL_STARTS[n]]; draw(); });
   draw();
   return s.stop;
@@ -83,7 +85,7 @@ function grow(root) {
     m.W.forEach((w, j) => paint($(`c${j}`), w, Math.max(0.0015, biggest(...m.W))));
     $('loss').innerHTML = tr`第 ${n} 步，损失 ${`<b>${loss.toFixed(3)}</b>`}`;
     $('six').innerHTML = NEW6.map((q, i) => `<div class="${n ? (guess[i] === TRUTH[i] ? 'ok' : 'no') : ''}"><div class="still">${picture(q)}</div><small>${n ? tr(NAMES[guess[i]]) : '?'}</small></div>`).join('');
-    $('note').textContent = !n ? tr`权重全是 0，三个答案得分一样，等于乱猜。` : hits < 6 ? tr`才走 ${n} 步，新图就认对了 ${hits} 张。` : tr`6 张新图全认对了。没有人告诉它香蕉长什么样，权重是一步一步走出来的。`;
+    $('note').textContent = !n ? tr`权重全是 0，三个答案得分一样，等于乱猜。` : hits < 6 ? tr`才走 ${n} 步，新图就认对了 ${hits} 张。` : tr`6 张新图全认对了。W 里的图案，全是由 −∇L 一步步加出来的。`;
   };
   const t = ticker(() => { stepDown(m, gradOf(m, KNOWN, KNOWN_Y), RATE); n++; left--; draw(); return left > 0; });
   const go = (k) => { left = k; t.start(); };
@@ -95,10 +97,11 @@ function grow(root) {
 }
 
 const quiz = choose([
-  { ask: 'W 是 (3, 528)，损失对 W 的梯度是什么 shape？', options: ['()', '(528,)', '(3, 528)'], right: 2, why: '每个权重都有自己的斜率，一个不多一个不少，所以和 W 一样大。' },
-  { ask: '某个权重的梯度是 −2。想让损失变小，该怎么动它？', options: ['调大', '调小', '不动'], right: 0, why: '斜率是负的，说明往大了走是下坡。梯度的反方向，就是正方向。' },
-  { ask: '某个权重的梯度是 −2，把它调大 0.01，损失大约变多少？', options: ['少 2', '少 0.02', '多 0.02'], right: 1, why: '斜率乘上走的距离：−2 × 0.01 = −0.02。只有走得很小时，这个算法才准。' },
-  { ask: '所有参数的梯度都是 0，说明什么？', options: ['损失一定是最小的', '损失一定是 0', '脚下是平的，动一点点损失几乎不变'], right: 2, why: '平的地方可能是最深的谷底，也可能只是一个浅坑，甚至是山顶。' }
+  { ask: '某一点的梯度是 ∇L = (3, −4)。沿哪个单位向量走，L 下降最快？', options: ['(−0.6, 0.8)', '(0.6, −0.8)', '(0.8, 0.6)'], right: 0, why: '下降最快的是 −∇L 的方向。除以长度 5，得到 (−0.6, 0.8)，沿它的斜率是 −5。' },
+  { ask: '还是 ∇L = (3, −4)。沿 u = (0.8, 0.6) 走一小步，L 怎么变？', options: ['变大', '变小', '几乎不变'], right: 2, why: '∇L · u = 3 × 0.8 − 4 × 0.6 = 0。u 和梯度垂直，正沿着等高线走。' },
+  { ask: 'W 是 (3, 528)，b 是 (3,)。∂L/∂W 和 ∂L/∂b 的 shape 是？', options: ['都是 ()，因为 L 是一个数', '(3, 528) 和 (3,)', '(528, 3) 和 (3,)'], right: 1, why: '每个参数对应一个偏导数，照着参数的样子排，所以 shape 和参数一样。' },
+  { ask: '‖∇L‖ = 5，学习率 0.01，走一步梯度下降。按一阶近似，L 大约变多少？', options: ['−0.05', '−0.25', '−5'], right: 1, why: 'ΔL ≈ −lr · ‖∇L‖² = −0.01 × 25 = −0.25。' },
+  { ask: '某一点 ∇L = 0，能断定什么？', options: ['L 在这里最小', 'L 在这里等于 0', '只能说 L 在这里的一阶变化是 0'], right: 2, why: '全局最小、局部最小、局部最大、鞍点，梯度都是 0。' }
 ]);
 
-export const mounts = { nudge, map, descent, grow, quiz };
+export const mounts = { compass, map, descent, grow, quiz };

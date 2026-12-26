@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
-import { DEAD, G0, SPOTS, lossAt, report, walk } from '../gradient/math.js';
+import { DEAD, G0, contour, hill, hillGrad, lossAt, report, slopeAlong, walk } from '../gradient/math.js';
 import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
@@ -35,7 +35,14 @@ describe('第 3 章', () => {
     for (const [n, L, hits] of r3.walk.slice(1)) { const { loss, guess } = report(walk(n)); expect(loss).toBeCloseTo(L, 9); expect(guess.filter((g, i) => g === [0, 2, 1, 2, 0, 1][i]).length).toBe(hits); }
     expect(r3.walk[1][2]).toBe(5);
   });
-  it('3.1：三个格子，一个下坡、一个上坡、一个平的', () => expect(SPOTS.map((k) => Math.sign(Number(((lossAt(k, 1e-4) - lossAt(k, -1e-4)) / 2e-4).toFixed(6))))).toEqual([-1, 1, 0]));
+  it('3.1：沿任何方向量出的斜率，都等于 ‖∇L‖ cos φ；一阶近似的预测', () => {
+    for (const at of [[0.95, -0.75], [-1.5, 1], [2, 2]]) { const g = hillGrad(...at), base = Math.atan2(g[1], g[0]); for (let d = -180; d <= 180; d += 15) expect(slopeAlong(at, base + (d * Math.PI) / 180)).toBeCloseTo(Math.hypot(...g) * Math.cos((d * Math.PI) / 180), 6); }
+    contour(1.4).flat().forEach(([x, y]) => expect(hill(x, y)).toBeCloseTo(1.4, 1));
+    expect((lossAt(200, 1e-4) - lossAt(200, -1e-4)) / 2e-4).toBeCloseTo(G0.W[0][200], 6);
+    const size2 = [...G0.W, G0.b].reduce((s, w) => s + norm(w) ** 2, 0);
+near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 2);
+    near([0.001, 0.0001].map((lr) => Math.log(3) - report(walk(1, lr)).loss), [0.509, 0.0615], 3);
+  });
   it('3.2：三种差分、拧的是最陡的那个权重、误差中间最低', () => {
     const s = slopes(0.1); near([s.forward, s.backward, s.central], [12.61, 11.41, 12.01]);
     near([EXACT.W[0][PICK], PICK], [r3.pick, r3.pickAt]);

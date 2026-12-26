@@ -45,7 +45,7 @@ export const roadmap = [
       {
         tag: '第 3 章', title: '梯度', status: 'done', link: '/03-gradient',
         children: [
-          { tag: '3.1', title: '梯度', sub: '闭着眼睛，摸出哪边是下坡', pic: 'slope', status: 'done', link: '/03-1-gradient' },
+          { tag: '3.1', title: '梯度', sub: '哪个方向，损失变得最快', pic: 'slope', status: 'done', link: '/03-1-gradient' },
           { tag: '3.2', title: '数值梯度', sub: '拧一点点，看损失变多少', pic: 'nudge', status: 'done', link: '/03-2-numeric' },
           { tag: '3.3', title: '链式法则', sub: '一关一关，把倍数乘起来', pic: 'chain', status: 'done', link: '/03-3-chain' },
           { tag: '3.4', title: '交叉熵和平方误差', sub: '错得最离谱，反而学不动', pic: 'flat', status: 'done', link: '/03-4-saturate' },

@@ -63,6 +63,7 @@
   & .keyline .k1 { background: var(--on); } & .keyline .k2 { background: var(--dim); } & .keyline .k3 { background: var(--az-marker); }
 
   /* 3.1 */
+  & .map { border-radius: 10px; background: var(--cell); }
   & .duo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 14px; align-items: center; }
   & .duo.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   & .aim { cursor: crosshair; }

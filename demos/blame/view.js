@@ -17,7 +17,7 @@ function mixer(root) {
     KNOWN.forEach((x, i) => { paint($(`c${i}`), x.map((v) => v * e[i]), 8); $(`v${i}`).textContent = `× ${fix(e[i])}`; x.forEach((v, k) => { all[k] += v * e[i]; }); });
     paint($('sum'), all, 6);
     press(tabs, real ? j : -1);
-    $('note').textContent = real ? tr`这是权重全为 0 时，“${tr(NAMES[j])}”这一层的真实误差。混出来的，就是 3.1 里一格一格拧出来的那张图。` : e.every((v) => Math.abs(v) < 0.01) ? tr`误差全是 0，谁也不说话，梯度也是 0，参数不用动了。` : tr`误差多大，这张图就混进去多少；误差是负的，就反着混。`;
+    $('note').textContent = real ? tr`这是权重全为 0 时，“${tr(NAMES[j])}”这一层的真实误差。混出来的，正是 3.1 里的 ∂L/∂W。` : e.every((v) => Math.abs(v) < 0.01) ? tr`误差全是 0，谁也不说话，梯度也是 0，参数不用动了。` : tr`误差多大，这张图就混进去多少；误差是负的，就反着混。`;
   };
   const load = (n) => { j = n; REAL.forEach((row, i) => { $(`e${i}`).value = row[n]; }); draw(); };
   const tabs = NAMES.map((n, i) => make('btn', tr`${tr(n)}那一层`, () => load(i)));
