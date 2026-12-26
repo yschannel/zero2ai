@@ -6,10 +6,10 @@ import { thumb } from '../../../../demos/pixel/math.js'
 import { useLang } from '../i18n.js'
 import { canRead, statusLabel } from '../roadmap.js'
 
-// <Say text="你好" />：banana 发来的消息，一个字一个字打出来。
+// <Say text="你好" />：banana 发来的消息，一个字一个字打出来。换人说：<Say who="jing" name="镜" text="……" />，头像是 public/jing.png。
 // 整句一直在页面里，没打到的部分只是先看不见，所以排版不会跳。
 export const Say = defineComponent({
-  props: { text: { type: String, required: true } },
+  props: { text: { type: String, required: true }, who: { type: String, default: 'banana' }, name: { type: String, default: 'banana' } },
   setup(props) {
     const n = ref(props.text.length)
     let timer = 0
@@ -24,10 +24,10 @@ export const Say = defineComponent({
       type()
     })
     onBeforeUnmount(() => clearTimeout(timer))
-    return () => h('div', { class: 'az-say is-banana' }, [
-      h('img', { src: withBase('/nana-smile.svg'), alt: '', width: 52, height: 52 }),
+    return () => h('div', { class: `az-say is-${props.who}` }, [
+      h('img', { src: withBase(props.who === 'banana' ? '/nana-smile.svg' : `/${props.who}.png`), alt: '', width: 52, height: 52 }),
       h('div', [
-        h('span', { class: 'az-say-who' }, 'banana'),
+        h('span', { class: 'az-say-who' }, props.name),
         h('div', { class: 'az-say-text' }, [h('span', props.text.slice(0, n.value)), h('span', { class: 'az-say-rest' }, props.text.slice(n.value))])
       ])
     ])

@@ -11,13 +11,13 @@ next:
   link: /03-1-gradient
 ---
 
-<Say text="我从来不知道正确的参数是多少，我只算一件事：现在往哪个方向走，损失降得最快。" />
+<Say who="jing" name="镜" text="我是镜，数学专攻。banana 讲了怎么做，接下来我讲为什么。" />
 
 <p class="az-kicker">第 3 章</p>
 
 # 梯度
 
-我的第三个秘密：<mark>学习，就是沿着损失下降最快的方向，一步一步更新参数。</mark>
+banana 的第三个秘密：<mark>学习，就是沿着损失下降最快的方向，一步一步更新参数。</mark>
 
 <Brief
   what-title="这一章讲什么"
