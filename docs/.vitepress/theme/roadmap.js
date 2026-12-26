@@ -45,13 +45,13 @@ export const roadmap = [
       {
         tag: '第 3 章', title: '梯度', status: 'done', link: '/03-gradient',
         children: [
-          { tag: '3.1', title: '梯度', sub: '哪个方向，损失变得最快', pic: 'slope', status: 'done', link: '/03-1-gradient' },
-          { tag: '3.2', title: '数值梯度', sub: '拧一点点，看损失变多少', pic: 'nudge', status: 'done', link: '/03-2-numeric' },
-          { tag: '3.3', title: '链式法则', sub: '一关一关，把倍数乘起来', pic: 'chain', status: 'done', link: '/03-3-chain' },
-          { tag: '3.4', title: '交叉熵和平方误差', sub: '错得最离谱，反而学不动', pic: 'flat', status: 'done', link: '/03-4-saturate' },
-          { tag: '3.5', title: '梯度的矩阵形式', sub: '把三张图混成一张', pic: 'mix', status: 'done', link: '/03-5-matrix' },
-          { tag: '3.6', title: '梯度检验', sub: '不报错的错，怎么抓', pic: 'check', status: 'done', link: '/03-6-check' },
-          { tag: '3.7', title: '动手写梯度', sub: '换你来写，当场运行', pic: 'code', status: 'done', link: '/03-7-practice' }
+          { tag: '3.1', title: '梯度', sub: '损失增长最快的方向', pic: 'slope', status: 'done', link: '/03-1-gradient' },
+          { tag: '3.2', title: '数值梯度', sub: '用差分逼近导数', pic: 'nudge', status: 'done', link: '/03-2-numeric' },
+          { tag: '3.3', title: '链式法则', sub: '逐层相乘，传回参数', pic: 'chain', status: 'done', link: '/03-3-chain' },
+          { tag: '3.4', title: '交叉熵和平方误差', sub: '同样的错，梯度不同', pic: 'flat', status: 'done', link: '/03-4-saturate' },
+          { tag: '3.5', title: '梯度的矩阵形式', sub: '误差乘输入，一步算完', pic: 'mix', status: 'done', link: '/03-5-matrix' },
+          { tag: '3.6', title: '梯度检验', sub: '用数值梯度验证公式', pic: 'check', status: 'done', link: '/03-6-check' },
+          { tag: '3.7', title: '动手写梯度', sub: '三个函数，当场运行', pic: 'code', status: 'done', link: '/03-7-practice' }
         ]
       },
       {
