@@ -11,13 +11,13 @@ next:
   link: /05-1-linear-regression
 ---
 
-<Say text="最后一章了。这次不看我表演，你来当教练。" />
+<Say who="hitomi" name="Hitomi" text="最后一章。该看清的都看清了，现在由你来训练它。" />
 
 <p class="az-kicker">第 5 章</p>
 
 # 从零训练
 
-我的第五个秘密：<mark>我没有天赋，只有步数。</mark>
+banana 的第五个秘密：<mark>它没有天赋，它会的每一样，都是从全 0 开始一步步训练出来的。</mark>
 
 <Brief
   what-title="这一章讲什么"

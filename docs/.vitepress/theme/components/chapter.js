@@ -6,7 +6,7 @@ import { thumb } from '../../../../demos/pixel/math.js'
 import { useLang } from '../i18n.js'
 import { canRead, statusLabel } from '../roadmap.js'
 
-// <Say text="你好" />：banana 发来的消息，一个字一个字打出来。换人说：<Say who="jing" name="镜" text="……" />，头像是 public/jing.png。
+// <Say text="你好" />：banana 发来的消息，一个字一个字打出来。换人说：<Say who="hitomi" name="Hitomi" text="……" />，头像是 public/hitomi.png。
 // 整句一直在页面里，没打到的部分只是先看不见，所以排版不会跳。
 export const Say = defineComponent({
   props: { text: { type: String, required: true }, who: { type: String, default: 'banana' }, name: { type: String, default: 'banana' } },
@@ -41,6 +41,17 @@ export const Kagami = defineComponent({
     return () => h('div', { class: 'az-say is-human' }, [
       h('img', { src: withBase('/avatar.jpg'), alt: '', width: 52, height: 52 }),
       h('div', [h('span', { class: 'az-say-who' }, tr`Kagami，插一句`), h('div', { class: 'az-say-text' }, slots.default?.())])
+    ])
+  }
+})
+
+// <Hitomi>……</Hitomi>：第 3 章起，每节最多一处，用一句话点破这一节的本质。
+export const Hitomi = defineComponent({
+  setup(_, { slots }) {
+    const { tr } = useLang()
+    return () => h('div', { class: 'az-say is-insight' }, [
+      h('img', { src: withBase('/hitomi.png'), alt: '', width: 52, height: 52 }),
+      h('div', [h('span', { class: 'az-say-who' }, tr`Hitomi，一眼看穿`), h('div', { class: 'az-say-text' }, slots.default?.())])
     ])
   }
 })

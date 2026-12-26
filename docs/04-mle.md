@@ -11,13 +11,13 @@ next:
   link: /04-1-likelihood
 ---
 
-<Say text="你以为损失是谁拍脑袋定的？它们是同一个问题的答案。" />
+<Say who="hitomi" name="Hitomi" text="交叉熵和平方误差，看着毫不相干。在我眼里，它们出自同一个式子。" />
 
 <p class="az-kicker">第 4 章</p>
 
 # 最大似然
 
-我的第四个秘密：<mark>我一直在当侦探。证据已经摆在那里，我只问一句：是谁干的，证据才最不奇怪？</mark>
+banana 的第四个秘密：<mark>训练，就是找一组参数，让已经看到的数据出现的概率最大。</mark>
 
 <Brief
   what-title="这一章讲什么"

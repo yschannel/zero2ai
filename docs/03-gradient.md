@@ -11,7 +11,7 @@ next:
   link: /03-1-gradient
 ---
 
-<Say who="jing" name="镜" text="我是镜，数学专攻。banana 讲了怎么做，接下来我讲为什么。" />
+<Say who="hitomi" name="Hitomi" text="我是 Hitomi，数学专攻。banana 会告诉你怎么做，我让你看见为什么。" />
 
 <p class="az-kicker">第 3 章</p>
 
