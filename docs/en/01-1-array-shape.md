@@ -24,8 +24,8 @@ In this picture, you see a banana. So what do I see?
 <Demo name="pixel/eye" />
 
 <Brief
-  why="The pictures and text you send me all arrive as numbers standing in formation. If you cannot read the formation, none of the later code will make sense."
-  can="Glance at a shape and say how a pile of numbers is arranged."
+  why="Images and text must be represented as arrays before they enter a model."
+  can="Read an array's structure from its shape, and create arrays."
 />
 
 With so many numbers, how do I keep them? Picture a bookcase divided into cells. Put the numbers in, and you have an **array**. The banana picture has too many cells, so let us start with a small bookcase:

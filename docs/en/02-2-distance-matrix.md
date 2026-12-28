@@ -24,8 +24,8 @@ This time 6 new pictures arrive at once, and each has to be compared with the 3 
 <Demo name="pairs/table" />
 
 <Brief
-  why="What you compare is usually a whole batch. Computing the whole table at once is dozens of times faster than a loop."
-  can="Compute the distances between every pair from two batches without a loop, and see in advance whether you have enough memory."
+  why="Real data comes in batches, and computing it at once is dozens of times faster than a loop."
+  can="Compute the distance matrix of two batches without a loop, and estimate the memory needed."
 />
 
 ## The loop version {#循环版}

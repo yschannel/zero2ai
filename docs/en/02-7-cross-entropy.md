@@ -26,8 +26,8 @@ Some right guesses are confident, others just lucky. Some wrong guesses are clos
 "Right" and "wrong" alone can't tell them apart. Can one number say how bad my guess was?
 
 <Brief
-  why="That number is called the loss. Training a model means finding ways to make the loss smaller and smaller. For models that recognize pictures or chat, the most common loss is cross-entropy."
-  can="Compute the cross-entropy of a batch of pictures, and explain why it only looks at the probability of the right answer."
+  why="Training aims to reduce the loss, and the most common loss for classifiers is cross-entropy."
+  can="Compute the cross-entropy of a batch, and explain why it depends only on the probability of the right answer."
 />
 
 ## Only the right answer counts {#只看正确答案}

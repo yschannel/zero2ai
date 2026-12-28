@@ -24,8 +24,8 @@ Squash the banana flat, and what is left? Is it the same whether you press down 
 <Demo name="reduce/squash" />
 
 <Brief
-  why="A picture has hundreds of numbers, too many to take in. A sum, a mean and a maximum all press a line of numbers into one."
-  can="Glance at the code and know which way it presses, and what shape is left."
+  why="Sum, mean and maximum all combine many numbers into one along a direction."
+  can="Tell the direction from axis, and state the shape of the result."
 />
 
 ## Which way to press? {#往哪边压}

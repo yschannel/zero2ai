@@ -24,8 +24,8 @@ Someone scrambled the banana. Not one number is missing, and the order has not c
 <Demo name="reshape/fix" />
 
 <Brief
-  why="A picture is a table, but many models accept only one long line of numbers. Before you feed it in, you have to flatten the picture."
-  can="Give a pile of numbers a new shape, and know why not a single one has to move."
+  why="Many models accept only one-dimensional input, so images must be flattened first."
+  can="Change an array's shape, and explain why no data has to move."
 />
 
 ## A new shape {#换个-shape}

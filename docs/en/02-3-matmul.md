@@ -26,8 +26,8 @@ In the last section, to find out how far apart two pictures are, we subtracted c
 Only one number is left. Can it tell me how far apart the two pictures are?
 
 <Brief
-  why="Most of the computation inside a model is matrix multiplication. It is also extremely fast, because NumPy hands it to code written specially for it."
-  can="Understand what @ computes, then use it to get the whole distance table without building a 4 GB diff."
+  why="Most of a model's computation is matrix multiplication, which NumPy runs with specially optimized code."
+  can="Explain every result of @, and use it to compute the distance matrix without a 4 GB intermediate array."
 />
 
 ## Expand the square {#把平方拆开}

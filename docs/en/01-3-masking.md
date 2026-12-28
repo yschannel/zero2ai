@@ -24,8 +24,8 @@ To crop a picture on the last page, you had to give positions. This time you do 
 <Demo name="pixel/pick" />
 
 <Brief
-  why="Often you cannot say where the numbers you want are, only what they are like. Cutting out a picture, selecting data and fixing bad values all work this way."
-  can="Pick and change numbers with a condition, and judge whether you might change the original array by accident."
+  why="When selecting data, what you know is usually a condition, not a position."
+  can="Select and change elements by condition, and tell whether the original array is affected."
 />
 
 It is easier to see on the small bookcase. For example, let us find everything greater than 6, in two steps.

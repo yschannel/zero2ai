@@ -24,8 +24,8 @@ A picture has so many cells, and I want just one part of it. How do I take it ou
 <Demo name="pixel/cut" />
 
 <Brief
-  why="Cropping a picture or pulling a few records out of a big pile of data both come down to giving positions."
-  can="Take any cell, any shelf or any patch out of an array."
+  why="Cropping images and selecting samples both rely on indexing."
+  can="Take any cell, shelf or patch with indices and slices."
 />
 
 To crop a patch, you first need to find a single cell. Back at the small bookcase, just give the address: first which shelf, then which cell. I do have one habit when I count, though: <mark>I start from 0</mark>. Tap any cell to see:

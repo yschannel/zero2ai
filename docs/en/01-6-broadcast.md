@@ -26,8 +26,8 @@ When you adjust a photo's brightness on your phone, one drag lights up the whole
 Wait. The brightness is just **one** number, and the picture has 528. How do you add one number to 528?
 
 <Brief
-  why="When the same thing has to be done to hundreds of shelves, you need no loop. The smaller one spreads itself out."
-  can="Look at two shapes and know whether they can be computed together. You can also subtract its own mean from each shelf."
+  why="Broadcasting lets arrays of different shapes be computed together, without loops."
+  can="Tell whether two shapes broadcast, and subtract its own mean from each shelf."
 />
 
 ## The smaller one spreads itself out {#小的会自己铺开}

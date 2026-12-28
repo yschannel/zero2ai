@@ -26,8 +26,8 @@ I have only ever seen three pictures: a banana, an apple and a pair of cherries.
 I have no eyes. So how did I guess?
 
 <Brief
-  why="Picking the most similar one out of a big pile is useful everywhere: recognizing pictures, finding similar photos, guessing which song you will like."
-  can="Compute how far apart two pictures are, then find the nearest one among many with one line of code."
+  why="Search, recommendation and classification often measure similarity by distance."
+  can="Compute the Euclidean distance between two pictures, and find the nearest one in a batch."
 />
 
 ## The distance between two pictures {#两张图的距离}
