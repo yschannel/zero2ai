@@ -1,6 +1,6 @@
 ---
 title: Getting started with image classification
-description: "banana's second secret: it recognizes nothing. It computes a number for every answer and picks the best one."
+description: "banana's second secret: it recognizes nothing. It computes a number for every answer and picks the best."
 pageClass: az-chapter
 aside: false
 prev:
@@ -17,15 +17,15 @@ next:
 
 # Getting started with image classification
 
-My second secret: <mark>I recognize nothing. I just compute a number for every answer and pick the best one.</mark>
+My second secret: <mark>I recognize nothing. I compute a number for every answer and pick the best.</mark>
 
 <Brief
   what-title="What this chapter covers"
-  what="Starting from the numbers in one picture, we work step by step to “I am 90% sure this is a banana”."
-  why="Recognizing pictures, translating, chatting: the last step of the model is always this. Score every answer, turn the scores into probabilities, then pick from them."
-  can="Write all three steps yourself, without a single loop: scoring, turning scores into probabilities, and checking how good the guess was."
+  what="From the numbers in a picture to “90% banana”."
+  why="Recognizing pictures, translating, chatting: the last step is always to score the answers and pick one."
+  can="Compute scores, probabilities and the loss, without a loop."
 />
 
-Each section solves the trouble left by the one before it:
+From distance to loss, eight sections:
 
 <SubPages link="/02-vectorize" />

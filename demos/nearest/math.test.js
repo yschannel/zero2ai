@@ -20,7 +20,7 @@ describe('2.1 的例子和 NumPy 一致', () => {
     expect(best).toBe(r.quiz[i].best);
     expect(d.filter((n) => n === d[best])).toHaveLength(1);
   }));
-  it('数组没有 .sqrt()，Kagami 说的那个报错', () => expect(r.noMethod).toBe("AttributeError: 'numpy.ndarray' object has no attribute 'sqrt'"));
+  it('数组没有 .sqrt()，Issui 说的那个报错', () => expect(r.noMethod).toBe("AttributeError: 'numpy.ndarray' object has no attribute 'sqrt'"));
 });
 
 describe('开头的画板', () => {

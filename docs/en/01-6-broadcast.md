@@ -80,11 +80,11 @@ When we forgot `keepdims` just now, at least there was an error. But if the book
 
 `(2, 2)` and `(2,)`: 2 against 2. By the rules there is nothing wrong, so it quietly gives the wrong answer.
 
-<Kagami>
+<Issui>
 
 This is where I tripped when testing myself. `x` was `(5, 5)`. I saw only that it could be computed, and missed that it was subtracting the means of other rows. Now I always ask one more question: does the small one spread row by row, or column by column?
 
-</Kagami>
+</Issui>
 
 So remember: <mark>if you compute by shelf and want to put it back, always add keepdims.</mark> When you compute by column you can leave it out, because the row that is left spreads down anyway.
 

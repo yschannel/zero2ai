@@ -1,6 +1,6 @@
 ---
 title: NumPy 入门
-description: banana 的第一个秘密：文字和图片到它那里，都会变成数字。
+description: banana 的第一个秘密：文字和图片，到它那里都是数字。
 pageClass: az-chapter
 aside: false
 prev:
@@ -17,15 +17,15 @@ next:
 
 # NumPy 入门
 
-我的第一个秘密：<mark>不管你发来的是文字还是图片，到了我这里，全都会变成数字。</mark>
+我的第一个秘密：<mark>文字和图片，到我这里都是数字。</mark>
 
 <Brief
   what-title="NumPy 是什么"
-  what="Python 的一个工具库，专门存放和计算一大堆排得整整齐齐的数字。"
-  why="我从头到尾都在算这些数字。以后手写 AI，每一步都要用到它。"
-  can="拿到一张图，把它当成数字来裁、抠、改。"
+  what="Python 的工具库，专门计算成片的数字。"
+  why="我一直在算数字，以后每一步都用它。"
+  can="把图当成数字，来裁、抠、改。"
 />
 
-前六节都拿同一根香蕉动手，最后一节换你来写：
+同一根香蕉，共七节：
 
 <SubPages link="/01-numpy" />

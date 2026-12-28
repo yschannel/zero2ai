@@ -86,11 +86,11 @@ $$\frac{p_i}{p_j} = e^{\,o_i - o_j}$$
 
 With a difference of 0, the probabilities are equal. With a difference of 1, one is about 2.7 times the other.
 
-<Kagami>
+<Issui>
 
 When I worked out `softmax([5, 5 + ln 2])`, I answered `[1/2, 1/2]`. The right answer is `[1/3, 2/3]`. A score that is ln 2 higher has twice the probability. Only a difference of 0 gives equal probabilities.
 
-</Kagami>
+</Issui>
 
 ## Predicting with argmax {#预测用-argmax}
 

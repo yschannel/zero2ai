@@ -72,11 +72,11 @@ $$\frac{\partial}{\partial o_j} \ln \sum_k e^{o_k} = \frac{e^{o_j}}{\sum_k e^{o_
 
 :::
 
-<Kagami>
+<Issui>
 
 我手推 $\frac{\partial L}{\partial p}$ 时，第一次写成了 $\frac{-y^2}{p(1-p)}$。检查的办法很简单：代 $y = 1$ 进去，应该得到 $-1/p$，对不上就是错了。后来拆成两项，一项一项求，就没再错。
 
-</Kagami>
+</Issui>
 
 考考你：
 

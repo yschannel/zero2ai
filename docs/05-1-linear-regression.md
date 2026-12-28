@@ -85,11 +85,11 @@ Xb = np.hstack((X, ones))   # (n, d) → (n, d + 1)
 
 这样 `w` 多一格，最后那格就是 `b`，预测又变回一句 `Xb @ w`，损失和梯度的公式都不用改。
 
-<Kagami>
+<Issui>
 
 这两行我踩了两个坑：`np.ones(n, 1)` 会报错，shape 得写成一个元组 `(n, 1)`；`np.hstack` 也只收一样东西，两块要先包进一个元组里。
 
-</Kagami>
+</Issui>
 
 考考你：
 

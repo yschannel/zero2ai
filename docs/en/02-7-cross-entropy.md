@@ -104,11 +104,11 @@ As [2.6](/en/02-6-stability#先减最大值) said, when scores are very far apar
 
 `np.log(0)` is negative infinity, written `-inf`. Cells 1 and 2 turn into `0 * -inf`, which the computer can't work out, so it gives [nan](/en/02-3-matmul#代价). With one `nan` in a cell, the sum is `nan`, then so is the mean, and the loss of the whole batch is `nan`.
 
-<Kagami>
+<Issui>
 
 I guessed 0. In mathematics there is indeed a convention that 0 times log 0 counts as 0, but the computer doesn't know about it.
 
-</Kagami>
+</Issui>
 
 </Guess>
 
@@ -124,11 +124,11 @@ def cross_entropy(P, Y):
 
 `np.clip(P, 1e-12, 1)` replaces anything smaller than $10^{-12}$ with $10^{-12}$ and leaves the rest alone. If the right answer really does get probability 0, the loss is 27.6: large, but still an ordinary number.
 
-<Kagami>
+<Issui>
 
 I once wrote `max(EPS, math.log(prob))`, where `EPS` is `1e-12`. The protection was in the wrong place: what needs fixing is the probability going into the log, not the result coming out. For probabilities below 1 the log is negative, so that comparison turned every one of them into `1e-12`, and every picture's loss became `-1e-12`.
 
-</Kagami>
+</Issui>
 
 A quick quiz:
 

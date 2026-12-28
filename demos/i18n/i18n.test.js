@@ -94,7 +94,7 @@ describe('英日页面和中文页对得上', async () => {
     return {
       html, head,
       same: {
-        parts: [...body.matchAll(/<(Demo|Guess|SubPages|Brief|Say|Def|Term|Kagami|Learned|HomePage|mark)\b(?: name="([\w-]+\/[\w-]+)"| link="([^"]+)")?/g)].map((m) => m.slice(1).join(' ')),
+        parts: [...body.matchAll(/<(Demo|Guess|SubPages|Brief|Say|Def|Term|Issui|Learned|HomePage|mark)\b(?: name="([\w-]+\/[\w-]+)"| link="([^"]+)")?/g)].map((m) => m.slice(1).join(' ')),
         ids: [...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]),
         fences: (body.match(/^```/gm) ?? []).length,
         goals: (/goals:\n((?: {2}- .*\n)+)/.exec(`${head}\n`)?.[1].match(/^ {2}-/gm) ?? []).length,

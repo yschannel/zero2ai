@@ -74,11 +74,11 @@ One look at the shapes also tells you whether `@` works. <mark>The two numbers i
 
 Don't confuse it with `*`. With `*`, two numbers in the same position are multiplied, and the shape stays the same. With `@`, every row meets every column, and the products are added up as well.
 
-<Kagami>
+<Issui>
 
 When computing `diff` in the last section, each strip had to be added up after squaring. My first idea was `@`. But `diff @ diff` simply raises an error. Then it clicked: `@` makes different rows and columns meet each other. When each strip only deals with itself, squaring and `sum` is enough.
 
-</Kagami>
+</Issui>
 
 <Def>
 <Term name="Matrix multiplication @">Multiplying an (n, k) matrix by a (k, m) matrix gives an (n, m) matrix. Row i, column j is the dot product of row i of the first and column j of the second.</Term>
@@ -142,11 +142,11 @@ The trouble is that it spreads: <mark>add, subtract, multiply, divide or sum, an
 
 Now you know what `np.maximum(D2, 0)` does. It turns cells that came out negative into 0 before the square root, so `nan` never gets a chance to appear.
 
-<Kagami>
+<Issui>
 
 I got this version right on the first try, yet the test failed. The two ways differed by about 0.0000001. The code was fine. It was rounding error, and the test was too strict. So when you compare two decimals, don't demand that they be identical. Allow a tiny difference.
 
-</Kagami>
+</Issui>
 
 So both ways are useful. With many pictures, use `@`. With few, or when very small distances matter, subtract first and then square, as in the last section.
 

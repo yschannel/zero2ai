@@ -70,13 +70,13 @@ So whatever happens next, each shelf moves as one strip and never comes apart. T
 
 To take out one strip of differences, write `diff[i, j]`: <mark>`i` says which new picture, `j` says which known picture</mark>.
 
-<Kagami>
+<Issui>
 
 `diff[1, 2]` is the difference between new picture 1 and known picture 2. But which one is subtracted from which? I got it backwards the first time. This is how I finally made sense of it: wherever `None` is inserted, the index of that axis has no effect.
 
 In `Q[:, None, :]` the `None` is at axis 1, so `j` has no effect. It only looks at `i`, which gives new picture `i`, `Q[i]`. In `X[None, :, :]` the `None` is at axis 0, so `i` has no effect. It only looks at `j`, which gives known picture `j`, `X[j]`. So `diff[i, j]` is `Q[i] - X[j]`, new minus known.
 
-</Kagami>
+</Issui>
 
 Back to the 6 pictures at the start. The whole table takes just these lines:
 
@@ -129,11 +129,11 @@ How big is `diff`? <mark>Multiply all the numbers in its shape, then multiply by
 
 <Demo name="pairs/memory" />
 
-<Kagami>
+<Issui>
 
 For 1000 points with 8 numbers each, I guessed that `diff` takes 8 MB. It was 64 MB. I had only multiplied 1000 × 1000 and forgot that every cell of the table still holds 8 numbers.
 
-</Kagami>
+</Issui>
 
 <Learned />
 

@@ -45,11 +45,11 @@ Notice the two layers of parentheses: the arrays to join go into a tuple first, 
 
 ## A missing pair of parentheses {#少了一对括号}
 
-<Kagami>
+<Issui>
 
 `x.sum` and `x.sum()` are very different. Without parentheses you get the method `sum` itself, and printing it shows `<built-in method sum …>`. Only with parentheses does it actually compute. I have made this mistake twice. Another time it was the other way around: I wrote `x(...)` to take a value, and the error said the array was not callable, meaning it cannot be run like a function.
 
-</Kagami>
+</Issui>
 
 It is easy to remember: <mark>parentheses mean “do”, square brackets mean “take”.</mark>
 

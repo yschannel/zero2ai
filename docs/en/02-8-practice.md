@@ -36,11 +36,11 @@ When comparing answers, don't use `==`. Computers store decimals with a tiny err
 
 The first run takes a moment, because Python has to be fetched into your browser first (a dozen or so MB, so take note if you are on mobile data).
 
-<Kagami>
+<Issui>
 
 While writing softmax, I once renamed a variable. `shifted` was already the result after subtracting the maximum, yet the next line still said `np.exp(z - shifted)`, which subtracted again. There was no error. Every probability simply came out equal, and only the tests caught it. So even if all you change is a name, run the tests again.
 
-</Kagami>
+</Issui>
 
 Did all four pass? Put them after the scoring from [2.4](/en/02-4-linear#一批图-一行代码), and this chapter becomes one continuous road:
 

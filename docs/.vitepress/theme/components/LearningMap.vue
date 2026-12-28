@@ -105,8 +105,8 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); seen?.disconnect() })
     </div>
 
     <p class="az-me">
-      <template v-if="ticks">{{ tr`你已经学会了 ${ticks} 条。进度只存在这个浏览器里。` }}<button type="button" @click="reset">{{ tr`清空进度` }}</button></template>
-      <template v-else>{{ tr`每页末尾有一份清单，学会一条就打个勾，banana 会跟着往下滑。` }}</template>
+      <template v-if="ticks">{{ tr`已学会 ${ticks} 条，只存在这个浏览器里。` }}<button type="button" @click="reset">{{ tr`清空进度` }}</button></template>
+      <template v-else>{{ tr`学会一条，在页尾打个勾，banana 就往下滑。` }}</template>
     </p>
 
     <div class="az-stages">

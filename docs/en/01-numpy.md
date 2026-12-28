@@ -1,6 +1,6 @@
 ---
 title: Getting started with NumPy
-description: "banana's first secret: every text and picture it receives turns into numbers."
+description: "banana's first secret: text and pictures are all numbers to it."
 pageClass: az-chapter
 aside: false
 prev:
@@ -17,15 +17,15 @@ next:
 
 # Getting started with NumPy
 
-My first secret: <mark>whether you send me text or a picture, by the time it reaches me it is all numbers.</mark>
+My first secret: <mark>text and pictures are all numbers to me.</mark>
 
 <Brief
   what-title="What NumPy is"
-  what="A Python library made for storing and computing with large, neatly arranged piles of numbers."
-  why="I compute with these numbers from start to finish. Once you write AI by hand, every step will use it."
-  can="Take a picture and crop it, cut things out of it and change it, all as numbers."
+  what="A Python library for computing with whole blocks of numbers."
+  why="I compute with numbers all the time, and every later step uses it."
+  can="Crop, cut out and change a picture, all as numbers."
 />
 
-The first six sections all work on the same banana. In the last one, it is your turn to write:
+One banana, seven sections:
 
 <SubPages link="/01-numpy" />

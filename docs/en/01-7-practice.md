@@ -28,11 +28,11 @@ There are six little tools, and each fits on a single line. Before you start, th
 
 Mistakes are fine. This runs real Python, and it will tell you what is wrong. The first run takes a moment, because Python has to be fetched into your browser first (a dozen or so MB, so take note if you are on mobile data).
 
-<Kagami>
+<Issui>
 
 I once wrote a function much like the last task. It should have worked shelf by shelf, but I forgot `axis`, and the first test passed anyway. That test had only one shelf, so computing everything and computing by shelf gave the same result. With two shelves, it was exposed at once. So now, when I write tests, I use at least two shelves.
 
-</Kagami>
+</Issui>
 
 Did all six pass? This is the first NumPy code you have written yourself. Copy it and keep it safe.
 

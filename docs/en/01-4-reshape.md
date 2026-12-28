@@ -84,11 +84,11 @@ There is an extra 1 but not a single extra number, so what is it for? Keep it in
 
 </Guess>
 
-<Kagami>
+<Issui>
 
 I guessed this one wrong. I thought that once `b` had become several shelves, `x` would become several shelves too. In fact, `reshape` does not touch the shape of `x`. What it gives you is a new way to read it.
 
-</Kagami>
+</Issui>
 
 Remember the first of the three steps? In truth, `x` never needs lining up. <mark>In memory, it is one long line already</mark>. The bookcase of `b` is only how it looks.
 

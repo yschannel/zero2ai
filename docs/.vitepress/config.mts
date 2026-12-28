@@ -18,7 +18,7 @@ const locales = {
     label: 'English',
     lang: 'en-US',
     title: 'AI Fundamentals from One Banana',
-    description: 'To an AI, a banana is a pile of numbers. Learn to read them, then build your own model by hand, no libraries.',
+    description: 'To an AI, a banana is just numbers. Write a model that knows one, by hand, no libraries.',
     themeConfig: {
       siteTitle: 'AI from One Banana',
       docFooter: { prev: 'Previous', next: 'Next' },
@@ -36,7 +36,7 @@ const locales = {
     label: '日本語',
     lang: 'ja-JP',
     title: 'バナナ1本から学ぶ AI の基礎',
-    description: 'AI から見れば、バナナは数の集まりです。それを読み解き、ライブラリに頼らず、自分のモデルを一歩ずつ手で書いていきます。',
+    description: 'AI から見れば、バナナはただの数。ライブラリなしで、それを見分けるモデルを手で書きます。',
     themeConfig: {
       siteTitle: 'バナナ1本から学ぶ AI',
       docFooter: { prev: '前のページ', next: '次のページ' },
@@ -56,7 +56,7 @@ export default defineConfig({
   lang: 'zh-CN',
   locales,
   title: '从一根香蕉学 AI 底层',
-  description: '香蕉在 AI 眼里是一堆数字。看懂它们，不调包，一步步手写出自己的模型。',
+  description: '在 AI 眼里，香蕉只是数字。不调包，亲手写出认得它的模型。',
   base,
   cleanUrls: true,
   // 默认终端风（深色），右上角可以切换到日间版

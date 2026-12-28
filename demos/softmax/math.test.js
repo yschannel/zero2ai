@@ -14,7 +14,7 @@ describe('2.5 的例子和 NumPy 一致', () => {
     const show = (p) => p.map((v) => v.toFixed(3)).join();
     expect(new Set([softmax(o), ...wrong].map(show)).size).toBe(3);
   }));
-  it('Kagami 那道题：差 ln 2，概率差 2 倍', () => near(r.ln2, [1 / 3, 2 / 3]));
+  it('Issui 那道题：差 ln 2，概率差 2 倍', () => near(r.ln2, [1 / 3, 2 / 3]));
   it('两个答案就是 sigmoid', () => near([2, -2].map((t) => 1 / (1 + Math.exp(-t))), r.two));
   it('结尾：得分不除以 500 就算出 nan', () => { expect(r.tooBig).toEqual(['nan', '0.0', '0.0']); expect(plain([1133, -1561.5, -332])).toEqual([NaN, 0, 0]); });
 });

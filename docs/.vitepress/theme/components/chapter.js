@@ -1,4 +1,4 @@
-// 章节页用的几个小组件：banana 和 Kagami 说话、严谨地说、先猜再看解释、子页入口。
+// 章节页用的几个小组件：banana 和 Issui 说话、严谨地说、先猜再看解释、子页入口。
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import Demo from './Demo.vue'
@@ -34,13 +34,13 @@ export const Say = defineComponent({
   }
 })
 
-// <Kagami>我踩过的坑……</Kagami>：这一章由 banana 讲，踩坑的地方 Kagami 本人插话。
-export const Kagami = defineComponent({
+// <Issui>我踩过的坑……</Issui>：这一章由 banana 讲，踩坑的地方 Issui 本人插话。
+export const Issui = defineComponent({
   setup(_, { slots }) {
     const { tr } = useLang()
     return () => h('div', { class: 'az-say is-human' }, [
       h('img', { src: withBase('/avatar.jpg'), alt: '', width: 52, height: 52 }),
-      h('div', [h('span', { class: 'az-say-who' }, tr`Kagami，插一句`), h('div', { class: 'az-say-text' }, slots.default?.())])
+      h('div', [h('span', { class: 'az-say-who' }, tr`Issui，插一句`), h('div', { class: 'az-say-text' }, slots.default?.())])
     ])
   }
 })

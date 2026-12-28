@@ -38,11 +38,11 @@ The number after `axis` says which number in the shape it means. <mark>axis=0 pr
 
 This is the easiest thing to get backward: `axis=0` does not mean “add up each shelf separately”. It means “press the shelves away”, and what is left is the sum of each column.
 
-<Kagami>
+<Issui>
 
 I got the direction of `axis` backward three separate times. Then I stopped thinking about directions and looked only at the shape: if I want one number per column, the shelf count has to go, so it is `axis=0`. Once it is written, I check the shape of the result: is the number that disappeared the one I meant?
 
-</Kagami>
+</Issui>
 
 ## What about three dimensions? {#三维呢}
 
