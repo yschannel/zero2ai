@@ -55,11 +55,11 @@ Another one. Guess first:
 
 All three scores are too large. After `exp` they are all `inf`, and after the division they are all `nan`.
 
-<Kagami>
+<Issui>
 
 My answer was `[0.090, 0.245, 0.665]`. That is the mathematical answer, but the question was what the computer gives. So ask one more thing: is there a step in between where a number gets too large or too small to fit?
 
-</Kagami>
+</Issui>
 
 </Guess>
 
@@ -110,11 +110,11 @@ P = e / row_sum
 
 `P[i, j]` is the probability I give to new picture `i` being answer `j`.
 
-<Kagami>
+<Issui>
 
 I once wrote the shape of `O - row_max` as `(n, 1)`. It is `(n, k)`. Only operations that press a direction away, like `max` and `sum`, make the shape smaller. In a subtraction the smaller one spreads out, and the result keeps the full size.
 
-</Kagami>
+</Issui>
 
 ::: details Going further: don't wait for a warning
 

@@ -47,9 +47,9 @@ onBeforeUnmount(() => { if (cleanup) cleanup() })
       <aside class="az-card">
         <p class="az-card-cmd"><span class="az-g">$</span> whoami</p>
         <div class="az-card-who">
-          <img :src="withBase('/avatar.jpg')" :alt="tr`Kagami 的头像`" width="64" height="64" />
+          <img :src="withBase('/avatar.jpg')" :alt="tr`Issui 的头像`" width="64" height="64" />
           <div>
-            <p class="az-card-name">Kagami</p>
+            <p class="az-card-name">Issui</p>
             <p class="az-card-meta">{{ tr`北邮 CS 在读 · 推导爱好者` }}</p>
           </div>
         </div>

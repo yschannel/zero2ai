@@ -124,7 +124,7 @@ function race(root) {
       $('race').classList.add('done');
       $('go').disabled = false;
       $('go').textContent = tr`再跑一次`;
-      $('note').textContent = tr`又快了 5 倍左右。时间是在 Kagami 电脑上测的，各跑 5 次，取最快的一次。`;
+      $('note').textContent = tr`又快了 5 倍左右。时间是在 Issui 电脑上测的，各跑 5 次，取最快的一次。`;
     }, still ? 0 : broadcast * SLOW * 1000 + 100);
   });
   return () => clearTimeout(timer);

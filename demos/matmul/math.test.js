@@ -17,7 +17,7 @@ describe('2.3 的例子和 NumPy 一致', () => {
     expect(matmul(A, B)).toEqual(r.AB);
     ASKS.forEach(([i, j]) => expect(r.AB[i][j]).toBeDefined());
   });
-  it('diff @ diff 会报错，Kagami 说的那个', () => expect(r.diffAt).toContain('ValueError'));
+  it('diff @ diff 会报错，Issui 说的那个', () => expect(r.diffAt).toContain('ValueError'));
   it('用 @ 大约快 5 倍', () => expect(Math.round(TIMING.broadcast / TIMING.matmul)).toBe(5));
 });
 

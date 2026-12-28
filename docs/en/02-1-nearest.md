@@ -56,11 +56,11 @@ Lay each one out as a row, stack the three rows, and you get a bookcase `X`, wit
 
 The subtraction relies on [broadcasting](/en/01-6-broadcast#小的会自己铺开), and the sum on [`axis=1`](/en/01-5-axis#往哪边压): we want one number per picture, so the cells are what we press away.
 
-<Kagami>
+<Issui>
 
 For the square root I once wrote `b.sqrt()`, and got an error saying arrays have no such thing. But `b.sum()` works fine! Here is how I tell them apart now: functions that merge many numbers into one, like `sum`, `max` and `mean`, work both ways. Functions that treat each number separately, like `sqrt`, `exp` and `log`, can only be written `np.sqrt(b)`.
 
-</Kagami>
+</Issui>
 
 Quick quiz. Don't calculate yet, just look and guess:
 

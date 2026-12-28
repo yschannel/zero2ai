@@ -63,7 +63,7 @@ scripts/make_reference.py 重新生成参考答案：python scripts/make_referen
 | `<Def><Term name="shape">定义</Term></Def>` | 「严谨地说」小框 |
 | `<Guess name="masking/view-guess">解释</Guess>` | 先猜再运行的 demo，猜完才显示解释（解释前后各空一行，才能写 Markdown） |
 | `<Say text="你好" />` | banana 发来的消息，逐字打出来 |
-| `<Kagami>我踩过的坑</Kagami>` | Kagami 本人插话 |
+| `<Issui>我踩过的坑</Issui>` | Issui 本人插话 |
 | `<SubPages link="/01-numpy" />` | 一章的子页入口，内容来自 `roadmap.js` |
 | `<Predict :options="['A', 'B']" answer="B">运行后显示的内容</Predict>` | 预测卡：先猜才能运行 |
 | `<ShapeAlign :a="[3, 4]" :b="[3, 1]" />` | 广播对齐图，自动算能不能广播 |

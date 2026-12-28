@@ -108,7 +108,7 @@ function race(root) {
     timer = setTimeout(() => {
       $('race').classList.add('done');
       buttons.forEach((b, i) => { b.classList.toggle('right', i === RIGHT); b.classList.toggle('wrong', i === picked && i !== RIGHT); });
-      $('note').textContent = tr`按 Kagami 电脑上测的时间重放的，各跑 5 次，取最快的一次。`;
+      $('note').textContent = tr`按 Issui 电脑上测的时间重放的，各跑 5 次，取最快的一次。`;
       again.disabled = false;
       root.dispatchEvent(new CustomEvent('az-guessed', { bubbles: true }));
     }, still ? 0 : loop * 1000 + 100);

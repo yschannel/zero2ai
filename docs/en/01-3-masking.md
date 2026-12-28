@@ -124,11 +124,11 @@ Taking values with a list also makes a copy. So there is nothing to memorize; ju
 
 <mark>Slices open a window; conditions and lists make a copy.</mark> If you do not want the original to change, add `.copy()` at the end to make an explicit copy.
 
-<Kagami>
+<Issui>
 
 I fell into this one twice. I wrote `c = x[x > 9]` and then set all of `c` to 0, thinking `x` would change too. It did not budge. To change `x` itself, do it in one step: `x[x > 9] = 0`.
 
-</Kagami>
+</Issui>
 
 One last question: will `m` change?
 

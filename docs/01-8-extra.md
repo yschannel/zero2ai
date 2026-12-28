@@ -45,11 +45,11 @@ np.concatenate((x, y))   # [1 2 3 4 5 6]
 
 ## 少了一对括号
 
-<Kagami>
+<Issui>
 
 `x.sum` 和 `x.sum()` 差很多。没有括号，得到的是 `sum` 这个方法本身，打印出来是 `<built-in method sum …>`；有括号，它才真的去算。这种错我犯过两回。还有一回反过来，取数写成了 `x(...)`，报错说数组 not callable，意思就是它不能像函数那样运行。
 
-</Kagami>
+</Issui>
 
 记法很简单：<mark>圆括号是“去做”，方括号是“去取”。</mark>
 
