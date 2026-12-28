@@ -21,9 +21,9 @@ My first secret: <mark>text and pictures are all numbers to me.</mark>
 
 <Brief
   what-title="What NumPy is"
-  what="A Python library for computing with whole blocks of numbers."
-  why="I compute with numbers all the time, and every later step uses it."
-  can="Crop, cut out and change a picture, all as numbers."
+  what="Python's library for numerical computing, built around multidimensional arrays."
+  why="Every step of a neural network is an array operation."
+  can="Represent images as arrays, and index, filter, reshape and broadcast them."
 />
 
 One banana, seven sections:
