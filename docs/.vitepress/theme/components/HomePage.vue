@@ -19,7 +19,7 @@ onBeforeUnmount(() => { if (cleanup) cleanup() })
     <section class="az-hero">
       <div class="az-hero-main">
         <h1 class="az-hero-title">{{ tr`从一根香蕉` }}<br>{{ tr`学 AI 底层` }}</h1>
-        <p class="az-hero-lead">{{ tr`在 AI 眼里，香蕉只是数字。不调包，亲手写出认得它的模型。` }}</p>
+        <p class="az-hero-lead"><span>{{ tr`在 AI 眼里，香蕉只是数字。` }}</span> <span>{{ tr`不调包，亲手写出认得它的模型。` }}</span></p>
         <div class="az-actions">
           <a class="az-btn is-primary" :href="withBase(localLink('/01-numpy'))">{{ tr`从第 1 章开始 →` }}</a>
           <a class="az-btn" href="#map">{{ tr`看看路线 ↓` }}</a>
