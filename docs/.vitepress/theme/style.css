@@ -183,7 +183,7 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 /* 英语、日语的标题更长，字号跟着小一些，一行才放得下 */
 :lang(en) .az-hero-title { font-size: clamp(30px, 10.8vw, 64px); }
 :lang(ja) .az-hero-title { font-size: clamp(36px, 12.6vw, 80px); }
-.az-hero-lead { max-width: 25em; margin: 20px 0 0; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.75; color: var(--vp-c-text-1); }
+.az-hero-lead { text-wrap: balance; max-width: 25em; margin: 20px 0 0; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.75; color: var(--vp-c-text-1); }
 .az-hero-need { margin: 14px 0 0; font-size: 14px; color: var(--vp-c-text-2); }
 .az-hero .az-actions { margin-top: 24px; }
 .az-banana { width: 100%; max-width: 420px; margin: 36px auto 0; aspect-ratio: 1 / 1.15; }

@@ -13,33 +13,33 @@ export const roadmap = [
   {
     short: '地基',
     title: '地基：从 NumPy 到手写回归',
-    sub: '把香蕉变成数字，最后不调包，训练出一个会认香蕉的模型',
+    sub: '从数字到训练，手写一个认得香蕉的模型',
     status: 'doing',
     items: [
       {
         tag: '第 1 章', title: 'NumPy 入门', status: 'done', link: '/01-numpy',
         children: [
-          { tag: '1.1', title: '数组和 shape', sub: '看见香蕉背后的数字', pic: 'digits', status: 'done', link: '/01-1-array-shape' },
-          { tag: '1.2', title: '按位置取数', sub: '只裁下香蕉把', pic: 'crop', status: 'done', link: '/01-2-indexing' },
-          { tag: '1.3', title: '筛选和修改', sub: '把香蕉从背景里抠出来', pic: 'mask', status: 'done', link: '/01-3-masking' },
-          { tag: '1.4', title: '数组变形', sub: '数字不变，换个队形', pic: 'reshape', status: 'done', link: '/01-4-reshape' },
-          { tag: '1.5', title: '沿着一个方向算', sub: '把整根香蕉压成一排', pic: 'sum', status: 'done', link: '/01-5-axis' },
-          { tag: '1.6', title: '广播', sub: '一个数，调亮整张图', pic: 'add', status: 'done', link: '/01-6-broadcast' },
-          { tag: '1.7', title: '动手写六个小工具', sub: '换你来写，当场运行', pic: 'bright', status: 'done', link: '/01-7-practice' }
+          { tag: '1.1', title: '数组和 shape', sub: '一堆数字，怎么排列', pic: 'digits', status: 'done', link: '/01-1-array-shape' },
+          { tag: '1.2', title: '按位置取数', sub: '用下标和切片取数', pic: 'crop', status: 'done', link: '/01-2-indexing' },
+          { tag: '1.3', title: '筛选和修改', sub: '用条件取数，再改掉', pic: 'mask', status: 'done', link: '/01-3-masking' },
+          { tag: '1.4', title: '数组变形', sub: '数字不变，形状变', pic: 'reshape', status: 'done', link: '/01-4-reshape' },
+          { tag: '1.5', title: '沿着一个方向算', sub: '沿一个轴求和，少一维', pic: 'sum', status: 'done', link: '/01-5-axis' },
+          { tag: '1.6', title: '广播', sub: '形状不同，也能一起算', pic: 'add', status: 'done', link: '/01-6-broadcast' },
+          { tag: '1.7', title: '动手写六个小工具', sub: '六个函数，当场运行', pic: 'bright', status: 'done', link: '/01-7-practice' }
         ],
-        extra: { tag: '附', title: '零碎但有用的', sub: '列表、排序、拼接，用到再来查', status: 'done', link: '/01-8-extra' }
+        extra: { tag: '附', title: '零碎但有用的', sub: '列表、排序、拼接', status: 'done', link: '/01-8-extra' }
       },
       {
         tag: '第 2 章', title: '图像分类入门', status: 'done', link: '/02-vectorize',
         children: [
-          { tag: '2.1', title: '欧氏距离', sub: '算出两张图差多远', pic: 'compare', status: 'done', link: '/02-1-nearest' },
-          { tag: '2.2', title: '距离矩阵', sub: '不写循环，一次比一百张', pic: 'table', status: 'done', link: '/02-2-distance-matrix' },
-          { tag: '2.3', title: '点积和矩阵乘法', sub: '换个算法，又快又省内存', pic: 'grid', status: 'done', link: '/02-3-matmul' },
-          { tag: '2.4', title: '线性层', sub: '给每个答案打一个分', pic: 'weight', status: 'done', link: '/02-4-linear' },
-          { tag: '2.5', title: 'softmax', sub: '把分数变成概率', pic: 'share', status: 'done', link: '/02-5-softmax' },
-          { tag: '2.6', title: '数值稳定性', sub: '数太大，算出来全是 nan', pic: 'overflow', status: 'done', link: '/02-6-stability' },
-          { tag: '2.7', title: '交叉熵', sub: '用一个数，说清猜得有多差', pic: 'loss', status: 'done', link: '/02-7-cross-entropy' },
-          { tag: '2.8', title: '动手写 softmax 和交叉熵', sub: '换你来写，当场运行', pic: 'code', status: 'done', link: '/02-8-practice' }
+          { tag: '2.1', title: '欧氏距离', sub: '两张图，差多远', pic: 'compare', status: 'done', link: '/02-1-nearest' },
+          { tag: '2.2', title: '距离矩阵', sub: '不写循环，一次算完', pic: 'table', status: 'done', link: '/02-2-distance-matrix' },
+          { tag: '2.3', title: '点积和矩阵乘法', sub: '展开平方，省时省内存', pic: 'grid', status: 'done', link: '/02-3-matmul' },
+          { tag: '2.4', title: '线性层', sub: '给每个答案打分', pic: 'weight', status: 'done', link: '/02-4-linear' },
+          { tag: '2.5', title: 'softmax', sub: '把得分变成概率', pic: 'share', status: 'done', link: '/02-5-softmax' },
+          { tag: '2.6', title: '数值稳定性', sub: '避开溢出和 nan', pic: 'overflow', status: 'done', link: '/02-6-stability' },
+          { tag: '2.7', title: '交叉熵', sub: '一个数，说清猜得多差', pic: 'loss', status: 'done', link: '/02-7-cross-entropy' },
+          { tag: '2.8', title: '动手写 softmax 和交叉熵', sub: '四个函数，当场运行', pic: 'code', status: 'done', link: '/02-8-practice' }
         ]
       },
       { tag: '第 3 章', title: '梯度和数值梯度检验', status: 'todo', link: '/03-gradient' },
@@ -50,7 +50,7 @@ export const roadmap = [
   {
     short: '神经网络',
     title: '手搓神经网络',
-    sub: '写一个会自己求导的小引擎，让模型学会拼出 banana',
+    sub: '写一个自动求导引擎，让模型拼出 banana',
     status: 'todo',
     items: [
       { tag: '1', title: '自动求导引擎 micrograd', status: 'todo' },
@@ -61,7 +61,7 @@ export const roadmap = [
   {
     short: 'Transformer',
     title: 'Transformer',
-    sub: '读懂注意力，让模型能接着你的话往下写',
+    sub: '读懂注意力，让模型接着你的话写',
     status: 'todo',
     items: [
       { tag: '1', title: '注意力机制', status: 'todo' },
@@ -72,7 +72,7 @@ export const roadmap = [
   {
     short: '语言模型',
     title: '从零做语言模型',
-    sub: '从分词到后训练，造出一个能陪你聊天的 banana',
+    sub: '从分词到后训练，造一个能聊天的 banana',
     status: 'todo',
     items: [
       { tag: '1', title: '分词', status: 'todo' },
