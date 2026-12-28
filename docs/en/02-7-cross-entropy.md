@@ -26,7 +26,7 @@ Some right guesses are confident, others just lucky. Some wrong guesses are clos
 "Right" and "wrong" alone can't tell them apart. Can one number say how bad my guess was?
 
 <Brief
-  why="Training aims to reduce the loss, and the most common loss for classifiers is cross-entropy."
+  why="The number that measures how bad a guess was is called the loss. Training makes the loss smaller, and classifiers most often use cross-entropy."
   can="Compute the cross-entropy of a batch, and explain why it depends only on the probability of the right answer."
 />
 
