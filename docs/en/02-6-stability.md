@@ -26,8 +26,8 @@ At the end of the last section, the banana I was surest of got a probability of 
 Not a character of the formula changed. The numbers got just a little larger, and the calculation failed. Why?
 
 <Brief
-  why="nan spreads. When training a model, a single nan often turns the whole model into nan within a few steps, and softmax is one of the likeliest places for it to start."
-  can="Spot where nan can appear, and write a softmax that never overflows and handles a whole batch of pictures at once."
+  why="nan propagates: a single one can invalidate every parameter of a model."
+  can="Identify where nan comes from, and implement a numerically stable softmax for batches."
 />
 
 ## Overflow {#溢出}

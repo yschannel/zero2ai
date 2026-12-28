@@ -28,8 +28,8 @@ On a cell you paint "plus", the brighter the picture is there, the higher the sc
 No distances at all, and the banana still gets picked out. So what exactly did you paint?
 
 <Brief
-  why="It is the most common building block of neural networks. The vast majority of a model's parameters live in layers like this one."
-  can="Explain what W and b each do, then give a whole batch of pictures all their scores with one line of code."
+  why="The linear layer is the basic component of neural networks and holds most of their parameters."
+  can="Explain what W and b do, and compute the scores of a batch with one line of code."
 />
 
 ## Weights {#权重}

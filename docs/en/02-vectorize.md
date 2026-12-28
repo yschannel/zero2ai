@@ -21,9 +21,9 @@ My second secret: <mark>I recognize nothing. I compute a number for every answer
 
 <Brief
   what-title="What this chapter covers"
-  what="From the numbers in a picture to “90% banana”."
-  why="Recognizing pictures, translating, chatting: the last step is always to score the answers and pick one."
-  can="Compute scores, probabilities and the loss, without a loop."
+  what="From pixel values to the probability of each answer, and then to a measure of error."
+  why="In classification, translation and chat, a model outputs a probability for each candidate."
+  can="Compute the scores, probabilities and loss of a batch, without a loop."
 />
 
 From distance to loss, eight sections:

@@ -28,8 +28,8 @@ Drag the slider to turn the banana slowly into an apple, and watch the three sco
 In the middle, two scores are about equal, and I'm not sure either. But "not sure" is how sure, exactly?
 
 <Brief
-  why="In models that recognize pictures, it is almost always the last step. Chat AIs are the same: for every word they write, they first score all the candidates, then use it to turn the scores into probabilities."
-  can="Write softmax yourself, and explain which changes to the scores change the probabilities and which don't."
+  why="Classifiers and language models both use softmax to turn scores into probabilities."
+  can="Implement softmax, and tell whether a change in the scores changes the probabilities."
 />
 
 ## From scores to probabilities {#从得分到概率}
