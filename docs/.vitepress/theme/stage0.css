@@ -82,6 +82,11 @@
   & .pl .soft2 { stroke: var(--az-marker); stroke-width: 2.2; }
   & .pl .gap { stroke: var(--vp-c-text-1); stroke-width: 5; }
   & .pl .dot { fill: var(--vp-c-text-1); }
+  & .pl .dim2 { opacity: 0.45; }
+  & .heat .part { stroke: #B9AAFF; stroke-width: 5; stroke-linecap: round; }
+  & .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+  & .trio small { display: block; font-size: 14px; color: var(--dim); }
+  & .trio code { font: 700 18px/1.5 var(--mono); background: none; padding: 0; color: var(--az-green); }
   & .duo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 14px; align-items: center; }
   & .duo.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   & .aim { cursor: crosshair; }
@@ -236,6 +241,7 @@
   & .part.tan .sym { color: var(--vp-c-brand-1); }
   &.picked .part[aria-pressed='false'] { opacity: 0.4; }
   & .part[aria-pressed='true'] { background: var(--az-shape-bg); }
+  & .open[hidden] { display: none; }
   & .open { margin-top: 8px; padding: 7px 18px; border: 1px solid var(--vp-c-brand-1); border-radius: 999px; background: none; color: var(--vp-c-brand-1); font-size: 14px; font-weight: 700; cursor: pointer; }
   & .open::after { content: ' ↓'; }
 }

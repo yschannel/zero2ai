@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
-import { BOTTOM, DEAD, G0, GENTLE, SLOPE_AT, contour, flatStep, hill, hillGrad, lossAt, report, slopeAlong, walk } from '../gradient/math.js';
+import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SLOPE_AT, contour, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk } from '../gradient/math.js';
 import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
@@ -37,8 +37,13 @@ describe('第 3 章', () => {
   });
   it('3.1：沿任何方向量出的斜率，都等于 ‖∇L‖ cos φ；一阶近似的预测', () => {
     for (const at of [[0.95, -0.75], [-1.5, 1], [2, 2]]) { const g = hillGrad(...at), base = Math.atan2(g[1], g[0]); for (let d = -180; d <= 180; d += 15) expect(slopeAlong(at, base + (d * Math.PI) / 180)).toBeCloseTo(Math.hypot(...g) * Math.cos((d * Math.PI) / 180), 6); }
-    const long = (p) => Math.hypot(...hillGrad(...p)); expect(long(BOTTOM)).toBeLessThan(1e-3); expect(long(SLOPE_AT)).toBeGreaterThan(2 * long(GENTLE));
-    const far = flatStep(0.9), near2 = flatStep(0.02); expect(far.line - far.after).toBeCloseTo(0.371 - far.now, 2); expect(Math.abs(near2.now + near2.line - near2.after)).toBeLessThan(0.02 * near2.line);
+    expect(Math.hypot(...hillGrad(...BOTTOM))).toBeLessThan(1e-3);
+    // 开头那条曲线：一步 0.4，两个起点都能走到最低点，左右都比它高
+    expect(slice(-1)).toBeLessThan(slice(-1.4)); expect(slice(-1)).toBeLessThan(slice(-0.6));
+    for (const w of SLICE_STARTS) expect(Math.abs(Math.round((w + 1) / SLICE_STEP) * SLICE_STEP - (w + 1))).toBeLessThan(1e-9);
+    // 学习率：小的时候预测准，0.8 上下降得最多，1.5 已经比原来高
+    const tiny = strideAt(0.05); expect(Math.abs(tiny.now - 0.05 * tiny.square - tiny.after)).toBeLessThan(0.005);
+    expect(strideAt(0.8).after).toBeLessThan(strideAt(0.6).after); expect(strideAt(0.8).after).toBeLessThan(strideAt(1).after); expect(strideAt(1.5).after).toBeGreaterThan(tiny.now);
     contour(1.4).flat().forEach(([x, y]) => expect(hill(x, y)).toBeCloseTo(1.4, 1));
     expect((lossAt(200, 1e-4) - lossAt(200, -1e-4)) / 2e-4).toBeCloseTo(G0.W[0][200], 6);
     const size2 = [...G0.W, G0.b].reduce((s, w) => s + norm(w) ** 2, 0);

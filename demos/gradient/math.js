@@ -24,16 +24,19 @@ export { NEW6, TRUTH };
 // 假想的山谷：两个权重，两个坑，左边的深。只用来看“往哪走”
 export const hill = (x, y) => 1.9 - 1.5 * Math.exp(-((x + 1.1) ** 2 + (y + 0.6) ** 2) / 1.3) - 0.95 * Math.exp(-((x - 1.2) ** 2 + (y - 0.9) ** 2) / 0.9) + 0.09 * (x * x + y * y);
 export const hillGrad = (x, y, e = 1e-5) => [(hill(x + e, y) - hill(x - e, y)) / (2 * e), (hill(x, y + e) - hill(x, y - e)) / (2 * e)];
-/** 地图上三个有代表性的位置：陡、缓、左边那个坑的最低点（梯度是 0） */
-export const SLOPE_AT = [-0.5, 0], GENTLE = [1.7, -1.5], BOTTOM = [-1.01917, -0.55583];
+/** 地图上的两个位置：左边那个坑的坡上，和它的最低点（梯度是 0） */
+export const SLOPE_AT = [-0.5, 0], BOTTOM = [-1.01917, -0.55583];
 export const HILL_STARTS = [[-0.2, -1.4], [1.8, 1.6], [0.35, 0.05], [-1.9, 1.7]];
 
 /** 在 p 这一点，沿着角度 t 走，损失的斜率。直接用差分量出来，不经过梯度 */
 export const slopeAlong = ([x, y], t, e = 1e-5) => (hill(x + e * Math.cos(t), y + e * Math.sin(t)) - hill(x - e * Math.cos(t), y - e * Math.sin(t))) / (2 * e);
-/** 从 SLOPE_AT 沿着梯度的方向走 step 那么远：真的损失，和直线（一阶近似）说的 */
-export function flatStep(step) {
-  const [x, y] = SLOPE_AT, g = hillGrad(x, y), slope = Math.hypot(...g), along = (s) => hill(x + (s * g[0]) / slope, y + (s * g[1]) / slope);
-  return { now: along(0), after: along(step), line: slope * step, slope, along };
+/** 只留一个参数：把 w₁ 固定在坑底那一行，损失随 w₀ 怎么变。开头的小图每次挪 SLICE_STEP */
+export const SLICE_STEP = 0.4, SLICE_STARTS = [1, -2.2];
+export const slice = (w) => hill(w, BOTTOM[1]);
+/** 从 SLOPE_AT 朝 −∇L 走，步子是 lr × ∇L：真的损失，和一阶近似要用的 ‖∇L‖² */
+export function strideAt(lr) {
+  const [x, y] = SLOPE_AT, g = hillGrad(x, y), along = (t) => hill(x - t * g[0], y - t * g[1]);
+  return { now: along(0), after: along(lr), square: g[0] ** 2 + g[1] ** 2, along };
 }
 export const HILL_RATE = 0.45;
 /** 等高线：在 n×n 的格子上找高度正好是 level 的地方，连成一小段一小段 */
