@@ -55,6 +55,8 @@ function shove(root, eqEl) {
 // ---------- 误差表和混图共用：4 张新图，i 往下是图，k 往右是答案 ----------
 const image = (flat, scale) => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }); paint(c, flat, scale); return c.toDataURL(); };
 const thumb = (href, x, y, w, cls = '') => `<image class="${cls}" href="${href}" x="${x}" y="${y}" width="${w}" height="${(w * H) / W}"/>`;
+/** 在一张小图上框出第 j 个特征 */
+const aim = (x0, y0, w, j, cls) => { const s = w / W, m = 2.5; return ['halo', cls].map((c) => `<rect class="aim ${c}" x="${(x0 + (j % W) * s - m).toFixed(1)}" y="${(y0 + Math.floor(j / W) * s - m).toFixed(1)}" width="${(s + 2 * m).toFixed(1)}" height="${(s + 2 * m).toFixed(1)}" rx="2"/>`).join(''); };
 const sub = (...n) => n.map((v) => '₀₁₂₃₄'[v]).join('');
 
 // ---------- E = P − Y，一格一个误差 ----------
@@ -87,14 +89,13 @@ function weight(root) {
   const I = 3, x = PICS[I], best = MODEL.W[1].reduce((m, w, j) => (w * x[j] > MODEL.W[1][m] * x[m] ? j : m), 0);
   const $ = setup(root, `<small class="cap">${tr`左边是第 4 张图，右边是三套权重。点右边换 k，点左边或拖滑块换 j`}</small><div id="top"></div>${range('j', [1, W * H, 1], best + 1, tr`第 j 个特征`)}<p class="ask small tight" id="sum" aria-live="polite"></p><p class="note tall" id="note"></p>`, 'mid');
   const pic = image(x, 9), maps = MODEL.W.map((w) => image(w, 9 / 500)), Y = 44, big = 104, w0 = 60, at = (k) => 124 + k * 66;
-  const spot = (x0, y0, w, j, cls) => { const s = w / W, m = 2.5; return ['halo', cls].map((c) => `<rect class="aim ${c}" x="${(x0 + (j % W) * s - m).toFixed(1)}" y="${(y0 + Math.floor(j / W) * s - m).toFixed(1)}" width="${(s + 2 * m).toFixed(1)}" height="${(s + 2 * m).toFixed(1)}" rx="2"/>`).join(''); };
   let k = 1;
   const draw = () => {
     const j = Number($('j').value) - 1, w = MODEL.W[k][j], v = x[j], name = tr(NAMES[k]);
     $('jV').textContent = String(j + 1);
     $('top').innerHTML = `<svg class="pl fine mx" data-small viewBox="0 0 320 146" role="group" aria-label="${tr`一张图和三套权重，同一个特征在四张图里都框了出来`}">${tag(big / 2, 14, tr`图 X`)}${tag(big / 2, 32, `i=${I + 1}`, 'now')}${tag(at(1) + w0 / 2, 14, tr`权重 W`)}
-      <g data-pic>${thumb(pic, 0, Y, big)}</g>${spot(0, Y, big, j, 'b')}
-      ${maps.map((href, c) => `<g class="pickmap ${c === k ? '' : 'far'}" data-pick="${c}" role="button" tabindex="0" aria-label="${tr`${tr(NAMES[c])}的权重`}">${thumb(href, at(c), Y, w0)}${spot(at(c), Y, w0, j, 'y')}</g>${tag(at(c) + w0 / 2, 32, `k=${c + 1}`, c === k ? 'now' : '')}${tag(at(c) + w0 / 2, Y + 72, tr(NAMES[c]), c === k ? 'now' : '')}`).join('')}</svg>`;
+      <g data-pic>${thumb(pic, 0, Y, big)}</g>${aim(0, Y, big, j, 'b')}
+      ${maps.map((href, c) => `<g class="pickmap ${c === k ? '' : 'far'}" data-pick="${c}" role="button" tabindex="0" aria-label="${tr`${tr(NAMES[c])}的权重`}">${thumb(href, at(c), Y, w0)}${aim(at(c), Y, w0, j, 'y')}</g>${tag(at(c) + w0 / 2, 32, `k=${c + 1}`, c === k ? 'now' : '')}${tag(at(c) + w0 / 2, Y + 72, tr(NAMES[c]), c === k ? 'now' : '')}`).join('')}</svg>`;
     $('sum').innerHTML = `<i class="yl">W = ${fix(w, 3)}</i> &emsp;<i class="bl">X = ${v}</i> &emsp;<i class="gn">${tr`相乘`} ${fix(w * v, 3)}</i>`;
     $('note').textContent = !w ? tr`k = ${k + 1}，j = ${j + 1}：${name}那套权重里，管第 ${j + 1} 个特征的是 0。它亮不亮，${name}的得分都不变。` : !v ? tr`k = ${k + 1}，j = ${j + 1}：权重是 ${fix(w, 3)}，可这张图的这一格没亮，这次用不上。` : tr`k = ${k + 1}，j = ${j + 1}：${name}那套权重里，管第 ${j + 1} 个特征的那一个。它给${name}加了 ${fix(w * v, 3)} 分。`;
   };
@@ -152,20 +153,27 @@ function share(root, eqEl) {
 
 // ---------- 盯住表的一列，一张图一张图往下混 ----------
 function mixer(root, eqEl) {
-  const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div><div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
-  const N = PICS.length, y0 = 36, rh = 40, cw = 40, xe = 56, xt = 200, xs = 244, mid = y0 + (N * rh) / 2, pics = PICS.map((x) => image(x, 9));
+  const N = PICS.length, y0 = 36, rh = 40, cw = 46, xe = 54, xt = 212, xs = 250, ws = 70, mid = y0 + (N * rh) / 2, pics = PICS.map((x) => image(x, 9));
+  // 一开始停在这样一个特征上：别的图都亮，只有苹果那张没亮
+  const first = Math.max(0, PICS[0].findIndex((_, j) => PICS.every((x, r) => (r === 2 ? !x[j] : x[j]))));
+  const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div>${range('j', [1, W * H, 1], first + 1, tr`盯住第 j 个特征`)}<p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   let k = 1, i = 0, lit = '', wait = 0;
   const draw = () => {
-    const done = i === N - 1, walk = lit === 'mean', dim = (name) => (lit && lit !== name && !walk ? 'off' : '');
-    $('top').innerHTML = `<svg class="pl fine mx" data-small viewBox="0 0 320 204" role="img" aria-label="${tr`左边是 4 张图和误差表，右边是按误差染色的图，再一张张加起来`}">
-      ${tag(36, 27, 'xᵢ')}${NAMES.map((_, c) => tag(xe + 5 + c * cw + cw / 2, 27, `k=${c + 1}`, c === k ? 'now' : '')).join('')}${tag(xe + 5 + 1.5 * cw, 11, 'E (4, 3)')}${tag(xt + 16, 27, tr`相乘`)}${tag(xs + 37, 27, tr`加到`)}
-      ${pics.map((href, r) => `${tag(10, y0 + r * rh + 24, `i=${r + 1}`, r === i ? `now ${walk ? 'or' : ''}` : '')}${thumb(href, 22, y0 + r * rh + 7, 28, dim('img'))}`).join('')}
-      ${brackets(xe, y0, (N * rh) / RH, 3, cw)}${ERR.flatMap((row, r) => row.map((v, c) => cell('p', xe + 5 + c * cw, y0 + r * rh + 5, fix(v, 2), c !== k ? (lit ? 'off' : 'far') : lit === 'err' ? 'on' : lit && !walk ? 'off' : r === i ? 'cur key' : 'cur', '', cw))).join('')}
-      ${PICS.map((x, r) => (r > i ? '' : thumb(image(x.map((v) => v * ERR[r][k]), 1.8), xt, y0 + r * rh + 6, 32, lit === 'sum' ? 'off' : ''))).join('')}
-      ${thumb(image(mixed(k, i), 1.8), xs, mid - 34, 74, lit && lit !== 'sum' && !walk ? 'off' : '')}${tag(xs + 37, mid + 52, done ? `÷ ${N} = ∇L${sub(k + 1)}` : tr`${i + 1} 张`, done ? 'now' : '')}</svg>`;
-    eq.set('mean', walk ? `i = ${i + 1}` : `n = ${N}`); eq.set('err', fix(ERR[i][k])); eq.set('img', `i = ${i + 1}`); eq.set('sum', `k = ${k + 1}`);
+    const done = i === N - 1, walk = lit === 'mean', dim = (name) => (lit && lit !== name && !walk ? 'off' : ''), j = Number($('j').value) - 1, name = tr(NAMES[k]), all = PICS.reduce((a, x, r) => a + Number(ERR[r][k].toFixed(3)) * x[j], 0); // 用写出来的三位小数算，读者照着按计算器对得上
+    $('jV').textContent = String(j + 1);
+    $('top').innerHTML = `<svg class="pl fine mx" data-small data-tiny viewBox="0 0 320 204" role="img" aria-label="${tr`左边是 4 张图和误差表，右边是按误差染色的图，再一张张加起来`}">
+      ${tag(36, 27, 'xᵢ')}${NAMES.map((_, c) => tag(xe + 5 + c * cw + cw / 2, 27, `k=${c + 1}`, c === k ? 'now' : '')).join('')}${tag(xe + 5 + 1.5 * cw, 11, 'E (4, 3)')}${tag(xt + 15, 27, tr`相乘`)}${tag(xs + ws / 2, 27, tr`加到`)}
+      ${pics.map((href, r) => `${tag(10, y0 + r * rh + 24, `i=${r + 1}`, r === i ? `now ${walk ? 'or' : ''}` : '')}<g class="${dim('img')}">${thumb(href, 22, y0 + r * rh + 7, 28)}${aim(22, y0 + r * rh + 7, 28, j, 'b')}</g>`).join('')}
+      ${brackets(xe, y0, (N * rh) / RH, 3, cw)}${ERR.flatMap((row, r) => row.map((v, c) => cell('p', xe + 5 + c * cw, y0 + r * rh + 5, fix(v, 3), c !== k ? (lit ? 'off' : 'far') : lit === 'err' ? 'on' : lit && !walk ? 'off' : r === i ? 'cur key' : 'cur', '', cw))).join('')}
+      ${PICS.map((x, r) => (r > i ? '' : thumb(image(x.map((v) => v * ERR[r][k]), 1.8), xt, y0 + r * rh + 6, 30, lit === 'sum' ? 'off' : ''))).join('')}
+      <g class="${dim('sum')}">${thumb(image(mixed(k, i), 1.8), xs, mid - 34, ws)}${aim(xs, mid - 34, ws, j, 'g')}</g>${tag(xs + ws / 2, mid + 48, done ? `÷ ${N} = ∇L${sub(k + 1)}` : tr`${i + 1} 张`, done ? 'now' : '')}</svg>`;
+    follow($('sum'), { img: 'x', sum: 'g' }[lit] ?? (walk ? '' : lit));
+    $('sum').innerHTML = `${PICS.map((x, r) => `<span class="${r > i ? 'later' : ''}"><i class="pk">${ERR[r][k] < 0 ? `(${fix(ERR[r][k], 3)})` : fix(ERR[r][k], 3)}</i>×<i class="bl">${x[j]}</i></span>`).join(' + ')} = ${done ? fix(all, 3) : '…'}<br>${done ? `${fix(all, 3)} ÷ ${N} = <i class="gn">${fix(all / N, 3)}</i>` : '&nbsp;'}`;
+    eq.set('mean', walk ? `i = ${i + 1}` : `n = ${N}`); eq.set('err', fix(ERR[i][k], 3)); eq.set('img', `i = ${i + 1}`); eq.set('sum', `k = ${k + 1}`);
     $('go').textContent = done ? tr`从头再加` : tr`加下一张`;
-    $('note').textContent = lit === 'err' ? tr`k = ${k + 1}，只用第 ${k + 1} 列：4 张图对${tr(NAMES[k])}的误差。` : lit === 'img' ? tr`一张图 528 个特征，j 在图里走，i 换一张图。` : done ? tr`4 张都混完了。一套权重 528 个，梯度也是 528 个，一张图那么大。` : ERR[i][k] < 0 ? tr`第 ${i + 1} 张的误差是 ${fix(ERR[i][k])}，负的，反着混进去，成了紫色。` : tr`第 ${i + 1} 张的误差是 ${fix(ERR[i][k])}，混进去这么多。`;
+    $('note').textContent = lit === 'err' ? tr`k = ${k + 1}，看第 ${k + 1} 列：4 张图，各把${name}猜高或猜低了多少。` : lit === 'img' ? tr`一张图 528 个特征，蓝框是第 ${j + 1} 个。`
+      : done ? (Math.abs(all) < 0.0005 ? tr`${name}那套权重的第 ${j + 1} 个，梯度是 0，不用动。` : all > 0 ? tr`${name}那套权重的第 ${j + 1} 个，梯度是正的，该调小。每一格都这样算，就是右边那张图。` : tr`${name}那套权重的第 ${j + 1} 个，梯度是负的，该调大。每一格都这样算，就是右边那张图。`)
+        : ERR[i][k] < 0 ? tr`第 ${i + 1} 张把${name}猜低了 ${fix(-ERR[i][k], 3)}，乘出来是负的，紫色。` : tr`第 ${i + 1} 张把${name}猜高了 ${fix(ERR[i][k], 3)}，乘出来是正的，黄色。`;
     press(tabs, k);
   };
   const stop = () => clearInterval(wait);
@@ -173,6 +181,7 @@ function mixer(root, eqEl) {
   const tabs = NAMES.map((name, c) => make('btn', tr`k=${c + 1} ${tr(name)}`, () => { stop(); k = c; draw(); }));
   $('tabs').append(...tabs);
   $('go').addEventListener('click', () => { stop(); i = (i + 1) % N; draw(); });
+  $('j').addEventListener('input', draw);
   const eq = formula(eqEl, ['sum green', 'mean orange', 'err pink', 'img blue'], (name) => { lit = name; stop(); if (name === 'mean') play(); if (name === 'sum') i = N - 1; draw(); });
   draw();
   return stop;

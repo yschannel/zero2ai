@@ -140,6 +140,7 @@
   & .mx .brk { stroke: var(--vp-c-text-2); stroke-width: 1.4; }
   & .mx .num rect { fill: transparent; } & .mx .num text { font-size: 15px; font-weight: 600; fill: var(--vp-c-text-1); }
   & .mx[data-small] .num text { font-size: 13px; }
+  & .mx[data-tiny] .num text { font-size: 11.5px; } & .mx .aim.g { stroke: var(--az-green); }
   & .mx .num, & .mx .mark, & .mx .op { transition: opacity 0.2s; }
   & .mx .num[data-pick] { cursor: pointer; } & .mx .num:focus { outline: none; } & .mx .num:focus-visible rect { stroke: var(--vp-c-brand-1); stroke-width: 1.5; }
   & .mx .tb { --t: var(--az-blue); } & .mx .tp { --t: var(--az-pink); } & .mx .ty { --t: var(--az-marker); } & .mx .to { --t: var(--az-orange); } & .mx .tg { --t: var(--az-green); } & .mx .tn { --t: var(--vp-c-text-1); }
