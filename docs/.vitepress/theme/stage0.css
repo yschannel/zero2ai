@@ -69,8 +69,6 @@
   & .pl .gap { stroke: var(--vp-c-text-1); stroke-width: 5; }
   & .pl .dot { fill: var(--vp-c-text-1); }
   & .pl .dim2 { opacity: 0.45; }
-  & .pl .void { fill: var(--dim); opacity: 0.14; }
-  & .pl .said { fill: var(--az-marker); }
   & .pair { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
   & .compass { border-radius: 10px; background: #101218; }
   & .compass text { fill: #8C92A3; }
@@ -79,9 +77,6 @@
   & .compass .w1 { stroke: #7FC4FF; stroke-width: 3; stroke-linecap: round; }
   & .compass .sum { stroke: #F6D97A; stroke-width: 3.6; stroke-linecap: round; }
   & .big { width: 100%; max-width: 330px; margin-inline: auto; }
-  & .compass .go { stroke: #B9AAFF; stroke-width: 3.6; stroke-linecap: round; }
-  & .step { width: 100%; margin-bottom: 4px; }
-  & .step text { fill: #C9CDD8; font-size: 13px; }
   & .compass .rim { fill: none; stroke: #3A3F4C; stroke-width: 1; stroke-dasharray: 3 5; }
   & .compass .rise { stroke: #F6D97A; stroke-width: 1.4; opacity: 0.45; }
   & .compass .fall { stroke: #9A86FF; stroke-width: 1.4; opacity: 0.5; }
@@ -95,6 +90,23 @@
   & .compass .off { opacity: 0.18; }
   & .compass .who { fill: #8C92A3; font-size: 14px; }
   & [hidden] { display: none; }
+  & .parts .void { fill: var(--dim); opacity: 0.14; }
+  & .parts .curve { stroke: var(--vp-c-text-1); stroke-width: 2.2; opacity: 0.75; }
+  & .parts .tangent { stroke: var(--az-marker); stroke-width: 2.6; }
+  & .parts .ruler { stroke: var(--az-marker); stroke-width: 6; }
+  & .parts .guide { stroke: var(--az-blue); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+  & .parts .dist { stroke: var(--az-blue); stroke-width: 6; }
+  & .parts .pred { stroke: var(--az-orange); stroke-width: 5; }
+  & .parts .err { stroke: var(--az-pink); stroke-width: 5; }
+  & .parts .real { stroke: var(--az-green); stroke-width: 5; }
+  & .parts .start { fill: var(--az-marker); }
+  & .parts .end { fill: var(--az-green); }
+  & .parts .off { opacity: 0.15; }
+  & .parts .lab { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--az-card); stroke-width: 4; }
+  & .parts .lab.dist { fill: var(--az-blue); }
+  & .parts .lab.pred { fill: var(--az-orange); }
+  & .parts .lab.err { fill: var(--az-pink); }
+  & .parts .lab.real { fill: var(--az-green); }
   & .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
   & .trio small { display: block; font-size: 14px; color: var(--dim); }
   & .trio code { font: 700 18px/1.5 var(--mono); background: none; padding: 0; color: var(--az-green); }
@@ -251,6 +263,9 @@
   & .part.gold .sym { color: var(--az-marker); }
   & .part.tan .sym { color: var(--vp-c-brand-1); }
   & .part.blue .sym { color: var(--az-blue); }
+  & .part.green .sym { color: var(--az-green); }
+  & .part.orange .sym { color: var(--az-orange); }
+  & .part.pink .sym { color: var(--az-pink); }
   &.picked .part[aria-pressed='false'] { opacity: 0.4; }
   & .part[aria-pressed='true'] { background: var(--az-shape-bg); }
   & .open[hidden] { display: none; }

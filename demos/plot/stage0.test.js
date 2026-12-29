@@ -41,11 +41,13 @@ describe('第 3 章', () => {
     // 开头那条曲线：一步 0.4，两个起点都能走到最低点，左右都比它高
     expect(slice(-1)).toBeLessThan(slice(-1.4)); expect(slice(-1)).toBeLessThan(slice(-0.6));
     for (const w of SLICE_STARTS) expect(Math.abs(Math.round((w + 1) / SLICE_STEP) * SLICE_STEP - (w + 1))).toBeLessThan(1e-9);
-    // 学习率：小的时候预测准，0.95 上下降得最多，1.9 已经比原来高
+    // 学习率：小的时候预测准，0.65 上下降得最多，1.4 已经比原来高
     const tiny = strideAt(0.05), line = (lr) => tiny.now - lr * tiny.size ** 2; expect(Math.abs(line(0.05) - tiny.after)).toBeLessThan(0.01);
-    expect(strideAt(0.95).after).toBeLessThan(strideAt(0.7).after); expect(strideAt(0.95).after).toBeLessThan(strideAt(1.2).after); expect(strideAt(1.9).after).toBeGreaterThan(tiny.now);
+    expect(strideAt(0.65).after).toBeLessThan(strideAt(0.45).after); expect(strideAt(0.65).after).toBeLessThan(strideAt(0.9).after); expect(strideAt(1.4).after).toBeGreaterThan(tiny.now);
+    // 误差是高阶无穷小：除以距离以后，步子越小越接近 0
+    const ratio = (lr) => (strideAt(lr).after - line(lr)) / (lr * tiny.size); for (let lr = 0.05; lr < 1.5; lr += 0.05) expect(ratio(lr)).toBeLessThan(ratio(lr + 0.05)); expect(Math.abs(ratio(0.001))).toBeLessThan(0.001);
     // 直线会算出负的损失，真的损失不会
-    expect(line(1.3)).toBeLessThan(0); for (let lr = 0; lr <= 2; lr += 0.05) expect(strideAt(lr).after).toBeGreaterThan(0);
+    expect(line(1)).toBeLessThan(0); for (let lr = 0; lr <= 1.5; lr += 0.05) expect(strideAt(lr).after).toBeGreaterThan(0);
     // 每个方向的方向导数，都是两个偏导数按 u 的两段加起来
     for (const d of [0, 20, 90, 200, 315]) { const t = (d * Math.PI) / 180, g = hillGrad(...SPOT); expect(slopeAlong(SPOT, t)).toBeCloseTo(g[0] * Math.cos(t) + g[1] * Math.sin(t), 5); }
     expect((lossAt(200, 1e-4) - lossAt(200, -1e-4)) / 2e-4).toBeCloseTo(G0.W[0][200], 6);

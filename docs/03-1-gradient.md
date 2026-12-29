@@ -143,26 +143,32 @@ $$\Delta\theta = -\,\text{lr}\,\nabla L$$
 
 太小降得少，太大会冲过坑底。怎样才能保证是往下走？
 
-先看走了多远。这一步是 $-\,\text{lr}\,\nabla L$，也是一支箭头：把梯度掉个头，再伸缩 lr 倍。箭头有多长，就走了多远：
+先看走了多远。这一步是 $-\,\text{lr}\,\nabla L$，也是一支箭头：把梯度掉个头，再伸缩 lr 倍。箭头有多长，就走了多远，记作 $d$：
 
-$$\lVert -\,\text{lr}\,\nabla L \rVert = \text{lr}\,\lVert \nabla L \rVert$$
+$$d = \lVert -\,\text{lr}\,\nabla L \rVert = \text{lr}\,\lVert \nabla L \rVert$$
 
-再看脚下的斜率。反着梯度走，它是 $-\lVert \nabla L \rVert$。斜率乘上距离，就是损失**大约**变多少：
+再看脚下的斜率。反着梯度走，它是 $-\lVert \nabla L \rVert$。斜率乘上距离，再补上误差，正好是损失的变化：
 
 <Demo name="gradient/near">
 
-- $\Delta L$ 损失的变化
-- $\approx$
-- $-\lVert \nabla L \rVert$ 脚下的斜率
-- $\times$
-- $\text{lr}\,\lVert \nabla L \rVert$ 走的距离
+- $\Delta L$ 损失变化
+- $=$
+- $-\lVert \nabla L \rVert$ 脚下斜率
+- $\cdot$
+- $d$ 走的距离
+- $+$
+- $o(d)$ 误差
 
 ---
 
 - $=$
-- $-\,\text{lr}\,\lVert \nabla L \rVert^2$ 算出来的变化
+- $-\,\text{lr}\,\lVert \nabla L \rVert^2$ 斜率 × 距离
+- $+$
+- $o(d)$ 误差
 
 </Demo>
+
+误差从哪来？斜率是脚下的，走着走着就变了。$o(d)$ 是比 $d$ **高阶的无穷小**：步子趋于 0 时，误差除以 $d$ 也趋于 0，它比步子消失得更快。
 
 <Issui>
 
@@ -170,9 +176,9 @@ $$\lVert -\,\text{lr}\,\nabla L \rVert = \text{lr}\,\lVert \nabla L \rVert$$
 
 </Issui>
 
-不会。这个式子假设脚下的斜率一路不变，也就是沿着黄线走。真正的损失走的是白线。步子一大，两条线就分开，黄线算出负数的时候，早就不能信了。
+不会。算出负数的只是“斜率 × 距离”那一项。步子一大，误差也大了，加上它，损失还是正的。
 
-所以它只在步子小的时候算数。这时两条线贴在一起，算出来的变化又总是负的：<mark>只要梯度不是 0，步子又足够小，损失一定下降</mark>。
+步子足够小时，误差可以忽略，剩下的那一项总是负的。所以<mark>只要梯度不是 0，步子又足够小，损失一定下降</mark>。
 
 ## 梯度下降
 
@@ -228,7 +234,7 @@ $L: \mathbb{R}^d \to \mathbb{R}$ 可微，$\nabla L(\theta) = \left(\frac{\parti
 </Term>
 <Term name="一阶近似">
 
-$L(\theta + \Delta) \approx L(\theta) + \nabla L(\theta) \cdot \Delta$。$L$ 可微时，误差比步子缩得更快：$\Delta \to 0$，误差除以 $\lVert \Delta \rVert$ 也趋于 0。
+$L$ 可微时，从 $\theta$ 走到 $\theta + \Delta$，损失的变化 $\Delta L = \nabla L \cdot \Delta + o(\lVert \Delta \rVert)$。略去最后的高阶无穷小，就是一阶近似。
 
 </Term>
 <Term name="梯度下降">

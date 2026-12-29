@@ -90,7 +90,7 @@ export const color = (el, name) => getComputedStyle(el).getPropertyValue(name).t
  * 能转的曲面。f(x, y) 是高度，box 是 [[x0, x1], [y0, y1]]，top 是画到多高为止。
  * flip 让第二个参数往远处增大，和俯视的地图方向一致。
  * cuts 是过球的几条路：[{ dir: [1, 0], alpha, color }]，朝 dir 走时，球就沿着它走。
- * arrows 是 [{ from, to, color, alpha, flat }]，flat 的画在地面上，否则贴着曲面。
+ * arrows 是 [{ from, to, color, alpha }]，贴着曲面画。
  * 返回 { draw({ ball, trail, arrow, cuts, arrows, f }), stop }。拖动可以转。
  */
 export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, turn = 0.7, tilt = 0.95, names = ['', ''], flip = false }) {
@@ -153,9 +153,8 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
       c.stroke();
       c.globalAlpha = 1;
     }
-    if (now.drop && now.ball) { const [p, q] = [up(now.ball), spot(...now.ball, 0)]; c.strokeStyle = '#FFFFFF'; c.globalAlpha = 0.6; c.lineWidth = dpr * 1.2; c.setLineDash([4 * dpr, 4 * dpr]); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
-    for (const { from, to, color: ink = '#FFFFFF', alpha = 1, flat } of [...(now.arrow ? [{ from: now.arrow[0], to: now.arrow[1] }] : []), ...(now.arrows ?? [])]) {
-      const [a, b] = [from, to].map((p) => spot(...p, flat ? 0 : shape(...p) + 0.03)), t = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    for (const { from, to, color: ink = '#FFFFFF', alpha = 1 } of [...(now.arrow ? [{ from: now.arrow[0], to: now.arrow[1] }] : []), ...(now.arrows ?? [])]) {
+      const [a, b] = [from, to].map((p) => spot(...p, shape(...p) + 0.03)), t = Math.atan2(b[1] - a[1], b[0] - a[0]);
       c.globalAlpha = alpha;
       c.strokeStyle = c.fillStyle = ink; c.lineWidth = dpr * 2.6;
       c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();

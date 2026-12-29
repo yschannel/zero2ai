@@ -36,7 +36,7 @@ export const slopeAlong = ([x, y], t, e = 1e-5) => (hill(x + e * Math.cos(t), y 
 export const SLICE_STEP = 0.4, SLICE_STARTS = [1, -2.2];
 export const slice = (w) => hill(w, BOTTOM[1]);
 /** 学习率两张图的起点，在坑的后壁上：往前走，经过坑底，再冲上对面 */
-export const STRIDE_AT = [-1.2, 0.5];
+export const STRIDE_AT = [-1.1, 0.2];
 /** 从那里朝 −∇L 走，走的距离是 lr × ‖∇L‖：真的损失、梯度的长度、落在哪 */
 export function strideAt(lr) {
   const g = hillGrad(...STRIDE_AT), spot = (t) => STRIDE_AT.map((v, i) => v - t * g[i]), along = (t) => hill(...spot(t));
