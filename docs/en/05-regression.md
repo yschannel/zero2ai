@@ -3,8 +3,8 @@ title: "Training linear and logistic regression from scratch"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "Maximum likelihood is cross-entropy"
-  link: /en/04-mle
+  text: 4.6 Write the likelihoods yourself
+  link: /en/04-6-practice
 next: false
 ---
 

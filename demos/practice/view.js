@@ -1,7 +1,7 @@
 // 1.7 和 2.8 动手练习：自己写代码，在浏览器里用真的 NumPy 跑测试。在页面里写 <Demo name="practice/workshop" />、<Demo name="practice/losses" />。
 import { book, esc, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
-import { TASKS, TASKS2, TASKS3, bundle, passed, restore, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, TASKS3, TASKS4, bundle, passed, restore, solution, starter, why } from './math.js';
 import { localLink, tr } from '../i18n/index.js';
 
 let digits = 1; // 小数留几位，每套题自己定
@@ -17,7 +17,8 @@ const code = (v) => esc(v?.py ?? JSON.stringify(v).replaceAll(',', ', '));
 const SETS = {
   basic: { tasks: TASKS, key: 'zero2ai:practice', digits: 1, keys: ['(', ')', '[', ']', ':', ',', '.', '=', '>', '%', '-', 'axis='], copy: () => tr`复制我写的六个函数`, all: () => tr`六个都是你自己写出来的！` },
   loss: { tasks: TASKS2, key: 'zero2ai:practice2', digits: 3, keys: ['(', ')', '=', ',', '.', ':', '-', '*', '/', '_', 'np.', 'axis='], copy: () => tr`复制我写的四个函数`, all: () => tr`四个都是你自己写出来的！` },
-  gradient: { tasks: TASKS3, key: 'zero2ai:practice3', digits: 3, keys: ['(', ')', '[', ']', '=', '.', '-', '+', '*', '/', '@', '.T', 'np.'], copy: () => tr`复制我写的五个函数`, all: () => tr`五个都是你自己写出来的！` }
+  gradient: { tasks: TASKS3, key: 'zero2ai:practice3', digits: 3, keys: ['(', ')', '[', ']', '=', '.', '-', '+', '*', '/', '@', '.T', 'np.'], copy: () => tr`复制我写的五个函数`, all: () => tr`五个都是你自己写出来的！` },
+  likelihood: { tasks: TASKS4, key: 'zero2ai:practice4', digits: 3, keys: ['(', ')', '[', ']', '=', ',', '.', '-', '+', '*', '/', 'np.'], copy: () => tr`复制我写的四个函数`, all: () => tr`四个都是你自己写出来的！` }
 };
 const LIMIT = 8000; // 一次最多跑 8 秒
 
@@ -205,4 +206,4 @@ function workshop(root, set) {
   return () => py.listen(null);
 }
 
-export const mounts = { workshop: (root) => workshop(root, SETS.basic), losses: (root) => workshop(root, SETS.loss), gradient: (root) => workshop(root, SETS.gradient) };
+export const mounts = { workshop: (root) => workshop(root, SETS.basic), losses: (root) => workshop(root, SETS.loss), gradient: (root) => workshop(root, SETS.gradient), likelihood: (root) => workshop(root, SETS.likelihood) };

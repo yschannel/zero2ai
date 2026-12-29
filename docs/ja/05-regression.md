@@ -3,8 +3,8 @@ title: "線形回帰とロジスティック回帰をゼロから訓練する"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "最尤推定は交差エントロピーである"
-  link: /ja/04-mle
+  text: 4.6 尤度を書いてみる
+  link: /ja/04-6-practice
 next: false
 ---
 

@@ -3,8 +3,8 @@ title: 从零训练线性回归和逻辑回归
 pageClass: az-chapter
 aside: false
 prev:
-  text: 最大似然就是交叉熵
-  link: /04-mle
+  text: 4.6 动手写似然
+  link: /04-6-practice
 next: false
 ---
 

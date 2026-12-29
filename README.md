@@ -22,8 +22,7 @@ docs/
   index.md                首页（内容在 theme/components/HomePage.vue）
   01-numpy.md             第 1 章入口，子页是 01-1、01-2、01-3……
   02-vectorize.md         第 2 章入口，子页是 02-1……
-  03-gradient.md          第 3 章入口，子页是 03-1……
-  04、05                  占位页，写好一章替换一章
+  03 ~ 05                 占位页，写好一章替换一章
   en/ ja/                 英语、日语页面（机器翻译），和上面的中文页一一对应
   public/                 头像、图标
   .vitepress/

@@ -10,9 +10,14 @@ import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, g
 import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, cross, crossSlope, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
 import { E as SMALL_E, ERR, G, PICS, SMALL_W, X as X4, scoresOf, SCORES, SEEN, TRUTH, compare, lossOfScores, mixed, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
+import { TABLE, chance } from '../likelihood/math.js';
+import { like, logL, logsum, product, pushes } from '../mle/math.js';
+import { BEST as BELL, BUILD, DATA, area, logLike, crossOf, partsOf as bellParts, sampler, slab, splitOf } from '../gauss/math.js';
+import { BESTW, BUY, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
+import { DATA as TOSSES, bell, bestW, curve, peak, penalty, total } from '../prior/math.js';
 import { CELLS, KNOWN, clamp, fix, mean, norm, sigmoid } from './math.js';
 
-const r3 = ref.ch3;
+const r3 = ref.ch3, r45 = ref.ch45;
 const near = (a, b, n = 9) => { const [x, y] = [a, b].map((v) => [v].flat(Infinity)); expect(x.length).toBe(y.length); x.forEach((v, i) => expect(v).toBeCloseTo(y[i], n)); };
 
 it('Python 用的 6 张新图，就是页面上那 6 张', () => expect(NEW6).toEqual(new6));
@@ -104,6 +109,52 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     let now = 0; const r = compare(() => now++, 1); expect(r.gap).toBeLessThan(1e-6);
   });
   it('3.6：五份作业的相对误差', () => { for (const { bug, rel } of CASES) if (rel !== null) expect(rel).toBeCloseTo(r3.check[bug], 6); expect(r3.check.ok).toBeLessThan(1e-9); near([byScale(COUNT), byScale(0.5), byScale(-1)], [5 / 7, 1 / 3, 1]); expect(norm(RIGHT)).toBeCloseTo(r3.norm, 9); });
+});
+
+describe('第 4 章', () => {
+  it('4.1：表；横着加是 1，竖着不是', () => { near(TABLE, r45.table); TABLE.forEach((row) => expect(row.reduce((a, b) => a + b)).toBeCloseTo(1, 12)); expect(chance([1, 1, 0], 0.5)).toBe(0.125); });
+  it('4.2：0.5 乘 1075 次就没了，相加没事；7 正 3 反的最高点是 0.7', () => {
+    expect([product(1074) > 0, product(1075)]).toEqual([true, 0]); expect(logsum(1200)).toBeCloseTo(-831.78, 2); expect(r45.zero).toBe('nan'); expect(0.5 ** 5).toBeCloseTo(0.03, 2);
+    near([like(0.7), logL(0.7, 7, 10), pushes(0.4).slope], [r45.toss.like, r45.toss.log, r45.toss.slope]); expect(Math.log(like(0.6))).toBeCloseTo(logL(0.6, 7, 10), 12); expect(pushes(0.7).slope).toBeCloseTo(0, 12);
+    for (const p of [0.69, 0.71]) expect(logL(p, 7, 10)).toBeLessThan(logL(0.7, 7, 10));
+  });
+  it('4.3：最好的钟；第三步以前面积不是 1，第四步是；两样扣的加起来就是 ln L', () => {
+    near([BELL.mu, BELL.v, logLike(DATA, BELL.mu, BELL.s), logLike(DATA, 170, 9)], [r45.gauss.mu, r45.gauss.var, r45.gauss.best, r45.gauss.off]);
+    expect([BELL.mu.toFixed(1), BELL.s.toFixed(1)]).toEqual(['141.5', '14.3']); // 正文里写到的
+    expect(area((x) => BUILD[3](x, 1, 0.7))).toBeCloseTo(1, 6); expect(area(BUILD[0])).toBeCloseTo(Math.sqrt(Math.PI), 6);
+    for (const [m, s] of [[165, 10], [130, 30]]) { const { fat, far } = bellParts(DATA, m, s); expect(-fat - far).toBeCloseTo(logLike(DATA, m, s), 10); }
+  });
+  it('4.3：宽度越小，概率 ÷ 宽度越接近密度', () => {
+    near([slab(15).p, slab(15).height], [r45.gauss.slab, r45.gauss.height], 6);
+    const gap = [16, 8, 4, 2, 1].map((h) => Math.abs(slab(h).rest / h)); gap.slice(1).forEach((g, i) => expect(g).toBeLessThan(gap[i])); expect(gap[4]).toBeLessThan(0.001);
+  });
+  it('4.3：除以 n 平均偏小 4/5', () => { const draw = sampler(7), v = mean(Array.from({ length: 20000 }, () => draw().v)); expect(v / 100).toBeCloseTo(0.8, 1); near([r45.gauss.bias / 100, r45.gauss.fair / 100], [0.8, 1], 1); });
+  it('4.3：S = Ŝ + n(μ̂ − μ)²；期望正好是 n、n − 1、1 份 σ²', () => {
+    const draw = sampler(3); for (let i = 0; i < 50; i++) { const s = splitOf(draw().xs); expect(s.hat + s.gap).toBeCloseTo(s.all, 8); expect(crossOf(s.d).flat().reduce((a, b) => a + b) / 25).toBeCloseTo(s.c ** 2, 8); }
+    // 不靠抽样：每个 d 是 −1 或 1，各一半，σ² = 1。把所有可能的结果全列出来求平均
+    for (const n of [2, 3, 5]) { const all = Array.from({ length: 2 ** n }, (_, k) => splitOf(Array.from({ length: n }, (_, i) => ((k >> i) & 1 ? 1 : -1)))); near(['all', 'hat', 'gap'].map((key) => mean(all.map((s) => s[key]))), [n, n - 1, 1]); }
+    near(r45.gauss.split.map((v) => v / 100), [5, 4, 1], 1);
+  });
+  it('4.4：乘积取对数、取平均、加负号，就是 2.7 和 3.4 的交叉熵', () => {
+    TWO.forEach((m, k) => { expect(m.ce).toBeCloseTo(ref.entropy.models[k].mean, 12); expect(-Math.log(m.like) / 6).toBeCloseTo(m.ce, 12); });
+    expect(TWO[1].like).toBeGreaterThan(TWO[0].like); expect(TWO[1].ce).toBeLessThan(TWO[0].ce);
+    expect([either(1, 0.7).all, either(0, 0.7).all]).toEqual([0.7, 1 - 0.7]);
+    near([scoreAll(0.8, 6.5).like, scoreAll(0.8, 6.5).ce], [r45.origin.like, r45.origin.ce]); expect(scoreAll(TOP.a, TOP.c).ce).toBeCloseTo(r45.origin.best, 7); // FIT 只存了四位小数
+    for (const [a, c] of [[TOP.a + 0.1, TOP.c], [TOP.a - 0.1, TOP.c], [TOP.a, TOP.c + 0.1], [TOP.a, TOP.c - 0.1]]) expect(scoreAll(a, c).ce).toBeGreaterThan(scoreAll(TOP.a, TOP.c).ce);
+  });
+  it('4.4：钟形的误差，负对数似然 = C + S ÷ 2σ²，和平方和同时到底', () => {
+    near([BESTW, nll(2.2, 1), nll(2.2, 1.7)], [r45.origin.w, r45.origin.nll, r45.origin.wide]);
+    for (const s of [0.6, 1, 2]) { expect(fixed(s) + squares(2.2) / (2 * s * s)).toBeCloseTo(nll(2.2, s), 10); for (const d of [-0.05, 0.05]) expect(nll(BESTW + d, s)).toBeGreaterThan(nll(BESTW, s)); }
+  });
+  it('4.5：−ln(似然 × 先验) 的最低点，就是 λ = σ² ÷ nτ² 时的最低点', () => {
+    for (const [w, t] of [[1.5, 1], [-2, 0.8]]) { const { all, rest, sq } = penalty(w, t); expect(rest + sq).toBeCloseTo(all, 12); }
+    for (const [s, t] of [[1, 1], [2, 0.7]]) { const w = bestW(s ** 2 / (BUY.length * t ** 2)), f = (v) => nll(v, s) - Math.log(bell(v, t)); for (const d of [-0.01, 0.01]) expect(f(w + d)).toBeGreaterThan(f(w)); expect((f(w + 1e-5) - f(w - 1e-5)) / 2e-5).toBeCloseTo(0, 4); }
+  });
+  it('4.5：先验 × 似然的最高点，和正文的表一样；λ 把 w 拉向 0', () => {
+    expect(peak(3, 0, 5)).toBeCloseTo(8 / 13, 12); near(TOSSES.map(([h, t]) => peak(h, t, 5)), r45.prior.peaks, 3); expect(TOSSES.map(([h, t]) => peak(h, t, 5).toFixed(3))).toEqual(['0.615', '0.600', '0.682', '0.698']);
+    const [a, b, c] = [curve(5, 5), curve(3, 0), curve(8, 5)], k = (a(0.4) * b(0.4)) / c(0.4); for (const p of [0.2, 0.6, 0.9]) expect((a(p) * b(p)) / c(p)).toBeCloseTo(k, 10); // 只差一个系数
+    near([0, 2, 8].map(bestW), r45.prior.ridge); for (const d of [-0.05, 0.05]) expect(total(bestW(2) + d, 2)).toBeGreaterThan(total(bestW(2), 2));
+  });
 });
 
 it('小工具', () => { expect([clamp(5, 0, 3), fix(-0.001), fix(-1.5, 1)]).toEqual([3, '0.00', '−1.5']); expect(readFileSync(new URL('./dom.js', import.meta.url), 'utf8')).toContain('surface'); });

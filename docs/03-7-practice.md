@@ -9,7 +9,9 @@ goals:
 prev:
   text: 3.6 梯度检验
   link: /03-6-check
-next: false
+next:
+  text: 第 4 章 最大似然
+  link: /04-mle
 ---
 
 <p class="az-kicker">3.7</p>

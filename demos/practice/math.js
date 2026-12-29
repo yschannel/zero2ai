@@ -3,6 +3,7 @@
 import cases from './cases.json';
 import chapter2 from './softmax.json';
 import chapter3 from './gradient.json';
+import chapter4 from './likelihood.json';
 import want from './want.json';
 import { tr } from '../i18n/index.js';
 
@@ -16,7 +17,7 @@ const tidy = (t, x) => ({
 });
 export const TASKS = cases.tasks.map((t) => tidy(t, cases.x));
 export const TASKS2 = chapter2.tasks.map((t) => tidy(t));
-export const TASKS3 = chapter3.tasks.map((t) => tidy(t));
+export const [TASKS3, TASKS4] = [chapter3, chapter4].map((c) => c.tasks.map((t) => tidy(t)));
 /** 一行能写完的，return 已经写好；要写好几行的，从空行开始 */
 export const starter = (t) => `def ${t.name}(${t.args.join(', ')}):\n    ${t.oneLine ? 'return ' : ''}`;
 /** 存下来的代码要是空的，就当没写过，还给开头那一行 */
@@ -58,6 +59,7 @@ function closer(task, i, t) {
   const sized = String(t.shape) === String(want.shape), a = [t.value].flat(2), b = [want.value].flat(2), times = sized && a.every((v, k) => typeof v === 'number') ? (k) => a.every((v, n) => Math.abs(v - k * b[n]) < 1e-6 * (1 + Math.abs(b[n]))) : () => false;
   if (task.name === 'numerical_grad' && i === 1 && sized) return tr`第一格对了，后面差了一点点。算完一格，w[i] 改回去了吗？`;
   if (nan && task.name === 'rel_error') return tr`0 ÷ 0 成了 nan。分母太小时，换成一个很小的数。`;
+  if (nan && task.name === 'nll') return tr`算出了 nan。p 正好是 0 或 1，取对数之前要先夹住，两头都要。`;
   if (['weight_grad', 'mse_grad', 'logistic_grad'].includes(task.name)) {
     if (String(t.shape) === String([...want.shape].reverse()) && want.shape.length > 1) return tr`数可能是对的，可是躺倒了。一层应该是一个答案。`;
     if (times(-1)) return tr`大小都对，正负全反了。误差是预测减答案。`;
@@ -65,6 +67,7 @@ function closer(task, i, t) {
     if (task.name === 'mse_grad' && times(0.5)) return tr`每一格都正好是一半。平方求导会掉下来一个 2。`;
     if (task.name === 'logistic_grad' && times(2)) return tr`每一格都大了一倍。这里没有平方，不用乘 2。`;
   }
+  if (task.name === 'gaussian_mle' && sized && Math.abs(a[0] - b[0]) < 1e-6) return tr`μ 对了，σ² 不对。除以的是 n，而且不要开方。`;
   return null;
 }
 

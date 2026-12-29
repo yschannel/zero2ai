@@ -9,7 +9,9 @@ goals:
 prev:
   text: 3.6 Gradient checking
   link: /en/03-6-check
-next: false
+next:
+  text: Chapter 4 Maximum likelihood
+  link: /en/04-mle
 ---
 
 <p class="az-kicker">3.7</p>
