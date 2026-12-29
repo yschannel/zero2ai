@@ -148,17 +148,19 @@ function stride(root) {
 // ---------- 斜率 × 距离，只在附近算数 ----------
 function near(root, eqEl) {
   const v = axes({ w: 300, h: 230, x: [0, 2], y: [-1, 2], l: 24, r: 12, t: 12, b: 24 });
-  const $ = setup(root, `<div id="top"></div>${range('t', LR, 0.2, tr`学习率 lr`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const $ = setup(root, `<svg class="pl compass step" viewBox="0 0 300 74" role="img" aria-label="${tr`黄箭头是梯度，紫箭头是这一步：方向相反，长度是梯度的 lr 倍`}" id="step"></svg>${range('t', LR, 0.2, tr`学习率 lr`)}<div id="top"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   let lit = '';
   const draw = () => {
     const lr = Number($('t').value), { now, after, size, along } = strideAt(lr), guess = now - lr * size ** 2, x = v.X(lr), off = Math.abs(guess - after);
     $('tV').textContent = lr.toFixed(2);
     $('top').innerHTML = plot(v, { xs: [[0, '0'], [1, 'lr = 1'], [2, '2']], ys: [[0, '0']], y: '↑ L', label: tr`白线是真的损失，黄线是假设斜率一路不变算出来的损失。灰色区域里损失是负的，不可能到达` }, `<rect class="void" x="${v.X(0)}" y="${v.Y(0)}" width="${v.X(2) - v.X(0)}" height="${v.Y(-1) - v.Y(0)}"/><text x="${v.X(0) + 8}" y="${v.Y(-1) - 10}">${tr`损失不可能是负的`}</text>${line(`level${on(lit, 'dist')}`, [v.X(0), v.Y(now)], [lit === 'dist' ? x : v.X(2), v.Y(now)])}<path class="soft2${on(lit, 'slope', 'pred')}" d="${v.path((t) => now - t * size ** 2, 60, 0, Math.min(2, (now + 1) / size ** 2))}"/><path class="line${on(lit, 'real')}" d="${v.path(along)}"/>${guess >= -1 ? line(`stick${on(lit, 'pred')}`, [x, v.Y(now)], [x, v.Y(guess)]) : ''}<circle class="ball" cx="${v.X(0)}" cy="${v.Y(now)}" r="6"/>${guess >= -1 ? `<circle class="said${on(lit, 'pred')}" cx="${x}" cy="${v.Y(guess)}" r="5"/>` : ''}<circle class="dot${on(lit, 'real')}" cx="${x}" cy="${v.Y(after)}" r="6"/>`);
+    const far = lr * size, O = 190, U = 72; // 同一把尺子：长度 1 画 72
+    $('step').innerHTML = `<g class="${on(lit, 'slope')}">${ray('sum', O, 44, size * U, 0)}<text x="${O + (size * U) / 2}" y="28" text-anchor="middle">${tr`梯度，长 ${fix(size)}`}</text></g><g class="${on(lit, 'dist')}">${ray('go', O, 44, -far * U, 0)}<text x="${O - 105}" y="28" text-anchor="middle">${tr`这一步，长 ${fix(far)}`}</text></g><circle class="ball" cx="${O}" cy="44" r="5"/>`;
     eq.set('real', fix(after - now));
     eq.set('slope', fix(-size));
     eq.set('dist', fix(lr * size));
     eq.set('pred', fix(guess - now));
-    $('note').textContent = lit === 'real' ? tr`白线：真的损失，变了多少。` : lit === 'slope' ? tr`黄线：假设脚下的斜率一路不变。` : lit === 'dist' ? tr`学习率越大，走得越远。` : guess < 0 ? tr`黄线说损失会变成 ${fix(guess)}。不可能，它在这里早就不能信了。` : off < 0.05 ? tr`步子小，两条线几乎贴着，算得很准。` : tr`两条线分开了，差了 ${fix(off)}。步子越大，越不准。`;
+    $('note').textContent = lit === 'real' ? tr`白线：真的损失，变了多少。` : lit === 'slope' ? tr`黄线：假设脚下的斜率一路不变。` : lit === 'dist' ? tr`${lr.toFixed(2)} × ${fix(size)} = ${fix(lr * size)}：梯度的长度乘上 lr，就是走的距离。` : guess < 0 ? tr`黄线说损失会变成 ${fix(guess)}。不可能，它在这里早就不能信了。` : off < 0.05 ? tr`步子小，两条线几乎贴着，算得很准。` : tr`两条线分开了，差了 ${fix(off)}。步子越大，越不准。`;
   };
   const eq = formula(eqEl, ['real', 'slope gold', 'dist tan', 'pred gold'], (name) => { lit = name; draw(); }, { opens: [tr`乘起来`] });
   $('t').addEventListener('input', draw);

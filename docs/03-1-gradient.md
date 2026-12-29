@@ -143,7 +143,11 @@ $$\Delta\theta = -\,\text{lr}\,\nabla L$$
 
 太小降得少，太大会冲过坑底。怎样才能保证是往下走？
 
-反着梯度走，脚下的斜率是 $-\lVert \nabla L \rVert$。斜率乘上走的距离，就是损失**大约**变多少：
+先看走了多远。这一步是 $-\,\text{lr}\,\nabla L$，也是一支箭头：把梯度掉个头，再伸缩 lr 倍。箭头有多长，就走了多远：
+
+$$\lVert -\,\text{lr}\,\nabla L \rVert = \text{lr}\,\lVert \nabla L \rVert$$
+
+再看脚下的斜率。反着梯度走，它是 $-\lVert \nabla L \rVert$。斜率乘上距离，就是损失**大约**变多少：
 
 <Demo name="gradient/near">
 
