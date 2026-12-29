@@ -17,6 +17,8 @@ export const TASKS = cases.tasks.map((t) => tidy(t, cases.x));
 export const TASKS2 = chapter2.tasks.map((t) => tidy(t));
 /** 一行能写完的，return 已经写好；要写好几行的，从空行开始 */
 export const starter = (t) => `def ${t.name}(${t.args.join(', ')}):\n    ${t.oneLine ? 'return ' : ''}`;
+/** 存下来的代码要是空的，就当没写过，还给开头那一行 */
+export const restore = (t, saved) => (saved?.trim() ? saved : starter(t));
 export const solution = (t) => (t.oneLine ? starter(t) + t.answer[0] : starter(t) + t.answer.join('\n    '));
 export const passed = (r) => Boolean(r.tests?.every((t) => t.ok));
 

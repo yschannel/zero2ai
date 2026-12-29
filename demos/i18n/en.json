@@ -332,6 +332,8 @@
  "Python 没请过来，可能是网络断了。再点一次“运行”试试。": "Python could not be fetched. The network may be down. Press “Run” to try again.",
  "在跑了……": "Running…",
  "给点提示": "Give me a hint",
+ "重置代码": "Reset code",
+ "撤销重置": "Undo reset",
  "（第 {0} 行）": " (line {0})",
  "你的": "Yours",
  "应该是": "Expected",

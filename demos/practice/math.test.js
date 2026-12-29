@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { TASKS, TASKS2, bundle, passed, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, bundle, passed, restore, solution, starter, why } from './math.js';
 
 let run, run2;
 beforeAll(async () => {
@@ -73,6 +73,7 @@ it('奇怪的返回值不会把检查弄坏', () => {
   }
 });
 it('只测一层，会放过忘写 axis 的错', () => expect(run('center_rows', 'x - x.mean()').oks).toEqual([false, true]));
+it('存下来的是空代码，就还给开头那一行；写过的原样留着', () => [...TASKS, ...TASKS2].forEach((t) => { for (const blank of [undefined, '', ' \n  ']) expect(restore(t, blank)).toBe(starter(t)); expect(restore(t, 'x = 1')).toBe('x = 1'); }));
 it('复制走的是六个函数', () => expect(bundle(TASKS.map(solution)).match(/def /g).length).toBe(6));
 
 describe('2.8：softmax 和交叉熵', () => {

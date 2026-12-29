@@ -1,7 +1,7 @@
 // 1.7 和 2.8 动手练习：自己写代码，在浏览器里用真的 NumPy 跑测试。在页面里写 <Demo name="practice/workshop" />、<Demo name="practice/losses" />。
 import { book, esc, make, setup } from '../shelf/dom.js';
 import { formatShape } from '../axis/math.js';
-import { TASKS, TASKS2, bundle, passed, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, bundle, passed, restore, solution, starter, why } from './math.js';
 import { localLink, tr } from '../i18n/index.js';
 
 let digits = 1; // 小数留几位，每套题自己定
@@ -69,15 +69,15 @@ function workshop(root, set) {
     <div class="io" id="io"></div>
     <textarea class="editor" id="code" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <div class="keys" id="keys"></div>
-    <div class="acts"><button class="act" id="go" type="button">${tr`运行`}</button><button class="btn" id="hint" type="button"></button></div>
+    <div class="acts"><button class="act" id="go" type="button">${tr`运行`}</button><button class="btn" id="hint" type="button"></button><button class="btn" id="reset" type="button"></button></div>
     <div class="tip" id="tip" aria-live="polite"></div>
     <p class="note" id="state" aria-live="polite"></p>
     <div class="tests" id="tests" aria-live="polite"></div>
     <p class="note" id="note" aria-live="polite"></p>
     <div class="acts"><button class="act" id="next" type="button">${tr`下一个`}</button><button class="btn" id="copy" type="button">${set.copy()}</button></div>`, 'workshop', `digits${set.digits}`);
   const old = load(KEY), box = $('code');
-  const codes = TASKS.map((t) => old[t.name]?.code ?? starter(t)), won = TASKS.map((t) => Boolean(old[t.name]?.won));
-  const tips = TASKS.map(() => 0), results = TASKS.map(() => null);
+  const codes = TASKS.map((t) => restore(t, old[t.name]?.code)), won = TASKS.map((t) => Boolean(old[t.name]?.won));
+  const tips = TASKS.map(() => 0), results = TASKS.map(() => null), before = TASKS.map(() => ''); // before：重置前写的，能拿回来
   let q = Math.max(0, TASKS.findIndex((t) => t.name === old.at)), busy = false;
   if (!old.at) q = Math.max(0, won.indexOf(false));
   const keep = () => save(KEY, { ...Object.fromEntries(TASKS.map((t, i) => [t.name, { code: codes[i], won: won[i] }])), at: TASKS[q].name });
@@ -94,6 +94,7 @@ function workshop(root, set) {
   $('pips').append(...pips);
   const type = (text) => {
     box.focus();
+    if (document.execCommand?.('insertText', false, text)) return; // 像手打的一样插进去，Ctrl+Z 才退得回来
     box.setRangeText(text, box.selectionStart, box.selectionEnd, 'end');
     box.dispatchEvent(new Event('input'));
   };
@@ -109,6 +110,9 @@ function workshop(root, set) {
     $('go').textContent = busy ? tr`在跑了……` : tr`运行`;
     $('hint').hidden = tips[q] > 1;
     $('hint').textContent = tips[q] ? tr`看答案` : tr`给点提示`;
+    const clean = codes[q] === starter(TASKS[q]);
+    $('reset').hidden = clean && !before[q];
+    $('reset').textContent = clean ? tr`撤销重置` : tr`重置代码`;
   }
   const url = (link) => new URL(import.meta.env.BASE_URL + localLink(link).slice(1), document.baseURI).href;
   function show() {
@@ -141,6 +145,7 @@ function workshop(root, set) {
     marks();
     $('ask').textContent = tr(t.ask);
     $('io').innerHTML = `${inputs.map((v, k) => `<figure><figcaption>${tr`给你 ${t.args[k]}`} <b>${formatShape(shapeOf(v))}</b></figcaption>${picture(v, '')}</figure>`).join('')}<figure><figcaption>${tr`要得到`} <b>${shapeText(want)}</b></figcaption>${picture(want.value, 'hit')}</figure>`;
+    if (!codes[q].trim()) codes[q] = starter(t);
     box.value = codes[q];
     box.setAttribute('aria-label', tr`写 ${t.name} 的代码`);
     box.setSelectionRange(box.value.length, box.value.length);
@@ -151,7 +156,7 @@ function workshop(root, set) {
   }
 
   box.addEventListener('focus', () => { if (py.state === 'off') py.start(); });
-  box.addEventListener('input', () => { codes[q] = box.value; fit(); keep(); });
+  box.addEventListener('input', () => { codes[q] = box.value; fit(); keep(); buttons(); });
   box.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.isComposing) return;
     e.preventDefault();
@@ -178,6 +183,13 @@ function workshop(root, set) {
     });
   });
   $('hint').addEventListener('click', () => { tips[q]++; tip(); buttons(); });
+  $('reset').addEventListener('click', () => {
+    const first = starter(TASKS[q]), back = codes[q] === first ? before[q] : first;
+    before[q] = back === first && codes[q].trim() ? codes[q] : '';
+    box.focus();
+    box.select();
+    type(back);
+  });
   $('next').addEventListener('click', () => {
     const after = won.findIndex((w, i) => !w && i > q);
     q = after < 0 ? won.indexOf(false) : after;
