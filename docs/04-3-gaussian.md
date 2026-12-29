@@ -221,9 +221,17 @@ $$\sum_i a_i = \sum_i x_i - n\hat\mu = 0$$
 
 $$E[\delta_i] = 0 \qquad E[\delta_i^2] = \sigma^2$$
 
-$S$ 是 $n$ 个 $\delta_i^2$ 相加：
+$S$ 是 $n$ 根的平方加起来：
 
-$$E[S] = n\sigma^2$$
+$$S = \delta_1^2 + \delta_2^2 + \cdots + \delta_n^2$$
+
+和的平均，等于平均的和，所以可以一根一根地求：
+
+$$E[S] = E[\delta_1^2] + E[\delta_2^2] + \cdots + E[\delta_n^2]$$
+
+每一根都是 $\sigma^2$，一共 $n$ 根：
+
+$$E[S] = \underbrace{\sigma^2 + \sigma^2 + \cdots + \sigma^2}_{n\ \text{个}} = n\sigma^2$$
 
 再看少掉的那一份。$\hat\mu - \mu$ 是这些 $\delta_i$ 的平均：
 
