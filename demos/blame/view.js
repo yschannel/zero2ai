@@ -29,7 +29,7 @@ function look(root) {
 // ---------- 三个得分，该往哪边推：概率到答案差多少，就推多少 ----------
 function shove(root, eqEl) {
   const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div><div class="acts"><button class="act" id="go" type="button"></button><button class="btn" id="mix" type="button">${tr`换一组得分`}</button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
-  const SETS = [SCORES, [3, -1, 0], [0, 0, 0], [-2, 3, 1]], P = (v) => 62 + v * 150;
+  const SETS = [SCORES, [3, -1, 0], [0, 0, 0], [-2, 3, 1]], P = (v) => 76 + v * 142;
   let o = [...SETS[0]], n = 0, right = 0, lit = '';
   const draw = () => {
     const p = softmax(o), e = push(o, right);

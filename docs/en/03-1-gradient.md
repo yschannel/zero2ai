@@ -93,13 +93,13 @@ First, what decides a directional derivative? Describe the direction with an arr
 ---
 
 - $=$
-- $\nabla L \cdot u$ gradient dot direction
+- $\nabla L \cdot u$ dot product
 
 ---
 
 - $=$
 - $\lVert \nabla L \rVert$ its length
-- $\cos\varphi$ angle between ∇L and u
+- $\cos\varphi$ angle ∇L, u
 
 </Demo>
 
@@ -151,9 +151,9 @@ Next, the slope underfoot. Walking against the gradient, it is $-\lVert \nabla L
 
 <Demo name="gradient/near">
 
-- $\Delta L$ change in loss
+- $\Delta L$ change
 - $=$
-- $-\lVert \nabla L \rVert$ slope here
+- $-\lVert \nabla L \rVert$ slope
 - $\cdot$
 - $d$ distance
 - $+$
@@ -186,12 +186,12 @@ After one step, the slope underfoot has changed. So compute the gradient again, 
 
 <Demo name="gradient/descent">
 
-- $\theta_{\text{new}}$ where you land
+- $\theta_{\text{new}}$ new
 - $=$
-- $\theta$ where you are
-- $-$ turn around
-- $\text{lr}$ how much of it
-- $\nabla L$ uphill arrow
+- $\theta$ now
+- $-$ flip
+- $\text{lr}$ times
+- $\nabla L$ uphill
 
 </Demo>
 
