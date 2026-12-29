@@ -8,7 +8,7 @@ import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossA
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
 import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, gradOf as slopeFrom, loss as priceLoss, one, terms } from '../residual/math.js';
 import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, cross, crossSlope, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
-import { G, REAL, SCORES, SEEN, TRUTH, compare, lossOfScores, push } from '../blame/math.js';
+import { ERR, G, PICS, SCORES, SEEN, TRUTH, compare, lossOfScores, mixed, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
 import { logL, logsum, product } from '../mle/math.js';
@@ -100,11 +100,16 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     expect(straight(9)).toBeCloseTo(1.16, 2); expect(straight(1)).toBeCloseTo(-0.05, 2); // 数据里最黄、最青的两根都出界
     for (const [x] of RIPE) { const p = sigmoid(scoreOf(x)); expect(p).toBeGreaterThan(0); expect(p).toBeLessThan(1); expect((1 - p) / p).toBeCloseTo(Math.exp(-scoreOf(x)), 9); }
   });
-  it('3.5：推得分的力，是概率减答案；小表格；混出来就是 3.1 的梯度；量的和算的对得上', () => {
+  it('3.5：推得分的力，是概率减答案；小表格；误差表混出来就是梯度；量的和算的对得上', () => {
     SCORES.forEach((_, j) => { const at = (e) => lossOfScores(SCORES.map((v, k) => v + (k === j ? e : 0)), 0); expect((at(1e-6) - at(-1e-6)) / 2e-6).toBeCloseTo(push(SCORES, 0)[j], 6); });
     expect(push(SCORES, 0).reduce((a, b) => a + b, 0)).toBeCloseTo(0, 12); expect(SEEN[3][TRUTH[3]]).toBeCloseTo(0.795, 3);
     near(G, r3.G);
-    REAL[0].forEach((_, j) => near(Array.from({ length: CELLS }, (_, k) => KNOWN.reduce((s, x, i) => s + (x[k] * REAL[i][j]) / 3, 0)), [...G0.W[j]]));
+    // 误差表：4 张图 × 3 个答案；第 k 列当比例混图，除以 4，就是第 k 套权重的梯度
+    near(ERR, r3.mix.E); expect(PICS.length).toBe(4); ERR.forEach((row) => expect(row.reduce((a, b) => a + b, 0)).toBeCloseTo(0, 12));
+    near([0, 1, 2].map((k) => mixed(k).map((v) => v / 4)), r3.mix.grad);
+    // 推导的每一步：ℓ = −ln p_c = −o_c + ln S；ln S 对 o_k 求导是 p_k
+    { const S = (o) => o.reduce((a, v) => a + Math.exp(v), 0), p = push(SCORES, 0).map((v, k) => v + (k === 0 ? 1 : 0)); expect(lossOfScores(SCORES, 0)).toBeCloseTo(-SCORES[0] + Math.log(S(SCORES)), 12);
+      SCORES.forEach((_, k) => { const at = (e) => Math.log(S(SCORES.map((v, m) => v + (m === k ? e : 0)))); expect((at(1e-6) - at(-1e-6)) / 2e-6).toBeCloseTo(p[k], 6); }); }
     let now = 0; const r = compare(() => now++, 1); expect(r.gap).toBeLessThan(1e-6);
   });
   it('3.6：五份作业的相对误差', () => { for (const { bug, rel } of CASES) if (rel !== null) expect(rel).toBeCloseTo(r3.check[bug], 6); expect(r3.check.ok).toBeLessThan(1e-9); near([byScale(COUNT), byScale(0.5), byScale(-1)], [5 / 7, 1 / 3, 1]); expect(norm(RIGHT)).toBeCloseTo(r3.norm, 9); });

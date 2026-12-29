@@ -79,6 +79,8 @@ def chapter3(root, known, known_b):
     # 3.5
     c = json.loads((root / "demos/blame/cases.json").read_text(encoding="utf-8"))
     G = np.array(c["E"]).T @ np.array(c["X"])
+    E4 = softmax_rows(Q[:4] @ W0.T + b0) - I[truth[:4]]
+    mix = {"E": E4.tolist(), "grad": (E4.T @ Q[:4] / 4).tolist()}
     # 3.6
     P = softmax_rows(Q @ W0.T + b0)
     nolabel = np.concatenate([(P.T @ Q / 6).ravel(), P.mean(axis=0)])
@@ -86,4 +88,4 @@ def chapter3(root, known, known_b):
     check = {"ok": rel_error(exact, central), "n": rel_error(exact * 6, central), "sign": rel_error(-exact, central), "half": rel_error(exact / 2, central), "label": rel_error(nolabel, central)}
     return {"loss0": float(loss(np.zeros((3, 528)), np.zeros(3), known, y3)), "g0": g0[0].tolist(), "dead": int((known.sum(0) == 0).sum()), "walk": walk,
             "norm": float(np.linalg.norm(exact)), "pick": float(gW[0][np.abs(gW[0]).argmax()]), "pickAt": int(np.abs(gW[0]).argmax()),
-            "residual": residual, "best": best, "big": big, "line": line, "fit": fit.tolist(), "saturate": sat, "G": G.tolist(), "check": check}
+            "residual": residual, "best": best, "big": big, "line": line, "fit": fit.tolist(), "saturate": sat, "G": G.tolist(), "mix": mix, "check": check}

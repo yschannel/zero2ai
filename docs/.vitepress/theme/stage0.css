@@ -149,6 +149,8 @@
   & .mx .far { opacity: 0.45; } & .mx .off { opacity: 0.16; } & .mx .wait { opacity: 0; }
   & .mx .mark { font-size: 11px; fill: var(--dim); } & .mx .mark.now { fill: var(--vp-c-text-1); font-weight: 700; } & .mx .mark.now.or { fill: var(--az-orange); } & .mx .mark.gr { font-size: 13px; } & .mx .mark.gr.now { fill: var(--az-green); }
   & .mx .op { font-size: 17px; } & .mx .two text { font-size: 15px; fill: var(--vp-c-text-1); } & .mx .two path { stroke: var(--vp-c-text-1); stroke-width: 1.4; } & .mx .two.lit text { fill: var(--vp-c-brand-1); font-weight: 700; } & .mx .two.lit path { stroke: var(--vp-c-brand-1); }
+  & .mx image { image-rendering: pixelated; }
+  & .mx .spot { cursor: pointer; } & .mx .spot rect { fill: transparent; } & .mx .spot.here rect { fill: var(--az-pink); fill-opacity: 0.14; } & .mx .spot:focus { outline: none; } & .mx .spot:focus-visible rect { stroke: var(--vp-c-brand-1); stroke-width: 1.5; }
   & .mx .slide { transition: transform 0.7s ease-in-out; }
   & .ask[data-lit='pk'] i:not(.pk){ opacity: 0.25; } & .ask[data-lit='bl'] i:not(.bl){ opacity: 0.25; } & .ask[data-lit='yl'] i:not(.yl){ opacity: 0.25; }
   & .ask .yl { color: var(--az-marker); } & .ask .term { border-bottom: 2px solid currentColor; } & .ask .later { opacity: 0.25; }
@@ -205,12 +207,6 @@
   & .fall small { flex: none; font: 600 12px var(--mono); color: var(--dim); }
 
   /* 3.5 */
-  & .mixer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto minmax(0, 1.25fr); gap: 8px; align-items: center; }
-  & .mixer code, & .mixer .sum b { display: block; text-align: center; font: 700 14px var(--mono); background: none; color: var(--on); }
-  & .mixer .sum b { margin-top: 8px; font-family: var(--vp-font-family-base); color: var(--dim); }
-  & .mixer .eq { font: 700 24px var(--mono); color: var(--dim); }
-  & .mixer .seek { margin: 0; }
-  & .mixer[data-lit='err'] :is(canvas, .pic), & .mixer[data-lit='img'] :is(.seek, code, .sum), & .mixer[data-lit='sum'] > div:not(.sum) { opacity: 0.25; }
 
   /* 3.6 */
   & .lab { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 20px; align-items: center; max-width: 380px; }
@@ -271,9 +267,7 @@
     & .duo { grid-template-columns: minmax(0, 1fr); }
     & .duo .aim { max-width: 220px; width: 100%; margin-inline: auto; }
     & .six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    & .mixer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    & .mixer .eq { display: none; } & .mixer .sum { grid-column: 1 / -1; width: 62%; margin-inline: auto; }
-  }
+      }
 }
 
 /* 能点的公式（demos/plot/formula.js）：式子最大，注释最小，点得动的零件底下有紫色的点线 */
