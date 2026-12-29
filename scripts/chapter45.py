@@ -19,6 +19,7 @@ def chapter45(root):
     g = np.linspace(150, 165, 200001)
     d = dens(g, x.mean(), x.std())
     gauss["slab"], gauss["height"] = ((d[1:] + d[:-1]) / 2 * np.diff(g)).sum(), d[0]
+    gauss["split"] = [(r**2).sum(axis=1).mean(), ((r - r.mean(axis=1, keepdims=True)) ** 2).sum(axis=1).mean(), 5 * (r.mean(axis=1) ** 2).mean()]
     # 4.4：3.4 的 8 根香蕉，和买香蕉的 5 单
     ripe = np.array(read("saturate")["ripe"], dtype=float)
     F1 = np.column_stack([ripe[:, 0], np.ones(len(ripe))])

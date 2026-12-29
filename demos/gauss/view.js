@@ -4,7 +4,7 @@ import { axes, fix } from '../plot/math.js';
 import { choose, press, range, ticker } from '../plot/dom.js';
 import { dot, on, seg, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
-import { AT, BEST, BIAS, BUILD, DATA, area, density, logLike, partsOf, sampler, slab } from './math.js';
+import { AT, BEST, BIAS, BUILD, DATA, MU, area, crossOf, density, logLike, partsOf, sampler, slab, splitOf } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const shade = (cls, a, f, from, to, n = 60) => `<path class="${cls} area" d="${a.path(f, n, from, to)}L${a.X(to).toFixed(1)} ${a.Y(0)}L${a.X(from).toFixed(1)} ${a.Y(0)}Z"/>`;
@@ -108,10 +108,54 @@ function bias(root) {
   return () => t.stop();
 }
 
+// ---------- 离真正的 μ，拆成离 μ̂ 的和少掉的 ----------
+function split(root, eqEl) {
+  const a = axes({ w: 320, h: 262, x: [112, 168], y: [0, 1], l: 12, r: 12 }), M = a.X(MU);
+  const $ = setup(root, `<div class="acts"><button class="act" id="one" type="button">${tr`换 5 根`}</button><button class="btn" id="many" type="button">${tr`平均 2000 轮`}</button></div><div id="top"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const next = sampler(1);
+  let now, n = 0, left = 0, lit = '', sums = [0, 0];
+  const add = () => { now = splitOf(next().xs); n++; sums = [sums[0] + now.hat, sums[1] + now.gap]; };
+  const bars = (y, hat, gap) => { const k = Math.min(0.17, 190 / (hat + gap)), X = 66, h = Math.round(hat), g = Math.round(gap); return `<g class="${on(lit, 'all')}">${seg('g bar', [X, y], [X + (hat + gap) * k, y])}${word('g', 316, y + 4, 'end', h + g)}</g><g class="${on(lit, 'hat')}">${seg('b bar', [X, y + 15], [X + hat * k, y + 15])}${word('b', 280, y + 19, 'end', `${h} +`)}</g><g class="${on(lit, 'gap')}">${seg('p bar', [X + hat * k, y + 15], [X + (hat + gap) * k, y + 15])}${word('p', 316, y + 19, 'end', g)}</g>`; };
+  const draw = () => {
+    const H = a.X(MU + now.c), side = now.c < 0 ? -1 : 1;
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 262" role="img" aria-label="${tr`5 根香蕉，绿线从真正的 μ 量起，粉线接蓝线走到同一个地方`}">${seg('guide', [M, 24], [M, 152])}${seg('guide', [H, 24], [H, 152])}${word('g', M - side * 5, 18, side > 0 ? 'end' : 'start', 'μ')}${word('b', H + side * 5, 18, side > 0 ? 'start' : 'end', tr`平均值`)}
+      ${now.d.map((d, i) => { const y = 38 + i * 25, X = a.X(MU + d); return `<g class="${on(lit, 'all')}">${seg('g', [M, y - 4], [X, y - 4])}</g><g class="${on(lit, 'gap')}">${seg('p', [M, y + 4], [H, y + 4])}</g><g class="${on(lit, 'hat')}">${seg('b', [H, y + 4], [X, y + 4])}</g>${dot('fy', [X, y], 4)}`; }).join('')}
+      <text class="big" x="12" y="184">${tr`这一轮`}</text>${bars(180, now.hat, now.gap)}<text class="big" x="12" y="232">${tr`平均`}</text>${bars(228, sums[0] / n, sums[1] / n)}</svg>`;
+    const [h, g] = [now.hat, now.gap].map(Math.round);
+    eq.set('all', String(h + g)); eq.set('hat', String(h)); eq.set('gap', String(g));
+    $('note').textContent = lit === 'all' ? tr`绿：每根离真正的 μ 多远，平方以后加起来。` : lit === 'hat' ? tr`蓝：每根离这 5 根的平均值多远，平方以后加起来。` : lit === 'gap' ? tr`粉：平均值离 μ 多远。5 根都一样长，平方以后乘 5。` : n < 200 ? tr`一轮里，少掉的有时多，有时少，但不会是负的。` : tr`${n} 轮平均下来，靠近 500 = 400 + 100，也就是 5 份、4 份和 1 份。`;
+  };
+  const eq = formula(eqEl, ['all green', 'hat blue', 'gap pink'], (name) => { lit = name; draw(); });
+  const t = ticker(() => { for (let i = 0; i < 40; i++) add(); left -= 40; draw(); return left > 0; });
+  $('one').addEventListener('click', () => { add(); draw(); });
+  $('many').addEventListener('click', () => { left = 2000; t.start(); });
+  add(); draw();
+  return () => t.stop();
+}
+
+// ---------- 两两相乘的表：平均下来只剩对角线 ----------
+function cross(root) {
+  const $ = setup(root, `<div class="acts"><button class="act" id="one" type="button">${tr`抽 1 轮`}</button><button class="btn" id="many" type="button">${tr`连抽 5000 轮`}</button></div><div id="top"></div><div class="trio" id="val" aria-live="polite"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const next = sampler(5), N = BIAS.size, C = 46, X = 62, Y = 28, sums = Array.from({ length: N }, () => Array(N).fill(0));
+  let n = 0, left = 0;
+  const add = () => { crossOf(next().xs).forEach((row, i) => row.forEach((v, j) => { sums[i][j] += v; })); n++; };
+  const draw = () => {
+    const avg = sums.map((row) => row.map((v) => Math.round(v / n))), all = avg.flat().reduce((s, v) => s + v, 0); // 照格子里写的数相加
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 262" role="img" aria-label="${tr`5 行 5 列的表，每一格是两根香蕉的 d 相乘`}">${avg.map((row, i) => `${word('n', X + C * (i + 0.5), 20, 'middle', `d${'₁₂₃₄₅'[i]}`)}${word('n', X - 10, Y + C * (i + 0.5) + 4, 'end', `d${'₁₂₃₄₅'[i]}`)}${row.map((v, j) => `<rect x="${X + j * C + 1}" y="${Y + i * C + 1}" width="${C - 2}" height="${C - 2}" rx="4" class="sq ${v < 0 ? 'neg' : 'pos'}" style="fill-opacity:${Math.min(0.6, (Math.abs(v) / 100) * 0.5).toFixed(2)}"/>${word('n', X + C * (j + 0.5), Y + C * (i + 0.5) + 4, 'middle', String(v).replace('-', '−'))}`).join('')}`).join('')}</svg>`;
+    $('val').innerHTML = [[tr`抽了几轮`, n], [tr`25 格加起来`, String(all).replace('-', '−')], [tr`再 ÷ 25`, (all / 25).toFixed(1).replace('-', '−')]].map(([t, v]) => `<div><small>${t}</small><code>${v}</code></div>`).join('');
+    $('note').textContent = n < 500 ? tr`有正有负（黄正紫负）。多抽几轮，每一格取平均。` : tr`对角线靠近 100，是 σ²。别的有正有负，平均下来互相抵消，靠近 0。`;
+  };
+  const t = ticker(() => { for (let i = 0; i < 100; i++) add(); left -= 100; draw(); return left > 0; });
+  $('one').addEventListener('click', () => { add(); draw(); });
+  $('many').addEventListener('click', () => { left = 5000; t.start(); });
+  add(); draw();
+  return () => t.stop();
+}
+
 const quiz = choose([
   { ask: '密度算出来是 1.6，可能吗？', options: ['不可能，概率不能超过 1', '可能，要是 1 的是面积'], right: 1, why: '密度是“每单位宽度有多少概率”。σ 很小时，山又瘦又高，高过 1 很正常，面积还是 1。' },
   { ask: 'np.var(x) 默认除以什么？', options: ['n', 'n − 1'], right: 0, why: '默认就是最大似然的那个。想除以 n − 1，要写 np.var(x, ddof=1)。' },
   { ask: '一根香蕉恰好是 140.000… 克，概率是多少？', options: ['0', '密度那么大', '说不清'], right: 0, why: '重量有无穷多种可能，单独一个点分不到概率。问 139 到 141 克之间才有意义，那是一块面积。' }
 ]);
 
-export const mounts = { shrink, height, build, fit, bias, quiz };
+export const mounts = { shrink, height, build, fit, bias, split, cross, quiz };

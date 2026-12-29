@@ -128,6 +128,7 @@
   & .fine .ring.back { stroke: var(--az-pink); } & .fine .fo { fill: var(--az-orange); } & .fine .area { stroke: none; opacity: 0.2; } & .fine .area.off { opacity: 0.04; }
   & .fine .ring { fill: none; stroke: var(--az-marker); stroke-width: 2; } & .fine .fb { fill: var(--az-blue); }
   & .fine .void { fill: var(--dim); opacity: 0.12; } & .fine .fv { fill: #8C78F0; }
+  & .fine .sq { stroke: var(--az-line-strong); stroke-width: 1; } & .fine .sq.pos { fill: var(--az-marker); } & .fine .sq.neg { fill: #8C78F0; }
   & .fine .dash { stroke-dasharray: 5 4; }
   & .fine .faint { stroke: var(--dim); stroke-width: 1; opacity: 0.35; }
   & .fine .curve { stroke: var(--vp-c-text-1); stroke-width: 1.6; opacity: 0.6; }

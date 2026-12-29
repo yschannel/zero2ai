@@ -12,7 +12,7 @@ import { E as SMALL_E, ERR, G, PICS, SMALL_W, X as X4, scoresOf, SCORES, SEEN, T
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
 import { like, logL, logsum, product, pushes } from '../mle/math.js';
-import { BEST as BELL, BUILD, DATA, area, logLike, partsOf as bellParts, sampler, slab } from '../gauss/math.js';
+import { BEST as BELL, BUILD, DATA, area, logLike, crossOf, partsOf as bellParts, sampler, slab, splitOf } from '../gauss/math.js';
 import { BESTW, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
 import { DATA as TOSSES, bestW, curve, peak, total } from '../prior/math.js';
 import { BEST, FLOOR, NOBIAS, grad, mse } from '../linreg/math.js';
@@ -135,6 +135,12 @@ describe('第 4 章', () => {
     const gap = [16, 8, 4, 2, 1].map((h) => Math.abs(slab(h).rest / h)); gap.slice(1).forEach((g, i) => expect(g).toBeLessThan(gap[i])); expect(gap[4]).toBeLessThan(0.001);
   });
   it('4.3：除以 n 平均偏小 4/5', () => { const draw = sampler(7), v = mean(Array.from({ length: 20000 }, () => draw().v)); expect(v / 100).toBeCloseTo(0.8, 1); near([r45.gauss.bias / 100, r45.gauss.fair / 100], [0.8, 1], 1); });
+  it('4.3：S = Ŝ + n(μ̂ − μ)²；期望正好是 n、n − 1、1 份 σ²', () => {
+    const draw = sampler(3); for (let i = 0; i < 50; i++) { const s = splitOf(draw().xs); expect(s.hat + s.gap).toBeCloseTo(s.all, 8); expect(crossOf(s.d).flat().reduce((a, b) => a + b) / 25).toBeCloseTo(s.c ** 2, 8); }
+    // 不靠抽样：每个 d 是 −1 或 1，各一半，σ² = 1。把所有可能的结果全列出来求平均
+    for (const n of [2, 3, 5]) { const all = Array.from({ length: 2 ** n }, (_, k) => splitOf(Array.from({ length: n }, (_, i) => ((k >> i) & 1 ? 1 : -1)))); near(['all', 'hat', 'gap'].map((key) => mean(all.map((s) => s[key]))), [n, n - 1, 1]); }
+    near(r45.gauss.split.map((v) => v / 100), [5, 4, 1], 1);
+  });
   it('4.4：乘积取对数、取平均、加负号，就是 2.7 和 3.4 的交叉熵', () => {
     TWO.forEach((m, k) => { expect(m.ce).toBeCloseTo(ref.entropy.models[k].mean, 12); expect(-Math.log(m.like) / 6).toBeCloseTo(m.ce, 12); });
     expect(TWO[1].like).toBeGreaterThan(TWO[0].like); expect(TWO[1].ce).toBeLessThan(TWO[0].ce);
