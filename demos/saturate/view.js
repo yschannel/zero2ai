@@ -1,32 +1,55 @@
-// 3.4 逻辑回归的 demo。在页面里写 <Demo name="saturate/squash" />。
+// 3.4 逻辑回归的 demo。在页面里写 <Demo name="saturate/line" />。
 import { setup } from '../shelf/dom.js';
 import { axes, clamp, fix, sigmoid } from '../plot/math.js';
-import { choose, range, still, ticker } from '../plot/dom.js';
+import { choose, range, ticker } from '../plot/dom.js';
 import { dot, on, seg, tangentAt, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
-import { RIPE, WAYS, slopeOfSigmoid, squashed, straight } from './math.js';
+import { FIT, RIPE, WAYS, scoreOf, slopeOfSigmoid, straight } from './math.js';
 import { tr } from '../i18n/index.js';
 
-// ---------- 开头：直线冲出 0 到 1，压一压就成了概率 ----------
-function squash(root) {
-  const a = axes({ w: 320, h: 230, x: [-3.2, 3.2], y: [-0.5, 1.5], l: 26, r: 10, t: 12, b: 26 });
-  const $ = setup(root, `<small class="cap">${tr`8 根香蕉，1 是熟了，0 是没熟`}</small><div id="top"></div>${range('w', [0.1, 0.6, 0.02], 0.3, tr`坡度`)}<div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
-  let mix = 0, to = 0;
+// ---------- 开头：线性回归真算出来的线，给一根新香蕉猜概率 ----------
+function line(root) {
+  const a = axes({ w: 320, h: 236, x: [0, 10], y: [-0.4, 1.4], l: 46, r: 10, t: 10, b: 30 });
+  const $ = setup(root, `<small class="cap">${tr`8 根香蕉，和线性回归算出的那条线`}</small><div id="top"></div>${range('x', [0, 10, 0.5], 9.5, tr`拿一根新香蕉，它有多黄`)}<p class="ask small" id="val" aria-live="polite"></p><p class="note tall" id="note"></p>`, 'mid');
   const draw = () => {
-    const w = Number($('w').value), f = (x) => (1 - mix) * straight(w, x) + mix * squashed(w, x), ends = [f(-3.2), f(3.2)];
-    $('wV').textContent = fix(w);
-    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 230" role="img" aria-label="${tr`横着是香蕉有多黄，竖着是猜的概率`}">
-      <rect class="void" x="26" y="12" width="284" height="${(a.Y(1) - 12).toFixed(1)}"/><rect class="void" x="26" y="${a.Y(0)}" width="284" height="${(204 - a.Y(0)).toFixed(1)}"/>
-      ${[0, 1].map((v) => `<path class="faint" d="M26 ${a.Y(v)}H310"/><text x="20" y="${a.Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<text x="32" y="28">${tr`比 1 还大，不是概率`}</text><text x="304" y="198" text-anchor="end">${tr`比 0 还小，也不是`}</text><text x="310" y="222" text-anchor="end">${tr`越来越黄 →`}</text>
-      <path class="${mix > 0.5 ? 'g' : 'p'}" d="${a.path(f, 80)}"/>${RIPE.map(([x, y]) => dot(y ? 'fy' : 'fv', [a.X(x), a.Y(y)])).join('')}</svg>`;
-    $('go').textContent = to ? tr`变回直线` : tr`压到 0 和 1 之间`;
-    $('note').textContent = to ? tr`两头被压平，永远碰不到 0 和 1；中间的坡度没变。` : ends[1] > 1 ? tr`最黄的猜成了 ${fix(ends[1])}，最青的猜成了 ${fix(ends[0])}，都当不了概率。` : tr`坡度小了是不出界，可谁都猜得模棱两可。`;
+    const x = Number($('x').value), y = straight(x), out = y > 1 || y < 0, X = a.X(x), Y = a.Y(y);
+    $('xV').textContent = fix(x, 1);
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 236" role="img" aria-label="${tr`横着是有多黄，竖着是熟了的概率`}">
+      <rect class="void" x="46" y="10" width="264" height="${(a.Y(1) - 10).toFixed(1)}"/><rect class="void" x="46" y="${a.Y(0).toFixed(1)}" width="264" height="${(206 - a.Y(0)).toFixed(1)}"/>
+      ${[[1, tr`熟 1`], [0, tr`没熟 0`]].map(([v, t]) => `<path class="faint" d="M46 ${a.Y(v)}H310"/><text x="40" y="${a.Y(v) + 4}" text-anchor="end">${t}</text>`).join('')}${[0, 5, 10].map((v) => `<text x="${a.X(v)}" y="222" text-anchor="middle">${v}</text>`).join('')}<text x="${a.X(7.5)}" y="222" text-anchor="middle">${tr`越来越黄 →`}</text>
+      <path class="n" d="${a.path(straight, 1)}"/>${RIPE.map(([u, v]) => dot(v ? 'fy' : 'fv', [a.X(u), a.Y(v)])).join('')}
+      ${seg(`${out ? 'p' : 'g'} dash`, [X, 206], [X, Y])}${dot(out ? 'fp' : 'fg', [X, Y], 6)}${word(out ? 'p' : 'g', X + (x > 5 ? -12 : 12), Y + (x > 5 ? -4 : 14), x > 5 ? 'end' : 'start', fix(y))}</svg>`;
+    $('val').innerHTML = `${tr`猜它熟了的概率`} <i class="${out ? 'pk' : 'gn'}">${fix(y)}</i>`;
+    $('note').textContent = y > 1 ? tr`比 1 还大。没有哪件事的概率是 ${fix(y)}。` : y < 0 ? tr`比 0 还小。概率不可能是负的。` : tr`这个数还说得通，大约 ${Math.round(y * 100)}% 的把握。往两头拖试试。`;
   };
-  const t = ticker((dt) => { mix = still() ? to : clamp(mix + (to ? 1 : -1) * dt / 500, 0, 1); draw(); return mix !== to; });
-  $('go').addEventListener('click', () => { to = to ? 0 : 1; t.start(); draw(); });
-  $('w').addEventListener('input', draw);
+  $('x').addEventListener('input', draw);
   draw();
-  return () => t.stop();
+}
+
+// ---------- σ：还是那根香蕉，得分随便多大，概率都在 0 和 1 之间 ----------
+const pct = (v) => (v > 0.99 || v < 0.01 ? v.toFixed(3) : fix(v)); // 0.998 不能写成 1.00
+function sigma(root, eqEl) {
+  const a = axes({ w: 320, h: 226, x: [-7, 7], y: [0, 1], l: 46, r: 10, t: 22, b: 42 });
+  const $ = setup(root, `<small class="cap">${tr`还是那 8 根香蕉。训练好以后，得分 z = ${fix(FIT[0])} × 有多黄 − ${fix(-FIT[1])}`}</small><div id="top"></div>${range('x', [0, 10, 0.5], 9.5, tr`拿一根新香蕉，它有多黄`)}<div class="trio two" id="trio"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  let lit = '';
+  const draw = () => {
+    const x = Number($('x').value), z = scoreOf(x), p = sigmoid(z), X = a.X(z), Y = a.Y(p), o = a.X(0), side = z > 0 ? -10 : 10, end = z > 0 ? 'end' : 'start';
+    $('xV').textContent = fix(x, 1);
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 226" role="img" aria-label="${tr`横着是得分，竖着是概率，曲线始终在 0 和 1 之间`}">
+      ${[[1, tr`熟 1`], [0, tr`没熟 0`]].map(([v, t]) => `<path class="faint" d="M46 ${a.Y(v)}H310"/><text x="40" y="${a.Y(v) + 4}" text-anchor="end">${t}</text>`).join('')}${[-5, 0, 5].map((v) => `<text x="${a.X(v)}" y="${a.Y(0) + 18}" text-anchor="middle">${v}</text>`).join('')}<text x="310" y="${a.Y(0) + 34}" text-anchor="end">${tr`得分 z →`}</text>
+      <path class="curve" d="${a.path(sigmoid, 80)}"/>${RIPE.map(([u, v]) => dot(v ? 'fy' : 'fv', [a.X(scoreOf(u)), a.Y(v)], 3.5)).join('')}
+      <g class="${on(lit, 'score')}">${seg('b', [o, a.Y(0)], [X, a.Y(0)])}</g>
+      <g class="${on(lit, 'prob', 'pos')}">${seg('g', [X, a.Y(0)], [X, Y])}${p > 0.12 ? word('g', X + side, (a.Y(0) + Y) / 2 + 4, end, tr`熟 ${pct(p)}`) : ''}</g>
+      <g class="${on(lit, 'pos')}">${seg('p', [X, Y], [X, a.Y(1)])}${p < 0.88 ? word('p', X + side, (a.Y(1) + Y) / 2 + 4, end, tr`没熟 ${pct(1 - p)}`) : ''}</g>${dot('fn', [X, Y], 5.5)}</svg>`;
+    $('trio').innerHTML = [[tr`得分 z`, fix(z)], [tr`概率 p`, p.toFixed(3)]].map(([k, v]) => `<div><small>${k}</small><code>${v}</code></div>`).join('');
+    const e = Math.exp(-z), say = e >= 100 ? fix(e, 0) : e >= 0.1 ? fix(e) : e.toFixed(4);
+    eq.set('prob', p.toFixed(3)); eq.set('score', fix(z)); eq.set('pos', say);
+    $('note').textContent = lit === 'score' ? tr`蓝：得分可以是任何数，正的负的都行。0 分正好对应 0.5。` : lit === 'pos' ? tr`粉是绿的 ${say} 倍，这个倍数就是 e 的 −z 次方。得分越高，粉色越短。` : lit === 'prob' ? tr`绿：熟了的概率。加上粉色那段，总是 1。`
+      : x > 8 ? tr`刚才那条直线给它猜了 ${fix(straight(x))}，现在是 ${p.toFixed(3)}。` : x < 1.5 ? tr`刚才那条直线给它猜了 ${fix(straight(x))}，现在是 ${p.toFixed(3)}。` : tr`得分离 0 越远，越有把握；在 0 附近，拿不准。`;
+  };
+  const eq = formula(eqEl, ['prob green', 'score blue', 'pos pink'], (name) => { lit = name; draw(); });
+  $('x').addEventListener('input', draw);
+  draw();
 }
 
 // ---------- 损失对得分的斜率，拆成两段，乘起来还剩多少 ----------
@@ -38,7 +61,7 @@ function factors(root, way, bind) {
   const draw = () => {
     const f1 = first(z), f2 = slopeOfSigmoid(z), all = slope(z), key = lit === 'same' ? 'all' : lit, say = (v) => (Math.abs(v) >= 100 ? fix(v, 0) : Math.abs(v) >= 0.1 ? fix(v, 3) : Number(v.toPrecision(3)).toString().replace('-', '−')), py = a.Y(loss(z));
     $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 290" role="img" aria-label="${tr`上面是损失随得分的变化，下面三根条是两段斜率和它们的乘积`}"><path class="axis" d="M12 22V${a.Y(0)}H308"/><text x="18" y="16">${tr`↑ 损失`}</text><text x="308" y="${a.Y(0) + 15}" text-anchor="end">z →</text>
-      <path class="curve" d="${a.path(loss, 80)}"/><g class="${on(key, 'all')}">${tangentAt('g', a, z, loss(z), all, 38)}</g>${dot('fn', [a.X(z), a.Y(loss(z))], 5.5)}<text x="${clamp(a.X(z), 36, 270)}" y="${(py > a.Y(0) - 30 ? py - 12 : py + 22).toFixed(1)}" text-anchor="middle">p = ${sigmoid(z).toFixed(z < -5 ? 4 : 3)}</text>
+      <path class="curve" d="${a.path(loss, 80)}"/><g class="${on(key, 'all')}">${tangentAt('g', a, z, loss(z), all, 38)}</g>${dot('fn', [a.X(z), a.Y(loss(z))], 5.5)}<text x="${(mse ? clamp(a.X(z), 36, 270) : Math.min(a.X(z) + 10, 236)).toFixed(1)}" y="${(mse ? (py > a.Y(0) - 30 ? py - 12 : py + 22) : py - 10).toFixed(1)}" text-anchor="${mse ? 'middle' : 'start'}">p = ${sigmoid(z).toFixed(z < -5 ? 4 : 3)}</text>
       <g class="${on(key, 'err')}">${bar('p', 206, f1)}${word('p', 226, 210, 'start', say(f1))}</g><g class="${on(key, 'sig')}">${bar('b', 234, f2)}${word('b', 226, 238, 'start', `× ${say(f2)}`)}</g><g class="${on(key, 'all')}">${bar('g', 262, all)}${word('g', 226, 266, 'start', `= ${say(all)}`)}</g></svg>`;
     for (const [k, v] of [['all', all], ['err', f1], ['sig', f2], ['same', all]]) eq.set(k, say(v));
     $('go').textContent = t.on ? tr`停` : tr`松手`;
@@ -78,4 +101,4 @@ const quiz = choose([
   { ask: 'σ 后面接交叉熵，梯度里为什么没有 σ′？', options: ['交叉熵不用 σ', '−1/p 里的 p 和 σ′ 里的 p 约掉了', 'σ′ 太小，忽略不计'], right: 1, why: '(−1/p) · p(1 − p) = p − 1。p 越小，−1/p 越大，正好把变小的 σ′ 补了回来。' }
 ]);
 
-export const mounts = { squash, stuck, rescue, layers, quiz };
+export const mounts = { line, sigma, stuck, rescue, layers, quiz };

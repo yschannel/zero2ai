@@ -4,6 +4,7 @@ import { axes, fix } from '../plot/math.js';
 import { choose, press, range, still } from '../plot/dom.js';
 import { dot, on, seg, short, signed, tangentAt, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
+import { CW, RH, brackets, cell, follow, paintNum, par, pickable, state, tag } from '../plot/matrix.js';
 import { BIG, ONE, X, Y, errors, gradOf, guessOf, loss, one, terms } from './math.js';
 import { tr } from '../i18n/index.js';
 
@@ -50,25 +51,8 @@ function pass(root, eqEl) {
 }
 
 // ---------- 三张矩阵图共用：4 单 × 3 个特征，照数学书的样子排，方括号里只有数 ----------
-const { X: A, Y: PAID, w: WB, r: RB } = BIG, ROWS = A.length, COLS = WB.length, CW = 28, RH = 30;
-const par = (v) => (v < 0 ? `(${short(v)})` : short(v));
+const { X: A, Y: PAID, w: WB, r: RB } = BIG, ROWS = A.length, COLS = WB.length;
 const num = (n) => ['₁', '₂', '₃', '₄'][n];
-/** 一对方括号，里面 rows 行 cols 列，(x, y) 是左上角 */
-const brackets = (x, y, rows, cols, cw = CW) => { const w = cols * cw + 10, h = rows * RH; return `<path class="brk" d="M${x + 5} ${y}H${x}V${y + h}H${x + 5}M${x + w - 5} ${y}H${x + w}V${y + h}H${x + w - 5}"/>`; };
-/** 一格数。state：on 点亮，cur 正算到它，off 淡下去 */
-const cell = (tone, x, y, text, state = '', data = '', cw = CW) => `<g class="num t${tone} ${state}" ${data}><rect x="${x + 1}" y="${y + 2}" width="${cw - 2}" height="${RH - 4}" rx="5"/><text x="${x + cw / 2}" y="${y + RH / 2 + 5}" text-anchor="middle">${text}</text></g>`;
-const tag = (x, y, text, state = '', tone = '', anchor = 'middle') => `<text class="mark ${tone} ${state}" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
-/** 点了公式的零件：是它就点亮，不是就淡下去；没点的时候，标出现在的 i、j */
-const state = (lit, name, now) => (lit ? (lit === name && now ? 'on' : 'off') : now ? 'cur' : '');
-/** 底下那行算式也跟着亮：公式的零件 → 算式里的颜色 */
-const TONE = { err: 'pk', r: 'pk', feat: 'bl', xt: 'bl', weight: 'yl', sum: 'or', grad: 'gn' };
-const follow = (el, lit) => { el.dataset.lit = TONE[lit] ?? ''; };
-/** 点格子选 i、j，键盘也能用 */
-const pickable = (box, go) => {
-  const hit = (e) => { const t = e.target.closest('[data-pick]'); if (t) { e.preventDefault(); go(t.dataset); box.querySelector(`[data-pick="${t.dataset.pick}"]`)?.focus?.({ preventScroll: true }); } };
-  box.addEventListener('click', hit);
-  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') hit(e); });
-};
 const spot = (i, j) => `data-pick="${i},${j}" data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="${tr`第 ${i + 1} 单，第 ${j + 1} 个特征`}"`;
 
 // ---------- r = Xw − y 摊开：i 选一行，j 选一列 ----------
@@ -141,7 +125,6 @@ function turn(root, eqEl) {
     <g id="brk"></g>${A.flatMap((row, m) => row.map((v, k) => `<g class="slide" data-x="${m},${k}">${cell('b', 0, 0, v)}</g>`)).join('')}${brackets(xr, y0, ROWS, 1)}${RB.map((v, m) => cell('p', xr + 5, y0 + m * RH, short(v), '', 'data-r')).join('')}</svg></div>
     <p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="flip" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
   let j = 0, flipped = false, lit = '';
-  const paintNum = (g, tone, s) => g.setAttribute('class', `num t${tone} ${s}`);
   const draw = () => {
     root.querySelectorAll('[data-x]').forEach((g) => { const [m, k] = g.dataset.x.split(',').map(Number), pad = flipped ? 0 : CW / 2; g.style.transform = `translate(${xx + 5 + pad + (flipped ? m : k) * CW}px,${flipped ? off(COLS) + k * RH : y0 + m * RH}px)`; paintNum(g.firstElementChild, 'b', lit === 'xt' ? 'on' : lit ? 'off' : k === j ? 'cur key' : 'far'); });
     root.querySelectorAll('[data-r]').forEach((g) => paintNum(g, 'p', lit === 'r' ? 'on' : lit ? 'off' : 'cur'));

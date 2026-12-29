@@ -6,6 +6,8 @@
    ========================================================= */
 
 :root {
+  /* 等宽字体里没有中文，不写明的话，Windows 会拿宋体来补 */
+  --vp-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', monospace;
   --vp-c-brand-1: #5B47C8;
   --vp-c-brand-2: #4A38B0;
   --vp-c-brand-3: #5B47C8;

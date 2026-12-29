@@ -7,7 +7,7 @@ import { NEW6 } from '../pairs/math.js';
 import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
 import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, gradOf as slopeFrom, loss as priceLoss, one, terms } from '../residual/math.js';
-import { MARKS, RIPE, WAYS, run as roll, slopeOfSigmoid, squashed, straight } from '../saturate/math.js';
+import { FIT, LINE, MARKS, RIPE, WAYS, run as roll, scoreOf, slopeOfSigmoid, straight } from '../saturate/math.js';
 import { G, REAL, SCORES, SEEN, TRUTH, compare, lossOfScores, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
@@ -86,13 +86,14 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     expect([ORDERS[1][0], PAID[1]]).toEqual([ONE.x, ONE.y]);
     for (const w of [0, 0.7, 2, 3]) { expect((one(w + 1e-6).L - one(w - 1e-6).L) / 2e-6).toBeCloseTo(one(w).dLdw, 5); expect(one(w).dLdw).toBeCloseTo(one(w).dLdr * one(w).drdw, 12); }
   });
-  it('3.4：表格里的数；两段相乘；从 −6 出发，交叉熵走得到，平方误差走不动；压过的线不出界，中间坡度不变', () => {
+  it('3.4：表格里的数；两段相乘；从 −6 出发，交叉熵走得到，平方误差走不动；开头的直线出界，过了 σ 就不出界', () => {
     near([MARKS.map(sigmoid), MARKS.map(slopeOfSigmoid), MARKS.map(WAYS.mse.slope), MARKS.map(WAYS.ce.slope)], [r3.saturate.p, r3.saturate.ds, r3.saturate.mse, r3.saturate.ce]);
     for (const w of Object.values(WAYS)) for (const z of [-7, -2, 0, 3]) { expect(w.first(z) * slopeOfSigmoid(z)).toBeCloseTo(w.slope(z), 12); expect((w.loss(z + 1e-5) - w.loss(z - 1e-5)) / 2e-5).toBeCloseTo(w.slope(z), 7); }
     expect(roll('ce', -6, 300, 0.12)).toBeGreaterThan(1);
     expect(roll('mse', -6, 300, 0.12)).toBeLessThan(-3);
-    for (const w of [0.1, 0.3, 0.6]) { expect((squashed(w, 1e-5) - squashed(w, -1e-5)) / 2e-5).toBeCloseTo(w, 6); expect(squashed(w, 3.2)).toBeLessThan(1); expect(squashed(w, -3.2)).toBeGreaterThan(0); }
-    expect(straight(0.3, 3.2)).toBeGreaterThan(1); expect(RIPE.length).toBe(8);
+    near([LINE, FIT], [r3.line, r3.fit], 1e-4); // 线真是最小二乘算的，得分真是逻辑回归训练出来的
+    expect(straight(9)).toBeCloseTo(1.16, 2); expect(straight(1)).toBeCloseTo(-0.05, 2); // 数据里最黄、最青的两根都出界
+    for (const [x] of RIPE) { const p = sigmoid(scoreOf(x)); expect(p).toBeGreaterThan(0); expect(p).toBeLessThan(1); expect((1 - p) / p).toBeCloseTo(Math.exp(-scoreOf(x)), 9); }
   });
   it('3.5：推得分的力，是概率减答案；小表格；混出来就是 3.1 的梯度；量的和算的对得上', () => {
     SCORES.forEach((_, j) => { const at = (e) => lossOfScores(SCORES.map((v, k) => v + (k === j ? e : 0)), 0); expect((at(1e-6) - at(-1e-6)) / 2e-6).toBeCloseTo(push(SCORES, 0)[j], 6); });

@@ -4,6 +4,7 @@ import { CELLS, KNOWN, fix } from '../plot/math.js';
 import { canvasPic, choose, paint, press, ticker } from '../plot/dom.js';
 import { dot, on, seg, short, signed, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
+import { CW, RH, brackets, cell, follow, paintNum, par, pickable, tag } from '../plot/matrix.js';
 import { NAMES } from '../gradient/math.js';
 import { PARAMS } from '../numeric/math.js';
 import { softmax } from '../softmax/math.js';
@@ -70,28 +71,36 @@ function mixer(root, eqEl) {
   load(0);
 }
 
-// ---------- 同一张梯度，竖着放和横着放 ----------
-function layouts(root) {
-  const S = 32, H = 36, xX = 8, eX = 188, top = 34, gY = 182, gX = 8;
-  const box = (cls, x, y, t, extra = '') => `<g class="cl ${cls}" ${extra} style="transform:translate(${x}px,${y}px)"><rect width="${S}" height="${S}" rx="4"/><text x="${S / 2}" y="${S / 2 + 5}" text-anchor="middle">${t}</text></g>`;
-  const $ = setup(root, `<small class="cap">${tr`3 张小图，每张 4 格；2 个答案。点一格梯度`}</small><div><svg class="pl fine grids" viewBox="0 0 320 330" data-small role="img" aria-label="${tr`X、误差表，和它们算出的梯度表`}"><text x="${xX}" y="22">X (3, 4)</text><text x="${eX}" y="22">E = P − Y (3, 2)</text><text id="gn" x="${gX}" y="${gY - 12}"></text>
-    <rect class="frame bl" id="fx" y="${top - 4}" width="${S + 8}" height="${2 * H + S + 8}" rx="7"/><rect class="frame pk" id="fe" y="${top - 4}" width="${S + 8}" height="${2 * H + S + 8}" rx="7"/>
-    ${X.flatMap((row, i) => row.map((v, k) => box('cb', xX + k * H, top + i * H, v, `data-k="${k}"`))).join('')}${E.flatMap((row, i) => row.map((v, j) => box('cp', eX + j * H, top + i * H, short(v, 1), `data-e="${j}"`))).join('')}
-    ${G.flatMap((row, j) => row.map((v, k) => box('cg', 0, 0, short(v, 1), `data-g="${j},${k}" role="button" tabindex="0" aria-label="${tr`第 ${j + 1} 个答案，第 ${k + 1} 格`}"`))).join('')}</svg></div>
+// ---------- 同一张梯度，竖着放和横着放：两个因子各自转置、对调，结果也就转置 ----------
+function layouts(root, eqEl) {
+  const n = X.length, K = X[0].length, J = E[0].length, CE = 36, y0 = 40, y1 = 204, xa = 26;
+  // 竖着：Xᵀ (4,3) 在左，E (3,2) 在右；横着：Eᵀ (2,3) 在左，X (3,4) 在右。第 i 张图始终是左边的列、右边的行
+  const L = { tall: { a: [K, n, CW], b: [n, J, CE], g: [K, J], left: 'Xᵀ (4, 3)', right: 'E (3, 2)', out: 'Xᵀ E (4, 2)' }, wide: { a: [J, n, CE], b: [n, K, CW], g: [J, K], left: 'Eᵀ (2, 3)', right: 'X (3, 4)', out: 'Eᵀ X (2, 4)' } };
+  const slide = (data, inner) => `<g class="slide" ${data}>${inner}</g>`;
+  const $ = setup(root, `<small class="cap">${tr`3 张图（i），每张 4 格（k），2 个答案（j）。点一格梯度`}</small><div id="top"><svg class="pl fine mx" data-small viewBox="0 0 320 336" role="group" aria-label="${tr`上面两个矩阵相乘，下面是乘出来的梯度`}"><g id="frame"></g>
+    ${X.flatMap((row, i) => row.map((v, k) => slide(`data-x="${i},${k}"`, cell('b', 0, 0, v)))).join('')}${E.flatMap((row, i) => row.map((v, j) => slide(`data-e="${i},${j}"`, cell('p', 0, 0, short(v, 1), '', '', CE)))).join('')}
+    ${G.flatMap((row, j) => row.map((v, k) => slide(`data-g="${j},${k}"`, cell('g', 0, 0, short(v, 1), '', `data-pick="${j},${k}" role="button" tabindex="0" aria-label="${tr`第 ${j + 1} 个答案，第 ${k + 1} 格`}"`, CE)))).join('')}</svg></div>
     <p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="flip" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
-  let j = 0, k = 1, wide = false;
-  const xs = [...root.querySelectorAll('[data-k]')], es = [...root.querySelectorAll('[data-e]')], gs = [...root.querySelectorAll('[data-g]')];
+  let j = 0, k = 1, wide = false, lit = '';
+  const each = (name, go) => root.querySelectorAll(`[data-${name}]`).forEach((g) => { const [a, b] = g.dataset[name].split(',').map(Number), [x, y, s] = go(a, b); g.style.transform = `translate(${x}px,${y}px)`; paintNum(g.firstElementChild, { x: 'b', e: 'p', g: 'g' }[name], s); });
   const draw = () => {
-    xs.forEach((c) => c.classList.toggle('dimmed', Number(c.dataset.k) !== k)); es.forEach((c) => c.classList.toggle('dimmed', Number(c.dataset.e) !== j));
-    gs.forEach((c) => { const [a, b] = c.dataset.g.split(',').map(Number); c.style.transform = `translate(${gX + (wide ? b : a) * H}px,${gY + (wide ? a : b) * H}px)`; c.classList.toggle('dimmed', a !== j || b !== k); });
-    $('fx').style.x = `${xX + k * H - 4}px`; $('fe').style.x = `${eX + j * H - 4}px`;
-    $('gn').textContent = wide ? 'E.T @ X  (2, 4)' : 'X.T @ E  (4, 2)';
-    $('sum').innerHTML = X.map((row, i) => `<i class="bl">${row[k]}</i> × <i class="pk">${short(E[i][j], 1)}</i>`).join(' + ') + ` = <b>${short(G[j][k], 1)}</b>`;
+    const m = wide ? L.wide : L.tall, [ra, ca, wa] = m.a, [rb, cb, wb] = m.b, [rg, cg] = m.g, mid = 60, ya = y0 + mid - (ra * RH) / 2, yb = y0 + mid - (rb * RH) / 2, xb = xa + ca * wa + 10 + (wide ? 4 : 26), xg = xa;
+    const show = (name, hit) => (lit ? (lit === name ? 'on' : 'off') : hit ? 'cur key' : 'far');
+    each('x', (i, q) => (wide ? [xb + 5 + q * wb, yb + i * RH, show('x', q === k)] : [xa + 5 + i * wa, ya + q * RH, show('x', q === k)]));
+    each('e', (i, q) => (wide ? [xa + 5 + i * wa, ya + q * RH, show('e', q === j)] : [xb + 5 + q * wb, yb + i * RH, show('e', q === j)]));
+    each('g', (a, b) => [xg + 5 + (wide ? b : a) * CE, y1 + (wide ? a : b) * RH, show('g', a === j && b === k)]);
+    const rows = (x, y, count, name, now) => Array.from({ length: count }, (_, q) => tag(x, y + q * RH + 20, `${name}=${q + 1}`, q === now ? 'now' : '')).join(''), cols = (x, y, count, w, name, now) => Array.from({ length: count }, (_, q) => tag(x + 5 + q * w + w / 2, y, `${name}=${q + 1}`, q === now ? 'now' : '')).join('');
+    $('frame').innerHTML = `${tag(xa + 5 + (ca * wa) / 2, 12, m.left)}${tag(xb + 5 + (cb * wb) / 2, 12, m.right)}${brackets(xa, ya, ra, ca, wa)}${brackets(xb, yb, rb, cb, wb)}${rows(12, ya, ra, wide ? 'j' : 'k', wide ? j : k)}${cols(xb, yb - 6, cb, wb, wide ? 'k' : 'j', wide ? k : j)}
+      ${tag(xg + 5 + (cg * CE) / 2, y1 - 24, `= ${m.out}`)}${brackets(xg, y1, rg, cg, CE)}${rows(12, y1, rg, wide ? 'j' : 'k', wide ? j : k)}${cols(xg, y1 - 8, cg, CE, wide ? 'k' : 'j', wide ? k : j)}`;
+    follow($('sum'), lit);
+    $('sum').innerHTML = `${X.map((row, i) => `<i class="bl">${row[k]}</i>×<i class="pk">${par(E[i][j])}</i>`).join(' + ')} = <i class="gn">${short(G[j][k], 1)}</i>`;
     $('flip').textContent = wide ? tr`换成一列一个答案` : tr`换成一行一个答案`;
-    $('note').textContent = wide ? tr`一行一个答案，和香蕉模型的 W 一样放。数一个都没变，只是整张表躺了下来。` : tr`一列一个答案。每一格都是 X 的一列，点乘误差的一列。`;
+    $('note').textContent = lit === 'x' ? tr`X 的数一个没变，只是躺下或者站起来。` : lit === 'e' ? tr`每张图对每个答案的误差，概率减答案。` : lit === 'g' ? tr`同样的 8 个数，这里还没有除以 n。`
+      : wide ? tr`一行一个答案，和香蕉模型的 W 一样放。第 ${j + 1} 行碰第 ${k + 1} 列，算的还是那几个数。` : tr`一列一个答案。第 ${k + 1} 行碰第 ${j + 1} 列：第 ${k + 1} 格在三张图里的数，乘三张图对第 ${j + 1} 个答案的误差。`;
   };
-  gs.forEach((c) => { const go = () => { [j, k] = c.dataset.g.split(',').map(Number); draw(); }; c.addEventListener('click', go); c.addEventListener('keydown', (v) => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); go(); } }); });
+  pickable($('top'), (d) => { [j, k] = d.pick.split(',').map(Number); draw(); });
   $('flip').addEventListener('click', () => { wide = !wide; draw(); });
+  formula(eqEl, ['g green', 'x blue', 'e pink'], (name) => { lit = name; draw(); });
   draw();
 }
 
