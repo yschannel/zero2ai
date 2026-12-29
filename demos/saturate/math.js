@@ -7,6 +7,12 @@ export const WAYS = {
   ce: { loss: (z) => Math.log1p(Math.exp(-z)), first: (z) => -1 / sigmoid(z), slope: (z) => sigmoid(z) - 1 },
   mse: { loss: (z) => (sigmoid(z) - 1) ** 2, first: (z) => 2 * (sigmoid(z) - 1), slope: (z) => 2 * (sigmoid(z) - 1) * slopeOfSigmoid(z) }
 };
+/** 对照：线性回归，得分就是预测，没有 σ */
+export const LINEAR = { loss: (z) => (z - 1) ** 2, slope: (z) => 2 * (z - 1) };
+/** 两边比赛用的学习率和步数，两边一样 */
+export const RACE = { lr: 0.1, steps: 40 };
+/** 从 z 出发，每一步停在哪 */
+export const trail = (way, z, n = RACE.steps, lr = RACE.lr) => Array.from({ length: n + 1 }, (_, i) => (i ? (z -= lr * way.slope(z)) : z));
 /** 从 z 出发走 n 步 */
 export const run = (way, z, n, lr = 1) => { for (let i = 0; i < n; i++) z -= lr * WAYS[way].slope(z); return z; };
 export const MARKS = [2, 0, -2, -10];

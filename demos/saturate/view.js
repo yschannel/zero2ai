@@ -1,10 +1,10 @@
 // 3.4 逻辑回归的 demo。在页面里写 <Demo name="saturate/line" />。
 import { setup } from '../shelf/dom.js';
 import { axes, clamp, fix, sigmoid } from '../plot/math.js';
-import { choose, range, ticker } from '../plot/dom.js';
+import { choose, range, still, ticker } from '../plot/dom.js';
 import { dot, on, seg, tangentAt, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
-import { FIT, RIPE, WAYS, scoreOf, slopeOfSigmoid, straight } from './math.js';
+import { FIT, LINEAR, RACE, RIPE, WAYS, scoreOf, slopeOfSigmoid, straight, trail } from './math.js';
 import { tr } from '../i18n/index.js';
 
 // ---------- 开头：线性回归真算出来的线，给一根新香蕉猜概率 ----------
@@ -52,30 +52,64 @@ function sigma(root, eqEl) {
   draw();
 }
 
+/** 三位有效数字，乘起来才对得上 */
+const say = (v) => (Math.abs(v) >= 100 ? fix(v, 0) : Math.abs(v) >= 10 ? fix(v, 1) : Math.abs(v) >= 0.1 ? fix(v, 3) : Number(v.toPrecision(3)).toString().replace('-', '−'));
+
+// ---------- 两张图并排：线性回归，和加了 σ 的；同一个起点，同样的学习率，同样的步数 ----------
+function versus(root) {
+  const { lr, steps } = RACE, Y0 = 176, box = (l, y) => axes({ w: 320, h: 220, x: [-8, 4], y, l, r: 320 - l - 142, t: 44, b: 220 - Y0 }), brief = (v) => (Math.abs(v) >= 1 ? fix(v, 1) : Number(v.toPrecision(2)).toString().replace('-', '−'));
+  const SIDES = [{ way: LINEAR, a: box(8, [0, 81]), name: tr`线性回归`, tone: 'g', what: 'ℓ = (z − 1)²' }, { way: WAYS.mse, a: box(170, [0, 1.12]), name: tr`加了 σ`, tone: 'p', what: 'ℓ = (p − 1)²' }];
+  const $ = setup(root, `<small class="cap">${tr`正确答案都是 1，学习率都是 ${lr}`}</small><div id="top"></div>${range('z', [-8, 3, 0.5], -6, tr`两边的起点 z`)}<div class="trio two" id="trio" aria-live="polite"></div><div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
+  let n = 0, wait = 0, paths = [];
+  const draw = () => {
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 220" role="img" aria-label="${tr`两条损失曲线，左边越远越陡，右边越远越平`}">${SIDES.map(({ way, a, name, tone, what }, k) => {
+      const l = a.X(-8), path = paths[k], z = path[n], P = [a.X(z), a.Y(way.loss(z))];
+      return `<text class="big" x="${l}" y="14">${name}</text><text x="${l}" y="32">${what}</text><path class="axis" d="M${l} 44V${Y0}H${l + 142}"/><text x="${l + 142}" y="${Y0 + 15}" text-anchor="end">z →</text>
+        <path class="curve" d="${a.path(way.loss, 80, -8, 4)}"/>${path.slice(0, n).map((v) => dot(`f${tone} foot`, [a.X(v), a.Y(way.loss(v))], 3)).join('')}
+        ${tangentAt(tone, a, z, way.loss(z), way.slope(z), 26)}${dot('fn', P, 5.5)}${word(tone, l, Y0 + 36, 'start', tr`斜率 ${brief(way.slope(z))}`)}`;
+    }).join('')}</svg>`;
+    $('trio').innerHTML = SIDES.map(({ name }, k) => `<div><small>${name}</small><code>${fix(paths[k][0], 1)} → ${fix(paths[k][n])}</code></div>`).join('');
+    const [L, R] = paths.map((q) => q[n]), z0 = paths[0][0];
+    $('go').textContent = wait ? tr`停` : n ? tr`再走一次` : tr`各走 ${steps} 步`;
+    $('note').textContent = wait ? tr`第 ${n} 步。` : n === steps ? (R - z0 < 0.5 && z0 < -2 ? tr`同样 ${steps} 步，左边到底了，所以平了；右边只挪了 ${Number((R - z0).toPrecision(1))}，还卡在坡顶。` : tr`这个起点不算离谱，右边也动了，走到 ${fix(R)}。左边在 ${fix(L)}。`)
+      : z0 < -3 ? tr`同样错得离谱，左边很陡，右边几乎是平的。` : tr`起点往左拖，错得更离谱：左边越来越陡，右边越来越平。`;
+  };
+  const stop = () => { clearInterval(wait); wait = 0; };
+  const reset = () => { stop(); n = 0; const z = Number($('z').value); $('zV').textContent = fix(z, 1); paths = SIDES.map(({ way }) => trail(way, z)); draw(); };
+  $('z').addEventListener('input', reset);
+  $('go').addEventListener('click', () => {
+    if (wait) { stop(); draw(); return; }
+    if (n === steps) n = 0;
+    if (still()) { n = steps; draw(); return; }
+    wait = setInterval(() => { n++; if (n === steps) stop(); draw(); }, 110); draw();
+  });
+  reset();
+  return stop;
+}
+
 // ---------- 损失对得分的斜率，拆成两段，乘起来还剩多少 ----------
 function factors(root, way, bind) {
-  const mse = way === 'mse', { loss, first, slope } = WAYS[way], a = axes({ w: 320, h: 290, x: [-8, 5], y: mse ? [0, 1.15] : [0, 8.4], l: 12, r: 12, t: 22, b: 128 });
-  const $ = setup(root, `<small class="cap">${tr`正确答案是 1，得分 z 越小，错得越离谱`}</small><div id="top"></div>${range('z', [-8, 4, 0.1], -6, tr`起点的得分 z`)}<div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const mse = way === 'mse', { loss, first, slope } = WAYS[way], a = axes({ w: 320, h: mse ? 326 : 290, x: [-8, 5], y: mse ? [0, 1.15] : [0, 8.4], l: 12, r: 12, t: 22, b: mse ? 164 : 128 });
+  const $ = setup(root, `<small class="cap">${tr`正确答案是 1，得分 z 越小，错得越离谱`}</small><div id="top"></div>${range('z', [-8, 4, 0.1], -6, mse ? tr`得分 z` : tr`起点的得分 z`)}${mse ? '' : '<div class="acts"><button class="act" id="go" type="button"></button></div>'}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   let z = -6, n = 0, lit = '';
   const U = 88, bar = (cls, y, v) => { const len = Math.abs(v) * U, cut = len > 196; return `${seg(`${cls} bar3`, [12, y], [12 + Math.max(1.5, Math.min(len, 190)), y])}${cut ? `<path class="${cls}" d="M206 ${y - 5}l5 5l-5 5M213 ${y - 5}l5 5l-5 5"/>` : ''}`; };
   const draw = () => {
-    const f1 = first(z), f2 = slopeOfSigmoid(z), all = slope(z), key = lit === 'same' ? 'all' : lit, say = (v) => (Math.abs(v) >= 100 ? fix(v, 0) : Math.abs(v) >= 0.1 ? fix(v, 3) : Number(v.toPrecision(3)).toString().replace('-', '−')), py = a.Y(loss(z));
-    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 290" role="img" aria-label="${tr`上面是损失随得分的变化，下面三根条是两段斜率和它们的乘积`}"><path class="axis" d="M12 22V${a.Y(0)}H308"/><text x="18" y="16">${tr`↑ 损失`}</text><text x="308" y="${a.Y(0) + 15}" text-anchor="end">z →</text>
+    const f1 = first(z), f2 = slopeOfSigmoid(z), all = slope(z), key = lit === 'same' ? 'all' : lit, py = a.Y(loss(z));
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 ${mse ? 326 : 290}" role="img" aria-label="${tr`上面是损失随得分的变化，下面三根条是两段斜率和它们的乘积`}"><path class="axis" d="M12 22V${a.Y(0)}H308"/><text x="18" y="16">${tr`↑ 损失`}</text><text x="308" y="${a.Y(0) + 15}" text-anchor="end">z →</text>
       <path class="curve" d="${a.path(loss, 80)}"/><g class="${on(key, 'all')}">${tangentAt('g', a, z, loss(z), all, 38)}</g>${dot('fn', [a.X(z), a.Y(loss(z))], 5.5)}<text x="${(mse ? clamp(a.X(z), 36, 270) : Math.min(a.X(z) + 10, 236)).toFixed(1)}" y="${(mse ? (py > a.Y(0) - 30 ? py - 12 : py + 22) : py - 10).toFixed(1)}" text-anchor="${mse ? 'middle' : 'start'}">p = ${sigmoid(z).toFixed(z < -5 ? 4 : 3)}</text>
-      <g class="${on(key, 'err')}">${bar('p', 206, f1)}${word('p', 226, 210, 'start', say(f1))}</g><g class="${on(key, 'sig')}">${bar('b', 234, f2)}${word('b', 226, 238, 'start', `× ${say(f2)}`)}</g><g class="${on(key, 'all')}">${bar('g', 262, all)}${word('g', 226, 266, 'start', `= ${say(all)}`)}</g></svg>`;
+      <g class="${on(key, 'err')}">${bar('p', 206, f1)}${word('p', 226, 210, 'start', say(f1))}</g><g class="${on(key, 'sig')}">${bar('b', 234, f2)}${word('b', 226, 238, 'start', `× ${say(f2)}`)}</g><g class="${on(key, 'all')}">${bar('g', 262, all)}${word('g', 226, 266, 'start', `= ${say(all)}`)}</g>${mse ? `<g class="${on(key, 'none')}"><path class="guide" d="M12 282H308"/>${bar('n', 304, LINEAR.slope(z))}${word('n', 226, 308, 'start', say(LINEAR.slope(z)))}<text x="12" y="322">${tr`对照：线性回归，2(z − 1)`}</text></g>` : ''}</svg>`;
     for (const [k, v] of [['all', all], ['err', f1], ['sig', f2], ['same', all]]) eq.set(k, say(v));
-    $('go').textContent = t.on ? tr`停` : tr`松手`;
+    if (!mse) $('go').textContent = t.on ? tr`停` : tr`松手`;
     $('note').textContent = lit === 'sig' ? tr`蓝：σ 两头是平的，得分离 0 越远，它越接近 0。最大也只有 0.25。`
       : lit === 'err' ? (mse ? tr`粉：p 在 0 和 1 之间，所以它再大也到不了 −2。` : tr`粉：p 越接近 0，它越大，没有上限。`)
-      : n && !t.on && z < -3 && mse ? tr`走了 ${n} 步，几乎没动。错得最离谱，反而最学不动。`
       : n ? tr`走了 ${n} 步，得分到了 ${fix(z, 1)}。`
-      : z < -3 ? (mse ? tr`粉色到顶了，蓝色却快没了，乘起来几乎是 0。松手试试。` : tr`蓝色快没了，粉色正好大到能补回来，乘起来接近 −1。松手试试。`) : tr`起点不太离谱时，斜率都还在。往左拖试试。`;
+      : z < -3 ? (mse ? tr`粉色到顶了，蓝色却快没了，乘起来几乎是 0。线性回归在这里是 ${say(LINEAR.slope(z))}。` : tr`蓝色快没了，粉色正好大到能补回来，乘起来接近 −1。松手试试。`) : tr`起点不太离谱时，斜率都还在。往左拖试试。`;
   };
   const t = ticker(() => { z = clamp(z - 0.12 * slope(z), -8, 4.5); n++; if (n >= 300) t.on = false; draw(); return n < 300; });
   const reset = () => { t.stop(); n = 0; z = Number($('z').value); $('zV').textContent = fix(z, 1); draw(); };
   const eq = bind((name) => { lit = name; draw(); });
   $('z').addEventListener('input', reset);
-  $('go').addEventListener('click', () => { if (t.on) { t.stop(); draw(); return; } if (n >= 300) reset(); t.start(); draw(); });
+  $('go')?.addEventListener('click', () => { if (t.on) { t.stop(); draw(); return; } if (n >= 300) reset(); t.start(); draw(); });
   reset();
   return () => t.stop();
 }
@@ -101,4 +135,4 @@ const quiz = choose([
   { ask: 'σ 后面接交叉熵，梯度里为什么没有 σ′？', options: ['交叉熵不用 σ', '−1/p 里的 p 和 σ′ 里的 p 约掉了', 'σ′ 太小，忽略不计'], right: 1, why: '(−1/p) · p(1 − p) = p − 1。p 越小，−1/p 越大，正好把变小的 σ′ 补了回来。' }
 ]);
 
-export const mounts = { line, sigma, stuck, rescue, layers, quiz };
+export const mounts = { line, sigma, versus, stuck, rescue, layers, quiz };

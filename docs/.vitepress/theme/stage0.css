@@ -123,6 +123,7 @@
   & .fine :is(.y, .g, .p, .b, .o, .n) { stroke-width: 1.8; }
   & .fine .y { stroke: var(--az-marker); } & .fine .g { stroke: var(--az-green); } & .fine .p { stroke: var(--az-pink); } & .fine .b { stroke: var(--az-blue); } & .fine .o { stroke: var(--az-orange); } & .fine .n { stroke: var(--vp-c-text-1); }
   & .fine .bar { stroke-width: 5; }
+  & .fine .foot { opacity: 0.45; }
   & .fine .bar3 { stroke-width: 3; }
   & .fine .ring { fill: none; stroke: var(--az-marker); stroke-width: 2; } & .fine .fb { fill: var(--az-blue); }
   & .fine .void { fill: var(--dim); opacity: 0.12; } & .fine .fv { fill: #8C78F0; }

@@ -7,7 +7,7 @@ import { NEW6 } from '../pairs/math.js';
 import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
 import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, gradOf as slopeFrom, loss as priceLoss, one, terms } from '../residual/math.js';
-import { FIT, LINE, MARKS, RIPE, WAYS, run as roll, scoreOf, slopeOfSigmoid, straight } from '../saturate/math.js';
+import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
 import { G, REAL, SCORES, SEEN, TRUTH, compare, lossOfScores, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
@@ -91,6 +91,8 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     for (const w of Object.values(WAYS)) for (const z of [-7, -2, 0, 3]) { expect(w.first(z) * slopeOfSigmoid(z)).toBeCloseTo(w.slope(z), 12); expect((w.loss(z + 1e-5) - w.loss(z - 1e-5)) / 2e-5).toBeCloseTo(w.slope(z), 7); }
     expect(roll('ce', -6, 300, 0.12)).toBeGreaterThan(1);
     expect(roll('mse', -6, 300, 0.12)).toBeLessThan(-3);
+    // 两张图对比：同一个起点，同样的学习率和步数，线性回归到底了，加了 σ 的几乎没动
+    const L = trail(LINEAR, -6), S = trail(WAYS.mse, -6); expect(L.length).toBe(41); expect(L.at(-1)).toBeCloseTo(1, 2); expect(S.at(-1) + 6).toBeGreaterThan(0); expect(S.at(-1) + 6).toBeLessThan(0.03); expect(LINEAR.slope(-6)).toBe(-14);
     near([LINE, FIT], [r3.line, r3.fit], 1e-4); // 线真是最小二乘算的，得分真是逻辑回归训练出来的
     expect(straight(9)).toBeCloseTo(1.16, 2); expect(straight(1)).toBeCloseTo(-0.05, 2); // 数据里最黄、最青的两根都出界
     for (const [x] of RIPE) { const p = sigmoid(scoreOf(x)); expect(p).toBeGreaterThan(0); expect(p).toBeLessThan(1); expect((1 - p) / p).toBeCloseTo(Math.exp(-scoreOf(x)), 9); }
