@@ -12,11 +12,11 @@ def chapter45(root):
         zero = repr(float(0 * np.log(np.float64(0.0)) + 5 * np.log(np.float64(1.0))))
     toss = {"like": 0.7**7 * 0.3**3, "log": 7 * np.log(0.7) + 3 * np.log(0.3), "slope": 7 / 0.4 - 3 / 0.6}
     # 4.3
-    x = np.array(read("gauss")["lengths"])
+    x = np.array(read("gauss")["weights"])
     dens = lambda v, m, s: np.exp(-((v - m) ** 2) / (2 * s * s)) / (s * np.sqrt(2 * np.pi))
-    r = np.random.default_rng(0).normal(0, 2, (20000, 5))
-    gauss = {"mu": x.mean(), "var": np.var(x), "best": np.log(dens(x, x.mean(), x.std())).sum(), "off": np.log(dens(x, 22, 0.9)).sum(), "bias": r.var(axis=1).mean(), "fair": r.var(axis=1, ddof=1).mean()}
-    g = np.linspace(20, 21.5, 200001)
+    r = np.random.default_rng(0).normal(0, 10, (20000, 5))
+    gauss = {"mu": x.mean(), "var": np.var(x), "best": np.log(dens(x, x.mean(), x.std())).sum(), "off": np.log(dens(x, 170, 9)).sum(), "bias": r.var(axis=1).mean(), "fair": r.var(axis=1, ddof=1).mean()}
+    g = np.linspace(150, 165, 200001)
     d = dens(g, x.mean(), x.std())
     gauss["slab"], gauss["height"] = ((d[1:] + d[:-1]) / 2 * np.diff(g)).sum(), d[0]
     # 4.4：3.4 的 8 根香蕉，和买香蕉的 5 单

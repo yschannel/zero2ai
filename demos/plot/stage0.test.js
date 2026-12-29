@@ -125,16 +125,16 @@ describe('第 4 章', () => {
     for (const p of [0.69, 0.71]) expect(logL(p, 7, 10)).toBeLessThan(logL(0.7, 7, 10));
   });
   it('4.3：最好的钟；第三步以前面积不是 1，第四步是；两样扣的加起来就是 ln L', () => {
-    near([BELL.mu, BELL.v, logLike(DATA, BELL.mu, BELL.s), logLike(DATA, 22, 0.9)], [r45.gauss.mu, r45.gauss.var, r45.gauss.best, r45.gauss.off]);
-    expect([BELL.mu.toFixed(2), BELL.s.toFixed(2)]).toEqual(['19.15', '1.43']); // 正文里写到的
+    near([BELL.mu, BELL.v, logLike(DATA, BELL.mu, BELL.s), logLike(DATA, 170, 9)], [r45.gauss.mu, r45.gauss.var, r45.gauss.best, r45.gauss.off]);
+    expect([BELL.mu.toFixed(1), BELL.s.toFixed(1)]).toEqual(['141.5', '14.3']); // 正文里写到的
     expect(area((x) => BUILD[3](x, 1, 0.7))).toBeCloseTo(1, 6); expect(area(BUILD[0])).toBeCloseTo(Math.sqrt(Math.PI), 6);
-    for (const [m, s] of [[21.5, 1], [18, 3]]) { const { fat, far } = bellParts(DATA, m, s); expect(-fat - far).toBeCloseTo(logLike(DATA, m, s), 10); }
+    for (const [m, s] of [[165, 10], [130, 30]]) { const { fat, far } = bellParts(DATA, m, s); expect(-fat - far).toBeCloseTo(logLike(DATA, m, s), 10); }
   });
   it('4.3：宽度越小，概率 ÷ 宽度越接近密度', () => {
-    near([slab(1.5).p, slab(1.5).height], [r45.gauss.slab, r45.gauss.height], 6);
-    const gap = [1.6, 0.8, 0.4, 0.2, 0.1].map((h) => Math.abs(slab(h).rest / h)); gap.slice(1).forEach((g, i) => expect(g).toBeLessThan(gap[i])); expect(gap[4]).toBeLessThan(0.01);
+    near([slab(15).p, slab(15).height], [r45.gauss.slab, r45.gauss.height], 6);
+    const gap = [16, 8, 4, 2, 1].map((h) => Math.abs(slab(h).rest / h)); gap.slice(1).forEach((g, i) => expect(g).toBeLessThan(gap[i])); expect(gap[4]).toBeLessThan(0.001);
   });
-  it('4.3：除以 n 平均偏小 4/5', () => { const draw = sampler(7), v = mean(Array.from({ length: 20000 }, () => draw().v)); expect(v).toBeCloseTo(3.2, 1); near([r45.gauss.bias, r45.gauss.fair], [3.2, 4], 1); });
+  it('4.3：除以 n 平均偏小 4/5', () => { const draw = sampler(7), v = mean(Array.from({ length: 20000 }, () => draw().v)); expect(v / 100).toBeCloseTo(0.8, 1); near([r45.gauss.bias / 100, r45.gauss.fair / 100], [0.8, 1], 1); });
   it('4.4：乘积取对数、取平均、加负号，就是 2.7 和 3.4 的交叉熵', () => {
     TWO.forEach((m, k) => { expect(m.ce).toBeCloseTo(ref.entropy.models[k].mean, 12); expect(-Math.log(m.like) / 6).toBeCloseTo(m.ce, 12); });
     expect(TWO[1].like).toBeGreaterThan(TWO[0].like); expect(TWO[1].ce).toBeLessThan(TWO[0].ce);
