@@ -36,7 +36,7 @@ function nudge(root) {
 }
 
 /** 从 (x, y) 画一支箭头，走 (dx, dy) 个像素 */
-const ray = (cls, x, y, dx, dy) => { const L = Math.hypot(dx, dy); if (L < 3) return ''; const t = Math.atan2(dy, dx), q = [x + dx, y + dy], w = (d) => `${(q[0] - 7 * Math.cos(t + d)).toFixed(1)} ${(q[1] - 7 * Math.sin(t + d)).toFixed(1)}`; return `<path class="${cls}" d="M${x.toFixed(1)} ${y.toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.5)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.5)}"/>`; };
+const ray = (cls, x, y, dx, dy, tip = 7) => { const L = Math.hypot(dx, dy); if (L < 3) return ''; const t = Math.atan2(dy, dx), q = [x + dx, y + dy], w = (d) => `${(q[0] - tip * Math.cos(t + d)).toFixed(1)} ${(q[1] - tip * Math.sin(t + d)).toFixed(1)}`; return `<path class="${cls}" d="M${x.toFixed(1)} ${y.toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.5)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.5)}"/>`; };
 const VALLEY = { f: hill, box: [[-2.4, 2.4], [-2.4, 2.4]], top: 2.9, names: ['w₀', 'w₁'], turn: 0.4, tilt: 0.9, flip: true };
 
 // ---------- 两个偏导数，合成一支箭头：山谷里看深浅，罗盘里看箭头 ----------
@@ -94,18 +94,18 @@ function heading(root) {
 
 // ---------- 每个方向留下一根线，最长的那根就是梯度 ----------
 function rose(root, eqEl) {
-  const at = SPOT, g = hillGrad(...at), size = Math.hypot(...g), base = Math.atan2(g[1], g[0]), S = 100, O = 150, STEP = 5;
-  const $ = setup(root, `<svg class="pl compass big" viewBox="0 0 300 300" role="img" aria-label="${tr`每个方向一根线，长短是方向导数的大小。最长的一根和梯度重合`}"><path class="cross" d="M12 150H288M150 12V288"/><circle class="rim" cx="150" cy="150" r="${S}"/><text x="288" y="144" text-anchor="end">w₀</text><text x="156" y="20">w₁</text><g id="in"></g></svg>
+  const at = SPOT, g = hillGrad(...at), size = Math.hypot(...g), base = Math.atan2(g[1], g[0]), S = 100, O = 150, DIAL = 134, STEP = 5; // S 是方向导数为 1 画多长，DIAL 是外圈，u 在上面转
+  const $ = setup(root, `<svg class="pl compass big" viewBox="0 0 300 300" role="img" aria-label="${tr`每个方向一根线，长短是方向导数的大小。最长的一根和梯度重合`}"><path class="cross" d="M12 150H288M150 12V288"/><circle class="rim" cx="150" cy="150" r="${DIAL}"/><text x="288" y="144" text-anchor="end">w₀</text><text x="156" y="20">w₁</text><g id="in"></g></svg>
     <div class="acts"><button class="act" id="go" type="button">${tr`转一圈`}</button></div>${range('t', [0, 360, STEP], 100, tr`u 朝哪边`)}<div class="tabs wrap" id="tabs" hidden></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   const seen = new Set();
   let lit = '', open = 0, deg = 100, left = 0;
   const wrap = (d) => ((d + 540) % 360) - 180;
   const draw = () => {
-    const t = deg * DEG, phi = wrap(deg - base / DEG), slope = slopeAlong(at, t), [ux, uy] = [S * Math.cos(t), -S * Math.sin(t)];
+    const t = deg * DEG, phi = wrap(deg - base / DEG), slope = slopeAlong(at, t), [ux, uy] = [DIAL * Math.cos(t), -DIAL * Math.sin(t)], reach = Math.abs(slope) * S, side = phi >= 0 ? 1 : -1;
     seen.add(Math.round(deg / STEP) * STEP % 360);
     const petals = [...seen].map((d) => { const D = slopeAlong(at, d * DEG), L = Math.abs(D) * S; return `<path class="${D > 0 ? 'rise' : 'fall'}" d="M${O} ${O}l${(L * Math.cos(d * DEG)).toFixed(1)} ${(-L * Math.sin(d * DEG)).toFixed(1)}"/>`; }).join('');
     const r = 30, turn = `M${(O + r * Math.cos(base)).toFixed(1)} ${(O - r * Math.sin(base)).toFixed(1)}A${r} ${r} 0 0 ${phi > 0 ? 0 : 1} ${(O + r * Math.cos(t)).toFixed(1)} ${(O - r * Math.sin(t)).toFixed(1)}`;
-    $('in').innerHTML = `<g class="${lit && lit !== 'slope' ? 'off' : ''}">${petals}</g>${open ? `<g class="${on(lit, 'dot', 'len', 'cos')}">${ray('sum', O, O, g[0] * S, -g[1] * S)}</g>` : ''}<path class="${slope > 0 ? 'rise' : 'fall'} thick${on(lit, 'slope')}" d="M${O} ${O}l${(Math.abs(slope) * ux).toFixed(1)} ${(Math.abs(slope) * uy).toFixed(1)}"/><g class="${on(lit, 'dot', 'cos', 'p0', 'p1')}">${ray('w0', O, O, ux, uy)}</g>${lit === 'p0' ? line('part', [O, O], [O + ux, O]) : ''}${lit === 'p1' ? line('part', [O + ux, O], [O + ux, O + uy]) : ''}${open > 1 ? `<path class="turn${on(lit, 'cos')}" d="${turn}"/>` : ''}<circle class="ball" cx="${O}" cy="${O}" r="6"/><text class="who" x="${O + ux * 1.13}" y="${O + uy * 1.13 + 4}" text-anchor="middle">u</text>`;
+    $('in').innerHTML = `<g class="${lit && lit !== 'slope' ? 'off' : ''}">${petals}</g>${open ? `<g class="${on(lit, 'dot', 'len', 'cos')}">${ray('sum', O, O, g[0] * S, -g[1] * S)}</g>` : ''}${lit === 'p0' ? line('part', [O, O], [O + ux, O]) : ''}${lit === 'p1' ? line('part', [O + ux, O], [O + ux, O + uy]) : ''}${open > 1 ? `<path class="turn${on(lit, 'cos')}" d="${turn}"/>` : ''}<g class="${on(lit, 'dot', 'cos', 'p0', 'p1')}"><path class="aim" d="M${O} ${O}L${O + ux} ${O + uy}"/><circle class="tip" cx="${O + ux}" cy="${O + uy}" r="4"/><text class="who" x="${O + ux + 15 * Math.sin(t)}" y="${O + uy + 15 * Math.cos(t) + 4}" text-anchor="middle">u</text></g><g class="${on(lit, 'slope', 'dot')}">${ray('rate', O, O, reach * Math.cos(t), -reach * Math.sin(t), 11)}<text class="much" x="${O + Math.cos(t) * reach * 0.6 - side * Math.sin(t) * 27}" y="${O - Math.sin(t) * reach * 0.6 - side * Math.cos(t) * 20 + 5}" text-anchor="middle">${fix(slope)}</text></g><circle class="ball" cx="${O}" cy="${O}" r="6"/>`;
     $('t').value = deg;
     $('tV').textContent = open > 1 ? `φ = ${fix(Math.abs(phi), 0)}°` : `${fix(deg, 0)}°`;
     eq.set('slope', fix(slope));
@@ -115,7 +115,7 @@ function rose(root, eqEl) {
     eq.set('len', fix(size));
     eq.set('cos', fix(Math.cos(phi * DEG)));
     const off = Math.abs(phi), full = seen.size >= 360 / STEP;
-    $('note').textContent = lit === 'p0' ? tr`u 里往右的那一段，乘上往右的斜率。` : lit === 'p1' ? tr`u 里往上的那一段，乘上往上的斜率。` : left > 0 || (!full && !open) ? tr`每个方向留下一根线，长短是方向导数的大小。黄的在增长，紫的在下降。` : !open ? tr`一圈转完，最长的黄线只有一根。它是谁？看公式的下一步。` : off < 3 ? tr`同向：方向导数最大，正好等于梯度的长度。` : Math.abs(off - 90) < 3 ? tr`垂直：方向导数是 0，不增也不减。` : off > 177 ? tr`反向：方向导数最小，下降最快。` : off < 90 ? tr`夹角越小，越接近最大。` : tr`夹角超过 90°，方向导数变成负的，在下降。`;
+    $('note').textContent = lit === 'p0' ? tr`u 里往右的那一段，乘上往右的斜率。` : lit === 'p1' ? tr`u 里往上的那一段，乘上往上的斜率。` : left > 0 || (!full && !open) ? tr`白箭头是方向导数，长短是它的大小。每个方向留下一根线：黄的在增长，紫的在下降。` : !open ? tr`一圈转完，最长的黄线只有一根。它是谁？看公式的下一步。` : off < 3 ? tr`同向：方向导数最大，正好等于梯度的长度。` : Math.abs(off - 90) < 3 ? tr`垂直：方向导数是 0，不增也不减。` : off > 177 ? tr`反向：方向导数最小，下降最快。` : off < 90 ? tr`夹角越小，越接近最大。` : tr`夹角超过 90°，方向导数变成负的，在下降。`;
     press(tabs, [0, 90, 180].findIndex((d) => Math.abs(off - d) < 1));
   };
   const spin = ticker((dt) => { const d = Math.min(left, dt * 0.14); left -= d; deg = (deg + d) % 360; draw(); return left > 0; });

@@ -78,13 +78,17 @@
   & .compass .sum { stroke: #F6D97A; stroke-width: 3.6; stroke-linecap: round; }
   & .big { width: 100%; max-width: 330px; margin-inline: auto; }
   & .compass .rim { fill: none; stroke: #3A3F4C; stroke-width: 1; stroke-dasharray: 3 5; }
-  & .compass .rise { stroke: #F6D97A; stroke-width: 1.4; opacity: 0.6; }
-  & .compass .fall { stroke: #9A86FF; stroke-width: 1.4; opacity: 0.6; }
-  & .compass .thick { stroke-width: 8; stroke-linecap: round; opacity: 0.75; }
+  & .compass .rise { stroke: #F6D97A; stroke-width: 1.4; opacity: 0.45; }
+  & .compass .fall { stroke: #9A86FF; stroke-width: 1.4; opacity: 0.5; }
+  & .compass .rate { stroke: #FFF; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  & .compass .much { fill: #FFF; font-size: 15px; font-weight: 700; paint-order: stroke; stroke: #101218; stroke-width: 4; }
+  & .compass .aim { stroke: #8C92A3; stroke-width: 1.4; stroke-dasharray: 3 4; }
+  & .compass .tip { fill: #8C92A3; }
+  & .big.compass .sum { stroke-width: 8; }
   & .compass .part { stroke: #7FC4FF; stroke-width: 4; stroke-linecap: round; }
   & .compass .turn { stroke: #FFF; stroke-width: 1.6; }
   & .compass .off { opacity: 0.18; }
-  & .compass .who { fill: #FFF; font-size: 14px; }
+  & .compass .who { fill: #8C92A3; font-size: 14px; }
   & [hidden] { display: none; }
   & .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
   & .trio small { display: block; font-size: 14px; color: var(--dim); }
