@@ -1411,5 +1411,6 @@
  "逻辑回归的损失：平均的负对数似然": "The loss of logistic regression: the mean negative log-likelihood",
  "先把 p 夹在 1e-12 和 1 − 1e-12 之间。y 是 1 看 log p，y 是 0 看 log(1 − p)，加起来求平均，添个负号。": "Clamp p between 1e-12 and 1 − 1e-12 first. Where y is 1 use log p, where y is 0 use log(1 − p). Add them, take the mean, add a minus sign.",
  "上面的 p 和 y": "The p and y above",
- "p 正好是 0 和 1": "p is exactly 0 and 1"
+ "p 正好是 0 和 1": "p is exactly 0 and 1",
+ "μ 对了，σ² 不对。除以的是 n，而且不要开方。": "μ is right, σ² isn't. Divide by n, and don't take the square root."
 }
