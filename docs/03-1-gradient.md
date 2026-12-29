@@ -190,8 +190,8 @@ $$d = \lVert -\,\text{lr}\,\nabla L \rVert = \text{lr}\,\lVert \nabla L \rVert$$
 - $=$
 - $\theta$ 现在在哪
 - $-$ 掉头
-- $\text{lr}$ 走多远
-- $\nabla L$ 上坡的方向
+- $\text{lr}$ 取几倍
+- $\nabla L$ 上坡的箭头
 
 </Demo>
 

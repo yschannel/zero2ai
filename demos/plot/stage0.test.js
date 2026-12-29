@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
-import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk } from '../gradient/math.js';
+import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
 import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
@@ -29,6 +29,15 @@ const near = (a, b, n = 9) => { const [x, y] = [a, b].map((v) => [v].flat(Infini
 it('Python 用的 6 张新图，就是页面上那 6 张', () => expect(NEW6).toEqual(new6));
 
 describe('第 3 章', () => {
+  it('3.1 梯度下降：每个起点的箭头都看得清，第一步都往下，最后停在某个坑底', () => {
+    const ends = HILL_STARTS.map((start) => {
+      let p = start; expect(Math.hypot(...hillGrad(...p))).toBeGreaterThan(0.7); expect(Math.hypot(...hillGrad(...p))).toBeLessThan(1.3);
+      for (let i = 0; i < 40; i++) { const g = hillGrad(...p), next = p.map((v, k) => v - HILL_RATE * g[k]); if (!i) expect(hill(...next)).toBeLessThan(hill(...p)); p = next; }
+      expect(Math.hypot(...hillGrad(...p))).toBeLessThan(1e-3); return hill(...p) < 0.9;
+    });
+    expect(new Set(ends).size).toBe(2); // 有的到最低点，有的停在局部最小值
+  });
+
   it('3.1：全 0 时的梯度，走几步以后的损失和对了几张', () => {
     near(G0.W.map((w) => [...w]), r3.g0);
     expect(DEAD).toBe(r3.dead);

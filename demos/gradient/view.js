@@ -35,6 +35,21 @@ function nudge(root) {
   draw();
 }
 
+/** 等高线：以 c 为中心、左右各 a、上下各 b 的一块，每个小方格里连出损失等于 level 的线段 */
+function rings(levels, c, a, b, X, Y, n = 36) {
+  const q = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const x = c[0] - a + (2 * a * i) / n, y = c[1] - b + (2 * b * j) / n; return [X(x), Y(y), hill(x, y)]; }));
+  let d = '';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const box = [q[i][j], q[i + 1][j], q[i + 1][j + 1], q[i][j + 1]], lo = Math.min(...box.map((p) => p[2])), hi = Math.max(...box.map((p) => p[2]));
+    for (const z of levels) {
+      if (z <= lo || z > hi) continue;
+      const cut = box.flatMap((p, k) => { const r = box[(k + 1) % 4]; if (p[2] < z === r[2] < z) return []; const t = (z - p[2]) / (r[2] - p[2]); return [`${(p[0] + (r[0] - p[0]) * t).toFixed(1)} ${(p[1] + (r[1] - p[1]) * t).toFixed(1)}`]; });
+      for (let k = 0; k + 1 < cut.length; k += 2) d += `M${cut[k]}L${cut[k + 1]}`;
+    }
+  }
+  return d;
+}
+
 /** 从 (x, y) 画一支箭头，走 (dx, dy) 个像素 */
 const ray = (cls, x, y, dx, dy, tip = 7) => { const L = Math.hypot(dx, dy); if (L < 3) return ''; const t = Math.atan2(dy, dx), q = [x + dx, y + dy], w = (d) => `${(q[0] - tip * Math.cos(t + d)).toFixed(1)} ${(q[1] - tip * Math.sin(t + d)).toFixed(1)}`; return `<path class="${cls}" d="M${x.toFixed(1)} ${y.toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.5)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.5)}"/>`; };
 const VALLEY = { f: hill, box: [[-2.4, 2.4], [-2.4, 2.4]], top: 2.9, names: ['w₀', 'w₁'], turn: 0.4, tilt: 0.9, flip: true };
@@ -204,24 +219,57 @@ function map(root) {
 
 // ---------- 梯度下降：掉头，再决定走多远 ----------
 function descent(root, eqEl) {
-  const $ = setup(root, `<canvas class="hill" id="hill" role="img" aria-label="${tr`两个权重和损失组成的山谷，可以拖着转`}"></canvas>
-    <div class="acts"><button class="act" id="go" type="button">${tr`走一步`}</button><button class="btn" id="new" type="button">${tr`换个起点`}</button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
-  const s = surface($('hill'), { f: hill, box: [[-2.4, 2.4], [-2.4, 2.4]], top: 2.9, names: ['w₀', 'w₁'], turn: 0.5 });
-  // 箭头是 k × ∇L：上坡是 1，掉头是 −1，乘上学习率是 −lr
-  const LONG = { grad: 1, minus: -1 };
-  let n = 0, trail = [HILL_STARTS[0]], lit = '', k = -HILL_RATE;
+  const W = 320, T = 256, U = 96, LEVELS = Array.from({ length: 24 }, (_, i) => 0.6 + i * 0.15);
+  const $ = setup(root, `<small class="cap">${tr`从正上方看这一步，灰线是等高线`}</small><div id="step"></div>${range('t', [0.1, 1, 0.05], HILL_RATE, tr`学习率 lr`)}
+    <div class="acts"><button class="act" id="go" type="button">${tr`走一步`}</button><button class="btn" id="new" type="button">${tr`换个起点`}</button></div><p class="note tall" id="note" aria-live="polite"></p>
+    <small class="cap">${tr`放回山谷里看`}</small><canvas class="hill" id="hill" role="img" aria-label="${tr`两个权重和损失组成的山谷，可以拖着转`}"></canvas>`, 'mid');
+  const s = surface($('hill'), { ...VALLEY, turn: 0.25 });
+  // turn 是箭头转过了多少（0 是上坡，1 是掉完头），cut 是蓝线占虚线的几倍，move 是这一步走到了哪
+  let n = 0, trail = [HILL_STARTS[0]], lit = '', lr = HILL_RATE, turn = 1, cut = lr, move = 0;
+  const head = (cls, [x, y], a, k = 10) => `<path class="${cls}" d="M${x.toFixed(1)} ${y.toFixed(1)}${[0.5, -0.5].map((d) => `L${(x - k * Math.cos(a + d)).toFixed(1)} ${(y - k * Math.sin(a + d)).toFixed(1)}`).join('')}Z"/>`;
   const draw = () => {
-    const at = trail.at(-1), g = hillGrad(...at), size = Math.hypot(...g), L = hill(...at), was = trail.at(-2), old = was && [hill(...was), Math.hypot(...hillGrad(...was))];
-    const room = Math.min(1, ...at.map((v, i) => (Math.sign(g[i] * k) * 2.3 - v) / (g[i] * k || 1e-9)).filter((v) => v > 0)); // 别画到山谷外面去
-    s.draw({ ball: at, trail, arrow: size > 0.06 && Math.abs(k) > 0.05 ? [at, at.map((v, i) => v + g[i] * k * room)] : null });
-    eq.set('lr', HILL_RATE);
-    $('note').textContent = lit === 'grad' ? tr`先看上坡在哪边。` : lit === 'minus' ? tr`掉个头，就是下坡。` : lit === 'lr' || lit === 'next' ? tr`乘上学习率，才是真正要走的一步。` : lit === 'now' ? tr`黄球在的地方，就是现在的参数。` : size < 0.06 ? (L < 0.9 ? tr`∇L ≈ 0，到了最低点。` : tr`∇L ≈ 0，可这只是局部最小值，旁边还有更低的。`) : old ? tr`第 ${trail.length - 1} 步：预测降 ${(HILL_RATE * old[1] ** 2).toFixed(3)}，实际降了 ${fix(old[0] - L, 3)}。` : tr`白箭头是下一步。点“走一步”，走完重新算梯度，再走下一步。`;
-    $('go').disabled = size < 0.06;
+    const at = trail.at(-1), g = hillGrad(...at), size = Math.hypot(...g), L = hill(...at), next = at.map((v, i) => v - lr * g[i]), ball = at.map((v, i) => v + (next[i] - v) * move);
+    const X = (x) => W / 2 + (x - ball[0]) * U, Y = (y) => T / 2 - (y - ball[1]) * U, px = (p) => [X(p[0]), Y(p[1])];
+    const o = px(at), to = Math.atan2(-g[1], g[0]), back = to + Math.PI * turn, e = px(next), long = size * U, dir = (t, r) => [o[0] + Math.cos(t) * r, o[1] + Math.sin(t) * r];
+    const flat = size < 0.06, room = long * lr > 26, side = Math.abs(Math.sin(to)) > 0.4 ? [Math.sign(Math.sin(to)) || 1, 0] : [0, 1]; // 字放在线的两边，不压在线上
+    const word = (cls, [x, y], text, d = 0) => `<text class="lab ${cls}" x="${Math.max(6, Math.min(W - 6, x)).toFixed(1)}" y="${Math.max(16, Math.min(T - 8, y + 4)).toFixed(1)}" text-anchor="${d > 0 ? 'start' : d < 0 ? 'end' : 'middle'}">${text}</text>`;
+    const by = (p, d, k = 13) => [p[0] + side[0] * d * k, p[1] + side[1] * d * (k + 6)], tip = (t, r = 18) => dir(t, long + r);
+    $('step').innerHTML = `<svg class="plot moves" viewBox="0 0 ${W} ${T}" role="img" aria-label="${tr`从 θ 出发，掉头，缩放，走到新的 θ`}"><path class="level" d="${rings(LEVELS, ball, W / 2 / U, T / 2 / U, X, Y)}"/>
+      ${trail.length > 1 ? `<path class="past" d="M${trail.map((p) => px(p).map((v) => v.toFixed(1)).join(' ')).join('L')}"/>${trail.slice(0, -1).map((p) => `<circle class="was" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5"/>`).join('')}` : ''}
+      ${flat ? '' : `<g class="${on(lit, 'grad', 'minus')}">${ray('up', ...o, Math.cos(to) * long, Math.sin(to) * long, 9)}${long > 40 ? word('up', tip(to), '∇L') : ''}</g>
+      ${turn === 1 ? `<g class="${on(lit, 'lr', 'next')}">${line('go', o, dir(back, long * cut))}${room ? word('go', by(dir(back, (long * cut) / 2), 1), tr`${fix(cut)} 倍`, side[0]) : ''}</g>` : ''}
+      <g class="${on(lit, 'minus', 'lr')}">${line('down', o, dir(back, long - 4))}${head('tip', dir(back, long), back)}${long > 40 && turn === 1 ? word('down', tip(back, lr > 0.8 ? 34 : 18), '−∇L') : ''}</g>
+      ${turn === 1 ? `<g class="${on(lit, 'next')}"><circle class="land" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="8"/>${room ? word('land', by(e, -1, 16), tr`θ 新`, -side[0]) : ''}</g>` : ''}`}
+      <g class="${on(lit, 'now', 'grad', 'minus', 'lr', 'next')}"><circle class="here" cx="${W / 2}" cy="${T / 2}" r="7"/>${move ? '' : word('here', by(o, -1), 'θ', -side[0])}</g>
+      <text class="axis" x="${W - 6}" y="${T - 8}" text-anchor="end">w₀ →</text><text class="axis" x="6" y="16">↑ w₁</text></svg>`;
+    s.draw({ ball, trail: [...trail, ball], ring: flat || move ? null : next, plain: true });
+    eq.set('lr', fix(lr));
+    $('t').value = lr;
+    $('tV').textContent = fix(lr);
+    const spot = (p) => `(${p.map((v) => fix(v)).join(', ')})`, before = trail.length > 1 ? hill(...trail.at(-2)) : 0;
+    $('note').textContent = lit === 'now' ? tr`实心点是现在的参数 θ = ${spot(at)}。`
+      : flat ? (L < 0.9 ? tr`∇L 几乎是 0，箭头缩没了，走不动了。这里是最低点。` : tr`∇L 几乎是 0，箭头缩没了，走不动了。可这只是局部最小值，旁边还有更低的。`)
+      : lit === 'grad' ? tr`先算梯度：它指着上坡，长 ${fix(size)}。`
+      : lit === 'minus' ? tr`掉个头：一样长，指着下坡。`
+      : lit === 'lr' ? tr`虚线只取 ${fix(lr)} 倍：${fix(lr)} × ${fix(size)} = ${fix(lr * size)}，这一步就走这么远。`
+      : lit === 'next' ? tr`沿蓝线走到头，就是新的参数 ${spot(next)}。`
+      : trail.length > 1 ? (L < before ? tr`第 ${trail.length - 1} 步：损失 ${fix(before)} → ${fix(L)}。换了地方，梯度也重新算过了。` : tr`第 ${trail.length - 1} 步：损失 ${fix(before)} → ${fix(L)}，反而升了，步子太大。`)
+      : tr`梯度掉个头，取 ${fix(lr)} 倍，走到绿圈。`;
+    $('go').disabled = flat || move > 0;
   };
-  const t = ticker((dt) => { const to = LONG[lit] ?? -HILL_RATE; k = Math.abs(to - k) < 0.02 || still() ? to : k + (to - k) * Math.min(1, dt / 110); draw(); return k !== to; });
-  const eq = formula(eqEl, ['next', 'now', 'minus', 'lr tan', 'grad gold'], (name) => { lit = name; t.start(); });
-  $('go').addEventListener('click', () => { const at = trail.at(-1), g = hillGrad(...at); trail = [...trail, at.map((v, i) => v - HILL_RATE * g[i])]; draw(); });
-  $('new').addEventListener('click', () => { n = (n + 1) % HILL_STARTS.length; trail = [HILL_STARTS[n]]; draw(); });
+  // 点“−”，箭头当场掉头；点“lr”，蓝线从整根缩到 lr 倍；走一步，点沿着蓝线过去
+  const ease = (v, to, dt, ms) => (Math.abs(to - v) < 0.02 || still() ? to : v + (to - v) * Math.min(1, dt / ms));
+  const t = ticker((dt) => {
+    turn = ease(turn, 1, dt, 160);
+    if (turn === 1) cut = ease(cut, lr, dt, 160);
+    if (move) { move = still() ? 1 : Math.min(1, move + dt / 420); if (move === 1) { const at = trail.at(-1), g = hillGrad(...at); trail = [...trail, at.map((v, i) => v - lr * g[i])]; move = 0; } }
+    draw();
+    return turn !== 1 || cut !== lr || move > 0;
+  });
+  const eq = formula(eqEl, ['next green', 'now', 'minus orange', 'lr blue', 'grad gold'], (name) => { lit = name; if (name === 'minus') turn = 0; if (name === 'lr') cut = 1; draw(); t.start(); });
+  $('t').addEventListener('input', () => { lr = cut = Number($('t').value); draw(); });
+  $('go').addEventListener('click', () => { if (move) return; turn = 1; cut = lr; move = 0.01; t.start(); });
+  $('new').addEventListener('click', () => { n = (n + 1) % HILL_STARTS.length; trail = [HILL_STARTS[n]]; move = 0; turn = 1; cut = lr; draw(); });
   draw();
   return () => { t.stop(); s.stop(); };
 }

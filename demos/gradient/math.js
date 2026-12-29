@@ -28,7 +28,7 @@ export const hillGrad = (x, y, e = 1e-5) => [(hill(x + e, y) - hill(x - e, y)) /
 export const SLOPE_AT = [-0.5, 0], BOTTOM = [-1.01917, -0.55583];
 /** 偏导数、方向导数、梯度三张图都从这里看：梯度的长度约 1.23，不和 u 的长度 1 撞在一起 */
 export const SPOT = [1.5, 1.5];
-export const HILL_STARTS = [[-0.2, -1.4], [1.8, 1.6], [0.35, 0.05], [-1.9, 1.7]];
+export const HILL_STARTS = [[-0.2, -1.4], [1.8, 1.6], [-0.9, 0.9], [2.1, 0.2]];
 
 /** 在 p 这一点，沿着角度 t 走，损失的斜率。直接用差分量出来，不经过梯度 */
 export const slopeAlong = ([x, y], t, e = 1e-5) => (hill(x + e * Math.cos(t), y + e * Math.sin(t)) - hill(x - e * Math.cos(t), y - e * Math.sin(t))) / (2 * e);

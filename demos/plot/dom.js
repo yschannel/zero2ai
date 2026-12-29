@@ -161,10 +161,11 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
       c.beginPath(); c.moveTo(b[0] + 9 * dpr * Math.cos(t), b[1] + 9 * dpr * Math.sin(t)); for (const s of [2.4, -2.4]) c.lineTo(b[0] + 8 * dpr * Math.cos(t + s), b[1] + 8 * dpr * Math.sin(t + s)); c.fill();
       c.globalAlpha = 1;
     }
+    if (now.ring) { const [x, y] = up(now.ring); c.beginPath(); c.arc(x, y, dpr * 7, 0, 7); c.lineWidth = dpr * 3; c.strokeStyle = color(canvas, '--az-green'); c.stroke(); }
     if (now.ball) {
       const [x, y] = up(now.ball);
-      c.beginPath(); c.arc(x, y - dpr * 5, dpr * 8, 0, 7); c.fillStyle = yellow; c.fill();
-      c.lineWidth = dpr * 1.5; c.strokeStyle = '#2A2000'; c.stroke();
+      c.beginPath(); c.arc(x, y - dpr * 5, dpr * 8, 0, 7); c.fillStyle = now.plain ? color(canvas, '--vp-c-text-1') : yellow; c.fill();
+      c.lineWidth = dpr * 1.5; c.strokeStyle = now.plain ? line : '#2A2000'; c.stroke();
     }
     c.fillStyle = color(canvas, '--vp-c-text-2');
     c.font = `600 ${13 * dpr}px ui-monospace, Menlo, Consolas, monospace`;
