@@ -169,6 +169,9 @@ function near(root, eqEl) {
   const draw = () => {
     const lr = Number($('t').value), { now, after, size, along } = strideAt(lr), far = lr * size, guess = now - lr * size ** 2, off = after - guess;
     const [X0, X, Yn, Yg, Ya, floor] = [v.X(0), v.X(far), v.Y(now), v.Y(guess), v.Y(after), v.Y(-1.1)], d = X > 215 ? -1 : 1, side = d > 0 ? 'start' : 'end', other = d > 0 ? 'end' : 'start';
+    // ΔL 写在绿线旁边，不压住灰色的曲线：曲线上方放得下就放上面，放不下就放到绿点下面，粉色的数再往下让
+    const roof = v.Y(along(Math.min(1.8, v.toX(X + 80)) / size)) - 5, low = d > 0 && roof < Yn + 2;
+    const realY = after > now ? Ya - 8 : low ? Ya + 14 : Math.min((Yn + Ya) / 2 + 4, d > 0 ? roof : Infinity), errY = Math.max((Yg + Ya) / 2 + 4, low ? Ya + 29 : 0);
     const word = (cls, x, y, anchor, text) => `<text class="lab ${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${text}</text>`;
     $('tV').textContent = lr.toFixed(2);
     $('top').innerHTML = `<svg class="pl parts" viewBox="0 0 320 316" role="img" aria-label="${tr`横着的蓝线是走的距离，黄线是脚下的斜率，橙线是斜率乘距离，粉线是误差，绿线是损失真正的变化`}">
@@ -178,8 +181,8 @@ function near(root, eqEl) {
       ${seg(`tangent${on(lit, 'slope', 'pred')}`, [X0, Yn], [v.X(Math.min(1.95, (now + 1.1) / size)), v.Y(Math.max(-1.1, now - 1.95 * size))])}
       <g class="${on(lit, 'dist', 'pred')}">${far ? `${seg('dist', [X0, Yn], [X, Yn])}${seg('dist', [X, Yn - 6], [X, Yn + 6])}` : ''}${far > 0.5 ? word('dist', (X0 + X) / 2, Yn - 9, 'middle', tr`距离 ${fix(far)}`) : ''}</g>
       <g class="${on(lit, 'pred')}">${seg('pred', [X, Yn], [X, Yg])}${X - X0 > 100 ? word('pred', X - d * 7, Yn + (Yg - Yn) * (d > 0 ? 0.3 : 0.85) + 4, other, fix(guess - now)) : ''}</g>
-      <g class="${on(lit, 'err')}">${seg('err', [X + d * 8, Yg], [X + d * 8, Ya])}${Math.abs(Ya - Yg) > 14 ? word('err', X + d * 15, (Yg + Ya) / 2 + 4, side, `+${fix(off)}`) : ''}</g>
-      <g class="${on(lit, 'real')}">${seg('real', [X + d * 8, Yn], [X + d * 8, Ya])}${Math.abs(Ya - Yn) > 14 ? word('real', X + d * 15, after > now ? Ya - 8 : (Yn + Ya) / 2 + 4, side, tr`ΔL ${`${after > now ? '+' : ''}${fix(after - now)}`}`) : ''}</g>
+      <g class="${on(lit, 'err')}">${seg('err', [X + d * 8, Yg], [X + d * 8, Ya])}${Math.abs(Ya - Yg) > 14 ? word('err', X + d * 15, errY, side, `+${fix(off)}`) : ''}</g>
+      <g class="${on(lit, 'real')}">${seg('real', [X + d * 8, Yn], [X + d * 8, Ya])}${Math.abs(Ya - Yn) > 14 ? word('real', X + d * 15, realY, side, tr`ΔL ${`${after > now ? '+' : ''}${fix(after - now)}`}`) : ''}</g>
       <circle class="start" cx="${X0}" cy="${Yn}" r="6"/><circle class="end${on(lit, 'real', 'err')}" cx="${X + d * 8}" cy="${Ya}" r="5"/>
       <path class="guide" d="M${X} ${floor}V${floor + 58}"/>
       <g class="${on(lit, 'dist', 'slope')}">${seg('ruler', [X0, floor + 22], [X0 + size * (v.X(1) - X0), floor + 22])}<text x="${X0 + size * (v.X(1) - X0) + 8}" y="${floor + 26}" class="lab">${tr`梯度的长度 ${fix(size)}`}</text></g>

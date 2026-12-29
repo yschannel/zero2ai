@@ -1,4 +1,5 @@
 import { defineConfig, type HeadConfig } from 'vitepress'
+import { canRead, roadmap } from './theme/roadmap.js'
 
 // 部署到 GitHub Pages 时网址是 /仓库名/，部署脚本会通过 SITE_BASE 传进来。
 // 本地预览或以后用自己的域名时就是 /。
@@ -52,7 +53,12 @@ const locales = {
   }
 }
 
+// 学习地图上标着 todo 的页面不发布，直接输网址也打不开；本地 docs:dev 里照样能看。开始写了，把 roadmap.js 里的状态改成 doing 就会放出来。
+const unwritten = roadmap.flatMap((stage) => stage.items).flatMap((item) => [item, ...(item.children ?? []), ...(item.extra ? [item.extra] : [])])
+  .filter((item) => item.link && !canRead(item)).map((item) => `**${item.link}.md`)
+
 export default defineConfig({
+  srcExclude: unwritten,
   lang: 'zh-CN',
   locales,
   title: '从一根香蕉学 AI 底层',

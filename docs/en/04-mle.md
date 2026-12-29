@@ -3,8 +3,8 @@ title: "Maximum likelihood is cross-entropy"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "Gradients and numerical gradient checking"
-  link: /en/03-gradient
+  text: 3.7 Write the gradients yourself
+  link: /en/03-7-practice
 next: false
 ---
 

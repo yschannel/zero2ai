@@ -3,8 +3,8 @@ title: "最尤推定は交差エントロピーである"
 pageClass: az-chapter
 aside: false
 prev:
-  text: "勾配と数値勾配チェック"
-  link: /ja/03-gradient
+  text: 3.7 勾配を書いてみる
+  link: /ja/03-7-practice
 next: false
 ---
 

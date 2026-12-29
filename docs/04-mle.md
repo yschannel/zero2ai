@@ -3,8 +3,8 @@ title: 最大似然就是交叉熵
 pageClass: az-chapter
 aside: false
 prev:
-  text: 梯度和数值梯度检验
-  link: /03-gradient
+  text: 3.7 动手写梯度
+  link: /03-7-practice
 next: false
 ---
 
