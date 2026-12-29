@@ -137,7 +137,7 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
     const up = ([x, y]) => spot(x, y, shape(x, y) + 0.02);
     const yellow = '#F6D97A';
     if (now.trail?.length > 1) {
-      c.strokeStyle = yellow; c.lineWidth = dpr * 2.2; c.lineJoin = 'round';
+      c.strokeStyle = yellow; c.lineWidth = dpr * 1.7; c.lineJoin = 'round';
       c.beginPath();
       now.trail.forEach((p, k) => { const [x, y] = up(p); if (k) c.lineTo(x, y); else c.moveTo(x, y); });
       c.stroke();
@@ -145,7 +145,7 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
       now.trail.forEach((p) => { const [x, y] = up(p); c.beginPath(); c.arc(x, y, dpr * 2.4, 0, 7); c.fill(); });
     }
     for (const { dir, alpha = 1, color: ink = '#FFFFFF' } of now.cuts ?? []) {
-      c.globalAlpha = alpha; c.strokeStyle = ink; c.lineWidth = dpr * 2.4; c.lineJoin = 'round';
+      c.globalAlpha = alpha; c.strokeStyle = ink; c.lineWidth = dpr * 1.7; c.lineJoin = 'round';
       c.beginPath();
       let pen = false;
       const far = Math.hypot(x1 - x0, y1 - y0);
@@ -156,12 +156,12 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
     for (const { from, to, color: ink = '#FFFFFF', alpha = 1 } of [...(now.arrow ? [{ from: now.arrow[0], to: now.arrow[1] }] : []), ...(now.arrows ?? [])]) {
       const [a, b] = [from, to].map((p) => spot(...p, shape(...p) + 0.03)), t = Math.atan2(b[1] - a[1], b[0] - a[0]);
       c.globalAlpha = alpha;
-      c.strokeStyle = c.fillStyle = ink; c.lineWidth = dpr * 2.6;
+      c.strokeStyle = c.fillStyle = ink; c.lineWidth = dpr * 1.8;
       c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
-      c.beginPath(); c.moveTo(b[0] + 9 * dpr * Math.cos(t), b[1] + 9 * dpr * Math.sin(t)); for (const s of [2.4, -2.4]) c.lineTo(b[0] + 8 * dpr * Math.cos(t + s), b[1] + 8 * dpr * Math.sin(t + s)); c.fill();
+      c.beginPath(); c.moveTo(b[0] + 6 * dpr * Math.cos(t), b[1] + 6 * dpr * Math.sin(t)); for (const s of [2.5, -2.5]) c.lineTo(b[0] + 6 * dpr * Math.cos(t + s), b[1] + 6 * dpr * Math.sin(t + s)); c.fill();
       c.globalAlpha = 1;
     }
-    if (now.ring) { const [x, y] = up(now.ring); c.beginPath(); c.arc(x, y, dpr * 7, 0, 7); c.lineWidth = dpr * 3; c.strokeStyle = color(canvas, '--az-green'); c.stroke(); }
+    if (now.ring) { const [x, y] = up(now.ring); c.beginPath(); c.arc(x, y, dpr * 7, 0, 7); c.lineWidth = dpr * 2; c.strokeStyle = color(canvas, '--az-green'); c.stroke(); }
     if (now.ball) {
       const [x, y] = up(now.ball);
       c.beginPath(); c.arc(x, y - dpr * 5, dpr * 8, 0, 7); c.fillStyle = now.plain ? color(canvas, '--vp-c-text-1') : yellow; c.fill();

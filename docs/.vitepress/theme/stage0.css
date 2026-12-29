@@ -73,32 +73,32 @@
   & .compass { border-radius: 10px; background: #101218; }
   & .compass text { fill: #8C92A3; }
   & .compass .cross { stroke: #3A3F4C; stroke-width: 1; }
-  & .compass .w0 { stroke: #FFF; stroke-width: 3; stroke-linecap: round; }
-  & .compass .w1 { stroke: #7FC4FF; stroke-width: 3; stroke-linecap: round; }
-  & .compass .sum { stroke: #F6D97A; stroke-width: 3.6; stroke-linecap: round; }
+  & .compass .w0 { stroke: #FFF; stroke-width: 1.8; stroke-linecap: round; }
+  & .compass .w1 { stroke: #7FC4FF; stroke-width: 1.8; stroke-linecap: round; }
+  & .compass .sum { stroke: #F6D97A; stroke-width: 2; stroke-linecap: round; }
   & .big { width: 100%; max-width: 330px; margin-inline: auto; }
   & .compass .rim { fill: none; stroke: #3A3F4C; stroke-width: 1; stroke-dasharray: 3 5; }
-  & .compass .rise { stroke: #F6D97A; stroke-width: 1.4; opacity: 0.45; }
-  & .compass .fall { stroke: #9A86FF; stroke-width: 1.4; opacity: 0.5; }
-  & .compass .rate { stroke: #FFF; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  & .compass .rise { stroke: #F6D97A; stroke-width: 1; opacity: 0.45; }
+  & .compass .fall { stroke: #9A86FF; stroke-width: 1; opacity: 0.5; }
+  & .compass .rate { stroke: #FFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   & .compass .much { fill: #FFF; font-size: 15px; font-weight: 700; paint-order: stroke; stroke: #101218; stroke-width: 4; }
   & .compass .aim { stroke: #8C92A3; stroke-width: 1.4; stroke-dasharray: 3 4; }
   & .compass .tip { fill: #8C92A3; }
-  & .big.compass .sum { stroke-width: 8; }
-  & .compass .part { stroke: #7FC4FF; stroke-width: 4; stroke-linecap: round; }
+  & .big.compass .sum { stroke-width: 5; opacity: 0.85; }
+  & .compass .part { stroke: #7FC4FF; stroke-width: 2; stroke-linecap: round; }
   & .compass .turn { stroke: #FFF; stroke-width: 1.6; }
   & .compass .off { opacity: 0.18; }
   & .compass .who { fill: #8C92A3; font-size: 14px; }
   & [hidden] { display: none; }
   & .parts .void { fill: var(--dim); opacity: 0.14; }
-  & .parts .curve { stroke: var(--vp-c-text-1); stroke-width: 2.2; opacity: 0.75; }
-  & .parts .tangent { stroke: var(--az-marker); stroke-width: 2.6; }
-  & .parts .ruler { stroke: var(--az-marker); stroke-width: 6; }
+  & .parts .curve { stroke: var(--vp-c-text-1); stroke-width: 1.6; opacity: 0.75; }
+  & .parts .tangent { stroke: var(--az-marker); stroke-width: 1.8; }
+  & .parts .ruler { stroke: var(--az-marker); stroke-width: 2; }
   & .parts .guide { stroke: var(--az-blue); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
-  & .parts .dist { stroke: var(--az-blue); stroke-width: 6; }
-  & .parts .pred { stroke: var(--az-orange); stroke-width: 5; }
-  & .parts .err { stroke: var(--az-pink); stroke-width: 5; }
-  & .parts .real { stroke: var(--az-green); stroke-width: 5; }
+  & .parts .dist { stroke: var(--az-blue); stroke-width: 2; }
+  & .parts .pred { stroke: var(--az-orange); stroke-width: 2; }
+  & .parts .err { stroke: var(--az-pink); stroke-width: 2; }
+  & .parts .real { stroke: var(--az-green); stroke-width: 2; }
   & .parts .start { fill: var(--az-marker); }
   & .parts .end { fill: var(--az-green); }
   & .parts .off { opacity: 0.15; }
@@ -124,12 +124,12 @@
   & .moves .level { stroke: var(--dim); stroke-width: 1; opacity: 0.4; }
   & .moves .past { stroke: var(--vp-c-text-1); stroke-width: 1.4; opacity: 0.35; }
   & .moves .was { fill: var(--vp-c-text-1); opacity: 0.35; }
-  & .moves .up { stroke: var(--az-marker); stroke-width: 3.4; }
-  & .moves .down { stroke: var(--az-orange); stroke-width: 2.6; stroke-dasharray: 6 5; }
+  & .moves .up { stroke: var(--az-marker); stroke-width: 1.8; }
+  & .moves .down { stroke: var(--az-orange); stroke-width: 1.5; stroke-dasharray: 5 4; }
   & .moves .tip { fill: var(--az-orange); }
-  & .moves .go { stroke: var(--az-blue); stroke-width: 9; }
+  & .moves .go { stroke: var(--az-blue); stroke-width: 4; }
   & .moves .axis { fill: var(--dim); font-size: 12px; }
-  & .moves .land { fill: none; stroke: var(--az-green); stroke-width: 3.4; }
+  & .moves .land { fill: none; stroke: var(--az-green); stroke-width: 2; }
   & .moves .here { fill: var(--vp-c-text-1); stroke: var(--az-card); stroke-width: 2; }
   & .moves .off { opacity: 0.13; }
   & .moves .lab { font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--az-card); stroke-width: 5; stroke-dasharray: none; }
