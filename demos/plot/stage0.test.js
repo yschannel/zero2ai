@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
-import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SLOPE_AT, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk } from '../gradient/math.js';
+import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk } from '../gradient/math.js';
 import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
@@ -41,9 +41,11 @@ describe('第 3 章', () => {
     // 开头那条曲线：一步 0.4，两个起点都能走到最低点，左右都比它高
     expect(slice(-1)).toBeLessThan(slice(-1.4)); expect(slice(-1)).toBeLessThan(slice(-0.6));
     for (const w of SLICE_STARTS) expect(Math.abs(Math.round((w + 1) / SLICE_STEP) * SLICE_STEP - (w + 1))).toBeLessThan(1e-9);
-    // 学习率：小的时候预测准，0.8 上下降得最多，1.5 已经比原来高
-    const tiny = strideAt(0.05); expect(Math.abs(tiny.now - 0.05 * tiny.square - tiny.after)).toBeLessThan(0.005);
-    expect(strideAt(0.8).after).toBeLessThan(strideAt(0.6).after); expect(strideAt(0.8).after).toBeLessThan(strideAt(1).after); expect(strideAt(1.5).after).toBeGreaterThan(tiny.now);
+    // 学习率：小的时候预测准，0.95 上下降得最多，1.9 已经比原来高
+    const tiny = strideAt(0.05), line = (lr) => tiny.now - lr * tiny.size ** 2; expect(Math.abs(line(0.05) - tiny.after)).toBeLessThan(0.01);
+    expect(strideAt(0.95).after).toBeLessThan(strideAt(0.7).after); expect(strideAt(0.95).after).toBeLessThan(strideAt(1.2).after); expect(strideAt(1.9).after).toBeGreaterThan(tiny.now);
+    // 直线会算出负的损失，真的损失不会
+    expect(line(1.3)).toBeLessThan(0); for (let lr = 0; lr <= 2; lr += 0.05) expect(strideAt(lr).after).toBeGreaterThan(0);
     // 每个方向的方向导数，都是两个偏导数按 u 的两段加起来
     for (const d of [0, 20, 90, 200, 315]) { const t = (d * Math.PI) / 180, g = hillGrad(...SPOT); expect(slopeAlong(SPOT, t)).toBeCloseTo(g[0] * Math.cos(t) + g[1] * Math.sin(t), 5); }
     expect((lossAt(200, 1e-4) - lossAt(200, -1e-4)) / 2e-4).toBeCloseTo(G0.W[0][200], 6);

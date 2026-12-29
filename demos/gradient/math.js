@@ -35,9 +35,11 @@ export const slopeAlong = ([x, y], t, e = 1e-5) => (hill(x + e * Math.cos(t), y 
 /** 只留一个参数：把 w₁ 固定在坑底那一行，损失随 w₀ 怎么变。开头的小图每次挪 SLICE_STEP */
 export const SLICE_STEP = 0.4, SLICE_STARTS = [1, -2.2];
 export const slice = (w) => hill(w, BOTTOM[1]);
-/** 从 SLOPE_AT 朝 −∇L 走，步子是 lr × ∇L：真的损失，和一阶近似要用的 ‖∇L‖² */
+/** 学习率两张图的起点，在坑的后壁上：往前走，经过坑底，再冲上对面 */
+export const STRIDE_AT = [-1.2, 0.5];
+/** 从那里朝 −∇L 走，走的距离是 lr × ‖∇L‖：真的损失、梯度的长度、落在哪 */
 export function strideAt(lr) {
-  const [x, y] = SLOPE_AT, g = hillGrad(x, y), along = (t) => hill(x - t * g[0], y - t * g[1]);
-  return { now: along(0), after: along(lr), square: g[0] ** 2 + g[1] ** 2, along };
+  const g = hillGrad(...STRIDE_AT), spot = (t) => STRIDE_AT.map((v, i) => v - t * g[i]), along = (t) => hill(...spot(t));
+  return { now: along(0), after: along(lr), size: Math.hypot(...g), along, spot };
 }
 export const HILL_RATE = 0.45;

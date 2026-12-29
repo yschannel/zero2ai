@@ -129,22 +129,38 @@ function rose(root, eqEl) {
 }
 
 // ---------- 学习率：方向对了，走多远 ----------
-function stride(root, eqEl) {
-  const v = axes({ w: 300, h: 210, x: [0, 2], y: [-1, 2], l: 12, r: 12, t: 12, b: 24 });
-  const $ = setup(root, `<div id="top"></div>${range('t', [0, 2, 0.05], 0.1, tr`学习率 lr`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+const LR = [0, 2, 0.05];
+function stride(root) {
+  const $ = setup(root, `<canvas class="hill" id="hill" role="img" aria-label="${tr`山谷里，球从后壁出发，朝梯度的反方向走一步，黄线是走过的路`}"></canvas>${range('t', LR, 0.2, tr`学习率 lr`)}<div class="trio" id="trio"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const s = surface($('hill'), VALLEY), { size, spot } = strideAt(0), dir = spot(1).map((v, i) => (v - spot(0)[i]) / size);
+  const draw = () => {
+    const lr = Number($('t').value), { now, after } = strideAt(lr), n = Math.ceil(lr / 0.04);
+    $('tV').textContent = lr.toFixed(2);
+    s.draw({ ball: spot(lr), trail: Array.from({ length: n + 1 }, (_, k) => spot((lr * k) / (n || 1))), cuts: [{ dir, alpha: 0.4 }] });
+    $('trio').innerHTML = [[tr`原来的损失`, fix(now)], [tr`走一步以后`, fix(after)], [tr`变了`, `${after > now ? '+' : ''}${fix(after - now)}`]].map(([a, b]) => `<div><small>${a}</small><code>${b}</code></div>`).join('');
+    $('note').textContent = !lr ? tr`一步没走。` : after > now ? tr`冲过坑底，爬上了对面，损失比原来还大。` : lr > 1.1 ? tr`走过头了，又开始往上爬。` : lr >= 0.8 ? tr`差不多落在最低处。可事先谁也不知道是这里。` : lr <= 0.2 ? tr`步子小，稳稳地降了一点。` : tr`步子大一些，降得更多。`;
+  };
+  $('t').addEventListener('input', draw);
+  draw();
+  return () => s.stop();
+}
+
+// ---------- 斜率 × 距离，只在附近算数 ----------
+function near(root, eqEl) {
+  const v = axes({ w: 300, h: 230, x: [0, 2], y: [-1, 2], l: 24, r: 12, t: 12, b: 24 });
+  const $ = setup(root, `<div id="top"></div>${range('t', LR, 0.2, tr`学习率 lr`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   let lit = '';
   const draw = () => {
-    const lr = Number($('t').value), { now, after, square, along } = strideAt(lr), guess = now - lr * square, x = v.X(lr);
+    const lr = Number($('t').value), { now, after, size, along } = strideAt(lr), guess = now - lr * size ** 2, x = v.X(lr), off = Math.abs(guess - after);
     $('tV').textContent = lr.toFixed(2);
-    $('top').innerHTML = plot(v, { xs: [[0, '0'], [1, 'lr = 1'], [2, '2']], y: '↑ L', label: tr`沿梯度的反方向走一步以后的损失，白线是真的，黄线是按斜率预测的` }, `${line(`level${on(lit, 'now')}`, [v.X(0), v.Y(now)], [v.X(2), v.Y(now)])}<path class="soft2${on(lit, 'lr', 'square')}" d="${v.path((t) => now - t * square)}"/><path class="line${on(lit, 'after')}" d="${v.path(along)}"/>${line(`stick${on(lit, 'lr', 'square')}`, [x, v.Y(now)], [x, v.Y(guess)])}${line(`gap${on(lit, 'gap')}`, [x, v.Y(guess)], [x, v.Y(after)])}<circle class="ball${on(lit, 'now')}" cx="${v.X(0)}" cy="${v.Y(now)}" r="6"/><circle class="dot${on(lit, 'after')}" cx="${x}" cy="${v.Y(after)}" r="6"/>`);
-    eq.set('after', fix(after));
-    eq.set('gap', fix(Math.abs(guess - after)));
-    eq.set('now', fix(now));
-    eq.set('lr', lr.toFixed(2));
-    eq.set('square', fix(square));
-    $('note').textContent = !lr ? tr`一步没走。` : after > now ? tr`跨过了整个坑，损失比原来还大。` : lr > 0.95 ? tr`走过头了，又开始往上爬。` : lr >= 0.65 ? tr`这一步降得最多。可事先谁也不知道是这里。` : lr <= 0.2 ? tr`步子小，预测很准，可也没降多少。` : tr`降得更多了，预测也开始不准。`;
+    $('top').innerHTML = plot(v, { xs: [[0, '0'], [1, 'lr = 1'], [2, '2']], ys: [[0, '0']], y: '↑ L', label: tr`白线是真的损失，黄线是假设斜率一路不变算出来的损失。灰色区域里损失是负的，不可能到达` }, `<rect class="void" x="${v.X(0)}" y="${v.Y(0)}" width="${v.X(2) - v.X(0)}" height="${v.Y(-1) - v.Y(0)}"/><text x="${v.X(0) + 8}" y="${v.Y(-1) - 10}">${tr`损失不可能是负的`}</text>${line(`level${on(lit, 'dist')}`, [v.X(0), v.Y(now)], [lit === 'dist' ? x : v.X(2), v.Y(now)])}<path class="soft2${on(lit, 'slope', 'pred')}" d="${v.path((t) => now - t * size ** 2, 60, 0, Math.min(2, (now + 1) / size ** 2))}"/><path class="line${on(lit, 'real')}" d="${v.path(along)}"/>${guess >= -1 ? line(`stick${on(lit, 'pred')}`, [x, v.Y(now)], [x, v.Y(guess)]) : ''}<circle class="ball" cx="${v.X(0)}" cy="${v.Y(now)}" r="6"/>${guess >= -1 ? `<circle class="said${on(lit, 'pred')}" cx="${x}" cy="${v.Y(guess)}" r="5"/>` : ''}<circle class="dot${on(lit, 'real')}" cx="${x}" cy="${v.Y(after)}" r="6"/>`);
+    eq.set('real', fix(after - now));
+    eq.set('slope', fix(-size));
+    eq.set('dist', fix(lr * size));
+    eq.set('pred', fix(guess - now));
+    $('note').textContent = lit === 'real' ? tr`白线：真的损失，变了多少。` : lit === 'slope' ? tr`黄线：假设脚下的斜率一路不变。` : lit === 'dist' ? tr`学习率越大，走得越远。` : guess < 0 ? tr`黄线说损失会变成 ${fix(guess)}。不可能，它在这里早就不能信了。` : off < 0.05 ? tr`步子小，两条线几乎贴着，算得很准。` : tr`两条线分开了，差了 ${fix(off)}。步子越大，越不准。`;
   };
-  const eq = formula(eqEl, ['after', 'gap', 'now', 'lr tan', 'square gold'], (name) => { lit = name; draw(); });
+  const eq = formula(eqEl, ['real', 'slope gold', 'dist tan', 'pred gold'], (name) => { lit = name; draw(); }, { opens: [tr`乘起来`] });
   $('t').addEventListener('input', draw);
   draw();
 }
@@ -224,4 +240,4 @@ const quiz = choose([
   { ask: '某一点 ∇L = 0，能断定什么？', options: ['L 在这里最小', 'L 在这里等于 0', '只能说 L 在这里的一阶变化是 0'], right: 2, why: '全局最小、局部最小、局部最大、鞍点，梯度都是 0。' }
 ]);
 
-export const mounts = { nudge, legs, heading, rose, map, stride, descent, grow, quiz };
+export const mounts = { nudge, legs, heading, rose, map, stride, near, descent, grow, quiz };

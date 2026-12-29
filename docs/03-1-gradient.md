@@ -133,22 +133,42 @@ $$\nabla L(\theta) = \left(\frac{\partial L}{\partial \theta_1}, \frac{\partial 
 
 ## 学习率
 
-方向有了，走多远？梯度没说。它只量了脚下的斜率，不知道前面的路会不会拐弯。
+方向有了，走多远？梯度只量了脚下的斜率，没说步子该多大。那就由人来定一个数，乘在梯度上，这就是**学习率** lr：
 
-所以要再加一个数，由人来定步子的大小，这就是**学习率** lr。沿 $-\nabla L$ 走一步，试试它多大合适：
+$$\Delta\theta = -\,\text{lr}\,\nabla L$$
 
-<Demo name="gradient/stride">
+试试看，定多大合适：
 
-- $L_{\text{新}}$ 走一步以后
-- $\approx$ 差一点
-- $L$ 现在
-- $-$
-- $\text{lr}$ 步子
-- $\lVert \nabla L \rVert^2$ 坡多陡
+<Demo name="gradient/stride" />
+
+太小降得少，太大会冲过坑底。怎样才能保证是往下走？
+
+反着梯度走，脚下的斜率是 $-\lVert \nabla L \rVert$。斜率乘上走的距离，就是损失**大约**变多少：
+
+<Demo name="gradient/near">
+
+- $\Delta L$ 损失的变化
+- $\approx$
+- $-\lVert \nabla L \rVert$ 脚下的斜率
+- $\times$
+- $\text{lr}\,\lVert \nabla L \rVert$ 走的距离
+
+---
+
+- $=$
+- $-\,\text{lr}\,\lVert \nabla L \rVert^2$ 算出来的变化
 
 </Demo>
 
-右边减去的两个数都不是负的。所以<mark>只要梯度不是 0，步子又足够小，损失一定下降</mark>。太大，近似就不准了。
+<Issui>
+
+学习率够大的话，走一步，损失不就成负的了？
+
+</Issui>
+
+不会。这个式子假设脚下的斜率一路不变，也就是沿着黄线走。真正的损失走的是白线。步子一大，两条线就分开，黄线算出负数的时候，早就不能信了。
+
+所以它只在步子小的时候算数。这时两条线贴在一起，算出来的变化又总是负的：<mark>只要梯度不是 0，步子又足够小，损失一定下降</mark>。
 
 ## 梯度下降
 
@@ -200,6 +220,11 @@ $L: \mathbb{R}^d \to \mathbb{R}$ 可微，$\nabla L(\theta) = \left(\frac{\parti
 <Term name="方向导数">
 
 沿单位向量 $u$ 的变化率，$D_u L(\theta) = \lim_{h \to 0} \frac{L(\theta + hu) - L(\theta)}{h}$。$L$ 可微时等于 $\nabla L(\theta) \cdot u$。
+
+</Term>
+<Term name="一阶近似">
+
+$L(\theta + \Delta) \approx L(\theta) + \nabla L(\theta) \cdot \Delta$。$L$ 可微时，误差比步子缩得更快：$\Delta \to 0$，误差除以 $\lVert \Delta \rVert$ 也趋于 0。
 
 </Term>
 <Term name="梯度下降">

@@ -69,6 +69,8 @@
   & .pl .gap { stroke: var(--vp-c-text-1); stroke-width: 5; }
   & .pl .dot { fill: var(--vp-c-text-1); }
   & .pl .dim2 { opacity: 0.45; }
+  & .pl .void { fill: var(--dim); opacity: 0.14; }
+  & .pl .said { fill: var(--az-marker); }
   & .pair { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
   & .compass { border-radius: 10px; background: #101218; }
   & .compass text { fill: #8C92A3; }
