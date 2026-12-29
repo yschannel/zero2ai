@@ -54,29 +54,8 @@ export const roadmap = [
           { tag: '3.7', title: '动手写梯度', sub: '五个函数，当场运行', pic: 'code', status: 'done', link: '/03-7-practice' }
         ]
       },
-      {
-        tag: '第 4 章', title: '最大似然', status: 'done', link: '/04-mle',
-        children: [
-          { tag: '4.1', title: '似然', sub: '固定数据，让参数变', pic: 'coin', status: 'done', link: '/04-1-likelihood' },
-          { tag: '4.2', title: '最大似然估计', sub: '取对数，找最高点', pic: 'peak', status: 'done', link: '/04-2-mle' },
-          { tag: '4.3', title: '高斯分布', sub: '两个数，定一条曲线', pic: 'bell', status: 'done', link: '/04-3-gaussian' },
-          { tag: '4.4', title: '损失函数的来历', sub: '从似然推出两种损失', pic: 'origin', status: 'done', link: '/04-4-origin' },
-          { tag: '4.5', title: '先验', sub: '把先验也算进去', pic: 'tug', status: 'done', link: '/04-5-prior' },
-          { tag: '4.6', title: '动手写似然', sub: '四个函数，当场运行', pic: 'code', status: 'done', link: '/04-6-practice' }
-        ]
-      },
-      {
-        tag: '第 5 章', title: '从零训练', status: 'done', link: '/05-regression',
-        children: [
-          { tag: '5.1', title: '偏置', sub: '让直线能上下挪', pic: 'shift', status: 'done', link: '/05-1-bias' },
-          { tag: '5.2', title: '正规方程', sub: '解一个方程，一步到底', pic: 'bowl', status: 'done', link: '/05-2-normal-equation' },
-          { tag: '5.3', title: '梯度下降', sub: '步子多大才合适', pic: 'hops', status: 'done', link: '/05-3-descent' },
-          { tag: '5.4', title: '特征缩放', sub: '尺度一致，训练才快', pic: 'scale', status: 'done', link: '/05-4-scaling' },
-          { tag: '5.5', title: '决策边界', sub: '用一条线分开两类', pic: 'split', status: 'done', link: '/05-5-boundary' },
-          { tag: '5.6', title: '训练一个认香蕉的模型', sub: '从全 0 练到认得香蕉', pic: 'grown', status: 'done', link: '/05-6-train' },
-          { tag: '5.7', title: '动手写训练', sub: '四个函数，当场运行', pic: 'code', status: 'done', link: '/05-7-practice' }
-        ]
-      }
+      { tag: '第 4 章', title: '最大似然就是交叉熵', status: 'todo', link: '/04-mle' },
+      { tag: '第 5 章', title: '从零训练线性回归和逻辑回归', status: 'todo', link: '/05-regression' }
     ]
   },
   {

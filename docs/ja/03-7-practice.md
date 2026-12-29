@@ -9,9 +9,7 @@ goals:
 prev:
   text: 3.6 勾配チェック
   link: /ja/03-6-check
-next:
-  text: 第4章 最尤推定
-  link: /ja/04-mle
+next: false
 ---
 
 <p class="az-kicker">3.7</p>

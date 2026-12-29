@@ -10,20 +10,9 @@ import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, g
 import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, cross, crossSlope, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
 import { E as SMALL_E, ERR, G, PICS, SMALL_W, X as X4, scoresOf, SCORES, SEEN, TRUTH, compare, lossOfScores, mixed, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
-import { TABLE, chance } from '../likelihood/math.js';
-import { logL, logsum, product } from '../mle/math.js';
-import { BEST as BELL, BUILD, DATA, area, logLike, sampler } from '../gauss/math.js';
-import { BESTK, CE, LIKELY, mse as mseK, nll } from '../origin/math.js';
-import { peak } from '../prior/math.js';
-import { BEST, FLOOR, NOBIAS, grad, mse } from '../linreg/math.js';
-import { RIDGE, twin } from '../normal/math.js';
-import { LIMIT, STEEP, factor, ring, run } from '../descent/math.js';
-import { JIN, METER, setting, standardize, std } from '../scale/math.js';
-import { POINTS, accuracy, loss, prob, run as fitLine } from '../logistic/math.js';
-import { RATE, TEST, blankModel, gradOf, lossOf, score, stepDown, trainSet } from '../train/math.js';
 import { CELLS, KNOWN, clamp, fix, mean, norm, sigmoid } from './math.js';
 
-const r3 = ref.ch3, r45 = ref.ch45;
+const r3 = ref.ch3;
 const near = (a, b, n = 9) => { const [x, y] = [a, b].map((v) => [v].flat(Infinity)); expect(x.length).toBe(y.length); x.forEach((v, i) => expect(v).toBeCloseTo(y[i], n)); };
 
 it('Python 用的 6 张新图，就是页面上那 6 张', () => expect(NEW6).toEqual(new6));
@@ -115,38 +104,6 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     let now = 0; const r = compare(() => now++, 1); expect(r.gap).toBeLessThan(1e-6);
   });
   it('3.6：五份作业的相对误差', () => { for (const { bug, rel } of CASES) if (rel !== null) expect(rel).toBeCloseTo(r3.check[bug], 6); expect(r3.check.ok).toBeLessThan(1e-9); near([byScale(COUNT), byScale(0.5), byScale(-1)], [5 / 7, 1 / 3, 1]); expect(norm(RIGHT)).toBeCloseTo(r3.norm, 9); });
-});
-
-describe('第 4 章', () => {
-  it('4.1：表；横着加是 1，竖着不是', () => { near(TABLE, r45.table); TABLE.forEach((row) => expect(row.reduce((a, b) => a + b)).toBeCloseTo(1, 12)); expect(chance([1, 1, 0], 0.5)).toBe(0.125); });
-  it('4.2：0.5 乘 1075 次就没了，相加没事', () => { expect([product(1074) > 0, product(1075)]).toEqual([true, 0]); expect(logsum(1200)).toBeCloseTo(-831.78, 2); expect(r45.zero).toBe('nan'); expect(logL(0.7, 7, 10)).toBeGreaterThan(logL(0.71, 7, 10)); expect(0.5 ** 5).toBeCloseTo(0.03, 2); });
-  it('4.3：最好的钟；第三步以前面积不是 1，第四步是', () => { near([BELL.mu, BELL.v, logLike(DATA, BELL.mu, BELL.s), logLike(DATA, 22, 0.9)], [r45.gauss.mu, r45.gauss.var, r45.gauss.best, r45.gauss.off]); expect(area((x) => BUILD[3](x, 1, 0.7))).toBeCloseTo(1, 6); expect(area(BUILD[0])).toBeCloseTo(Math.sqrt(Math.PI), 6); });
-  it('4.3：除以 n 平均偏小 4/5', () => { const draw = sampler(7), v = mean(Array.from({ length: 20000 }, () => draw().v)); expect(v).toBeCloseTo(3.2, 1); near([r45.gauss.bias, r45.gauss.fair], [3.2, 4], 1); });
-  it('4.4：六步走到的就是 2.7 的交叉熵；两条曲线同时到底', () => { expect(CE).toBeCloseTo(ref.entropy.models[1].mean, 12); expect(-Math.log(LIKELY) / 6).toBeCloseTo(CE, 12); for (const d of [-0.05, 0.05]) { expect(mseK(BESTK + d)).toBeGreaterThan(mseK(BESTK)); expect(nll(BESTK + d)).toBeGreaterThan(nll(BESTK)); } });
-  it('4.5：5 正 5 反加 3 次正面', () => expect(peak(3, 0, 5)).toBeCloseTo(8 / 13, 12));
-});
-
-describe('第 5 章', () => {
-  const L = r45.linreg;
-  it('5.1、5.2：最好的线、没有 b 的线、梯度、碗底', () => { near([BEST, FLOOR, NOBIAS, mse(NOBIAS, 0), grad(1.5, 10)], [L.best, L.floor, L.nobias, L.nobiasMse, L.grad]); near(grad(...BEST), [0, 0]); near([0, 2, 5].map((u) => twin(u, (RIDGE - u) * 2)), Array(3).fill(twin(RIDGE, 0))); });
-  it('5.3：陡度、上限、四个学习率走 100 步', () => {
-    near(STEEP.map((d) => d.size), L.steep); expect(LIMIT).toBeCloseTo(0.101, 3);
-    for (const [lr, end] of Object.entries(L.runs)) expect(mse(...run(Number(lr), 100).at(-1)) / end).toBeCloseTo(1, 6);
-    expect([5, 5].map((n, i) => Number(mse(...run([0.093, 0.05][i], n).at(-1)).toFixed(1)))).toEqual([40.4, 4.9]);
-    near([0.01, 0.5, 0.9, 1.1].map(factor), [0.98, 0, -0.8, -1.2]);
-    ring(STEEP, BEST, 5).forEach(([w, b]) => expect(mse(w, b) - FLOOR).toBeCloseTo(5, 9));
-  });
-  it('5.4：标准化；换单位以后要走多少步', () => {
-    for (const a of [JIN, METER]) near([mean(standardize(a)), std(standardize(a))], [0, 1]);
-    for (const k of [1, 2, 5, 10]) expect(Math.abs(setting(k, 0).steps - r45.scale[k])).toBeLessThanOrEqual(1);
-    expect([r45.scale[1], r45.scale.tidy, Math.round(r45.scale[1000] / 1e4)]).toEqual([21, 21, 242]);
-  });
-  it('5.5：训练 600 步', () => { const w = fitLine(600); near([w, loss(w, POINTS), accuracy(w, POINTS)], [r45.logistic.w, r45.logistic.loss, r45.logistic.accuracy]); expect(prob([1, 2, -3], [2, 1])).toBeCloseTo(0.731, 3); });
-  it('5.6：6 张会背答案，240 张才学得会', () => {
-    const ends = [6, 240].map((n) => { const d = trainSet(n), m = blankModel(); expect(lossOf(m, d.X, d.y)).toBeCloseTo(Math.log(3), 12); for (let i = 0; i < 300; i++) stepDown(m, gradOf(m, d.X, d.y), RATE); return [score(m, d), score(m, TEST)]; });
-    expect([ends[0][0], ends[1][0]]).toEqual([1, 1]);
-    expect(ends[0][1]).toBeLessThan(0.5); expect(ends[1][1]).toBeGreaterThan(0.95);
-  }, 30000);
 });
 
 it('小工具', () => { expect([clamp(5, 0, 3), fix(-0.001), fix(-1.5, 1)]).toEqual([3, '0.00', '−1.5']); expect(readFileSync(new URL('./dom.js', import.meta.url), 'utf8')).toContain('surface'); });

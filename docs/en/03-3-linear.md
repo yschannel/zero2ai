@@ -170,7 +170,7 @@ A quick quiz:
 <Def>
 <Term name="Linear regression">
 
-Predicts a number with $\hat y = Xw$, usually with the mean squared error as the loss. The constant term (the bias) is added in [5.1](/en/05-1-bias).
+Predicts a number with $\hat y = Xw$, usually with the mean squared error as the loss. The constant term (the bias) is added in Chapter 5.
 
 </Term>
 <Term name="Mean squared error">

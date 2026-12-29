@@ -186,12 +186,12 @@ $$d = \lVert -\,\text{lr}\,\nabla L \rVert = \text{lr}\,\lVert \nabla L \rVert$$
 
 <Demo name="gradient/descent">
 
-- $\theta_{\text{新}}$ 着いた場所
+- $\theta_{\text{新}}$ 着く先
 - $=$
-- $\theta$ 今の場所
+- $\theta$ 今
 - $-$ 逆向き
-- $\text{lr}$ 何倍とるか
-- $\nabla L$ 上りの矢印
+- $\text{lr}$ 倍率
+- $\nabla L$ 上り
 
 </Demo>
 
