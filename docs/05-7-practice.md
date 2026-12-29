@@ -1,6 +1,6 @@
 ---
 title: 动手写训练
-description: 五个函数，拼成一套自己的训练工具。
+description: 四个函数，拼成一套自己的训练工具。
 pageClass: az-chapter
 aside: false
 goals:
@@ -16,13 +16,13 @@ next: false
 
 # 动手写训练
 
-五个函数，写完就能从头训练线性回归和逻辑回归。
+四个函数，加上 [3.7](/03-7-practice) 写过的 `mse_grad`，就能从头训练线性回归。
 
 <Demo name="practice/training" />
 
 第一次运行要等一会儿，得先把 Python 请到你的浏览器里（十几 MB，用流量的话留意一下）。
 
-五个都过了，这样拼起来：
+四个都过了，这样拼起来：
 
 ```python
 Xb = add_bias(standardize(X))      # 先标准化，再添 1

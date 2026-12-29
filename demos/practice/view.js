@@ -17,9 +17,9 @@ const code = (v) => esc(v?.py ?? JSON.stringify(v).replaceAll(',', ', '));
 const SETS = {
   basic: { tasks: TASKS, key: 'zero2ai:practice', digits: 1, keys: ['(', ')', '[', ']', ':', ',', '.', '=', '>', '%', '-', 'axis='], copy: () => tr`复制我写的六个函数`, all: () => tr`六个都是你自己写出来的！` },
   loss: { tasks: TASKS2, key: 'zero2ai:practice2', digits: 3, keys: ['(', ')', '=', ',', '.', ':', '-', '*', '/', '_', 'np.', 'axis='], copy: () => tr`复制我写的四个函数`, all: () => tr`四个都是你自己写出来的！` },
-  gradient: { tasks: TASKS3, key: 'zero2ai:practice3', digits: 3, keys: ['(', ')', '[', ']', '=', '.', '-', '+', '*', '/', '@', '.T', 'np.'], copy: () => tr`复制我写的三个函数`, all: () => tr`三个都是你自己写出来的！` },
+  gradient: { tasks: TASKS3, key: 'zero2ai:practice3', digits: 3, keys: ['(', ')', '[', ']', '=', '.', '-', '+', '*', '/', '@', '.T', 'np.'], copy: () => tr`复制我写的五个函数`, all: () => tr`五个都是你自己写出来的！` },
   likelihood: { tasks: TASKS4, key: 'zero2ai:practice4', digits: 3, keys: ['(', ')', '[', ']', '=', ',', '.', '-', '+', '*', '/', 'np.'], copy: () => tr`复制我写的四个函数`, all: () => tr`四个都是你自己写出来的！` },
-  training: { tasks: TASKS5, key: 'zero2ai:practice5', digits: 3, keys: ['(', ')', '=', ',', '.', '-', '*', '/', '@', '.T', 'np.', 'axis='], copy: () => tr`复制我写的五个函数`, all: () => tr`五个都是你自己写出来的！` }
+  training: { tasks: TASKS5, key: 'zero2ai:practice5', digits: 3, keys: ['(', ')', '=', ',', '.', '-', '*', '/', '@', '.T', 'np.', 'axis='], copy: () => tr`复制我写的四个函数`, all: () => tr`四个都是你自己写出来的！` }
 };
 const LIMIT = 8000; // 一次最多跑 8 秒
 

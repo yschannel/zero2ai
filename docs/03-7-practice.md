@@ -1,10 +1,10 @@
 ---
 title: 动手写梯度
-description: 三个函数：笨办法、公式，和当裁判的相对误差。
+description: 五个函数：逐个量、三条公式，和核对用的相对误差。
 pageClass: az-chapter
 aside: false
 goals:
-  - "不看前面的代码，写出 numerical_grad 和交叉熵的梯度"
+  - "不看前面的代码，写出 numerical_grad 和三种回归的梯度"
   - "用相对误差检查自己写的梯度"
 prev:
   text: 3.6 梯度检验
@@ -18,7 +18,7 @@ next:
 
 # 动手写梯度
 
-三个函数，写完就是一套能检查自己的梯度工具。动手之前，还是先想：<mark>每一步算完，shape 是什么？</mark>
+五个函数：一个逐个量，三个用公式，一个用来核对。动手之前先想：<mark>每一步算完，shape 是什么？</mark>
 
 第一个函数有点特别，它的参数 `f` 也是一个函数。在里面写 `f(w)`，就是请它算一次损失。
 
@@ -32,19 +32,21 @@ next:
 
 </Issui>
 
-三个都过了，可以这样把它们接起来，检查自己推的公式：
+## 核对自己的公式
+
+五个都过了，就可以拿逐个量的去核对公式：
 
 ```python
-def loss_of(w):                      # w 是拉平的 W，(1584,)
-    P = softmax_rows(X @ w.reshape(3, 528).T + b)
-    return cross_entropy(P, Y)
+def loss(w):                     # X、y 定死，只剩 w
+    return ((X @ w - y) ** 2).mean()
 
-P = softmax_rows(X @ W.T + b)
-mine = weight_grad(P, Y, X).reshape(-1)
-slow = numerical_grad(loss_of, W.reshape(-1))
-rel_error(mine, slow)                # 应该小于 1e-7
+mine = mse_grad(w, X, y)
+slow = numerical_grad(loss, w)
+rel_error(mine, slow)            # 应该小于 1e-7
 ```
+
+换成逻辑回归，只要把损失和梯度一起换掉。
 
 <Learned />
 
-第 3 章到这里就讲完了。不过有件事一直没说：第 2 章挑损失的时候，“取对数、加负号”是凑出来的，正好满足三个要求。真的只是凑巧吗？
+第 3 章到这里就讲完了。不过有件事一直没说：线性回归用平方，分类用交叉熵。交叉熵是为了约掉 σ′ 才选的，真的只是凑巧吗？

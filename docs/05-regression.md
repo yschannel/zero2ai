@@ -7,8 +7,8 @@ prev:
   text: 4.6 动手写似然
   link: /04-6-practice
 next:
-  text: 5.1 线性回归
-  link: /05-1-linear-regression
+  text: 5.1 偏置
+  link: /05-1-bias
 ---
 
 <Say who="hitomi" name="Hitomi" text="最后一章。该看清的都看清了，现在由你来训练它。" />

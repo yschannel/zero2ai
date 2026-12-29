@@ -11,8 +11,8 @@ prev:
   text: 5.3 梯度下降
   link: /05-3-descent
 next:
-  text: 5.5 逻辑回归
-  link: /05-5-logistic
+  text: 5.5 决策边界
+  link: /05-5-boundary
 ---
 
 <p class="az-kicker">5.4</p>

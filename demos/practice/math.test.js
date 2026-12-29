@@ -156,6 +156,9 @@ describe('3.7、4.6、5.7', () => {
     ['standardize', 'return (X - X.mean(axis=1, keepdims=True)) / X.std(axis=1, keepdims=True)', ''],
     ['mse_grad', 'return X.T @ (X @ w - y) / len(X)', '掉下来一个 2'],
     ['mse_grad', 'return 2 * X.T @ (X @ w - y)', '忘了除以 n'],
+    ['logistic_grad', 'p = 1 / (1 + np.exp(-(X @ w)))\n    return 2 / len(X) * X.T @ (p - y)', '不用乘 2'],
+    ['logistic_grad', 'p = 1 / (1 + np.exp(-(X @ w)))\n    return X.T @ (y - p) / len(X)', '正负全反了'],
+    ['logistic_grad', 'return X.T @ (X @ w - y) / len(X)', ''],
     ['gradient_descent', 'w = w0\n    for i in range(steps):\n        w -= lr * grad(w)\n    return w', '也被改了'],
     ['predict', 'return (X @ w > 0).astype(int)', '']
   ])('写错的 %s：%s', (name, body, part) => { const got = more(name, body); expect([got.ok, got.say.length > 0]).toEqual([false, true]); expect(got.say).toContain(part); });

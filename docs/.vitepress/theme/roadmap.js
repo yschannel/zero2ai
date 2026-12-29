@@ -47,11 +47,11 @@ export const roadmap = [
         children: [
           { tag: '3.1', title: '梯度', sub: '损失增长最快的方向', pic: 'slope', status: 'done', link: '/03-1-gradient' },
           { tag: '3.2', title: '数值梯度', sub: '用差分逼近导数', pic: 'nudge', status: 'done', link: '/03-2-numeric' },
-          { tag: '3.3', title: '链式法则', sub: '逐层相乘，传回参数', pic: 'chain', status: 'done', link: '/03-3-chain' },
-          { tag: '3.4', title: '交叉熵和平方误差', sub: '同样的错，梯度不同', pic: 'flat', status: 'done', link: '/03-4-saturate' },
-          { tag: '3.5', title: '梯度的矩阵形式', sub: '误差乘输入，一步算完', pic: 'mix', status: 'done', link: '/03-5-matrix' },
+          { tag: '3.3', title: '线性回归', sub: '误差乘特征，加起来', pic: 'fit', status: 'done', link: '/03-3-linear' },
+          { tag: '3.4', title: '逻辑回归', sub: '预测概率，梯度不变样', pic: 'flat', status: 'done', link: '/03-4-logistic' },
+          { tag: '3.5', title: 'softmax 回归', sub: '从两个答案到多个', pic: 'mix', status: 'done', link: '/03-5-softmax' },
           { tag: '3.6', title: '梯度检验', sub: '用数值梯度验证公式', pic: 'check', status: 'done', link: '/03-6-check' },
-          { tag: '3.7', title: '动手写梯度', sub: '三个函数，当场运行', pic: 'code', status: 'done', link: '/03-7-practice' }
+          { tag: '3.7', title: '动手写梯度', sub: '五个函数，当场运行', pic: 'code', status: 'done', link: '/03-7-practice' }
         ]
       },
       {
@@ -68,13 +68,13 @@ export const roadmap = [
       {
         tag: '第 5 章', title: '从零训练', status: 'done', link: '/05-regression',
         children: [
-          { tag: '5.1', title: '线性回归', sub: '让误差的平方和最小', pic: 'fit', status: 'done', link: '/05-1-linear-regression' },
+          { tag: '5.1', title: '偏置', sub: '让直线能上下挪', pic: 'shift', status: 'done', link: '/05-1-bias' },
           { tag: '5.2', title: '正规方程', sub: '解一个方程，一步到底', pic: 'bowl', status: 'done', link: '/05-2-normal-equation' },
           { tag: '5.3', title: '梯度下降', sub: '步子多大才合适', pic: 'hops', status: 'done', link: '/05-3-descent' },
           { tag: '5.4', title: '特征缩放', sub: '尺度一致，训练才快', pic: 'scale', status: 'done', link: '/05-4-scaling' },
-          { tag: '5.5', title: '逻辑回归', sub: '用一条线分开两类', pic: 'split', status: 'done', link: '/05-5-logistic' },
+          { tag: '5.5', title: '决策边界', sub: '用一条线分开两类', pic: 'split', status: 'done', link: '/05-5-boundary' },
           { tag: '5.6', title: '训练一个认香蕉的模型', sub: '从全 0 练到认得香蕉', pic: 'grown', status: 'done', link: '/05-6-train' },
-          { tag: '5.7', title: '动手写训练', sub: '五个函数，当场运行', pic: 'code', status: 'done', link: '/05-7-practice' }
+          { tag: '5.7', title: '动手写训练', sub: '四个函数，当场运行', pic: 'code', status: 'done', link: '/05-7-practice' }
         ]
       }
     ]

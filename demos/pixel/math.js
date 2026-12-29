@@ -59,7 +59,6 @@ const PURPLE = '#9682FF';
 const SMALL_PICS = {
   slope: () => dash('M0.8 1.5C3 9.5 5.5 9.8 9.2 5.5', 5) + dash('M0.9 2.2L4 8.2', 9) + ball(2.2, 4.8),
   nudge: () => dash('M0.8 9C4 8.6 7 6 9 1', 4) + dash('M2.4 9.2L8.8 2.6', 9) + ball(4, 7.6, 0.8) + ball(8, 3.4, 0.8),
-  chain: () => [1.9, 5, 8.1].map((x, i) => `<circle cx="${x}" cy="5" r="1.7" fill="none" stroke="${C(4 + i * 2.5)}" stroke-width="0.8"/>`).join(''),
   flat: () => dash('M0.6 2.2H4C6 2.2 6.4 8.6 9.4 8.6', 5) + ball(1.8, 1.3),
   mix: () => [[2, 1.6, 9], [5, 1.6, 5], [8, 1.6, 3]].map(([x, y, n]) => `<rect x="${x - 1.2}" y="${y - 1}" width="2.4" height="2.4" rx="0.3" fill="${C(n)}"/>${dash(`M${x} 3.6L5 5.6`, 4, 0.35)}`).join('') + `<rect x="3.2" y="5.8" width="3.6" height="3.6" rx="0.4" fill="${C(8)}"/>`,
   check: () => `<circle cx="4.2" cy="4.2" r="2.9" fill="none" stroke="${C(6)}" stroke-width="0.8"/>` + dash('M6.5 6.5L9.2 9.2', 6, 1) + dash('M2.9 4.3L3.9 5.3L5.6 3.1', 9, 0.6),
@@ -69,6 +68,7 @@ const SMALL_PICS = {
   origin: () => ball(2, 2.4, 1.1, 6) + ball(2, 7.6, 1.1, 6) + dash('M3.4 2.8L6.6 4.6M3.4 7.2L6.6 5.4', 4) + ball(7.9, 5, 1.4),
   tug: () => dash('M0.6 9C3 9 3 3 4 3S5.4 9 7 9', 4) + dash('M3.6 9C6 9 7 1.6 9.4 1.2', 5) + dash('M5.6 9.4V2', 9, 0.6, 'stroke-dasharray="1 1"'),
   fit: () => dash('M0.8 8.6L9.2 2', 9) + [[2, 6.2], [3.6, 7.6], [5.6, 3.6], [7.6, 4.8]].map(([x, y]) => ball(x, y, 0.65, 6)).join(''),
+  shift: () => dash('M0.8 9.2L9.2 5', 4) + dash('M0.8 5.6L9.2 1.4', 9) + dash('M5 6.4V4.4M4.1 5.2L5 4.2L5.9 5.2', 6, 0.5),
   bowl: () => dash('M0.8 1.4C2 11.4 8 11.4 9.2 1.4', 5) + `<ellipse cx="5" cy="1.5" rx="4.2" ry="0.9" fill="none" stroke="${C(4)}" stroke-width="0.4"/>` + ball(5, 8.1),
   hops: () => dash('M0.8 1.4C2 11.4 8 11.4 9.2 1.4', 4) + dash('M1.4 3.4L8.2 4.8L2.8 6.6L6.6 8', 9, 0.5) + ball(6.6, 8, 0.7),
   scale: () => `<ellipse cx="5" cy="2.6" rx="4.4" ry="1" fill="none" stroke="${C(5)}" stroke-width="0.5"/><circle cx="5" cy="7" r="2.3" fill="none" stroke="${C(9)}" stroke-width="0.6"/>`,

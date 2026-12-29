@@ -59,11 +59,12 @@ function closer(task, i, t) {
   if (task.name === 'numerical_grad' && i === 1 && sized) return tr`第一格对了，后面差了一点点。算完一格，w[i] 改回去了吗？`;
   if (nan && task.name === 'rel_error') return tr`0 ÷ 0 成了 nan。分母太小时，换成一个很小的数。`;
   if (nan && task.name === 'nll') return tr`算出了 nan。p 正好是 0 或 1，取对数之前要先夹住，两头都要。`;
-  if (['weight_grad', 'mse_grad'].includes(task.name)) {
+  if (['weight_grad', 'mse_grad', 'logistic_grad'].includes(task.name)) {
     if (String(t.shape) === String([...want.shape].reverse()) && want.shape.length > 1) return tr`数可能是对的，可是躺倒了。一层应该是一个答案。`;
     if (times(-1)) return tr`大小都对，正负全反了。误差是预测减答案。`;
-    if (times(task.tests[i].inputs[task.name === 'mse_grad' ? 1 : 2].length)) return tr`每一格都大了同样的倍数，正好是份数。忘了除以 n。`;
-    if (times(0.5)) return tr`每一格都正好是一半。平方求导会掉下来一个 2。`;
+    if (times(task.tests[i].inputs[task.name === 'weight_grad' ? 2 : 1].length)) return tr`每一格都大了同样的倍数，正好是份数。忘了除以 n。`;
+    if (task.name === 'mse_grad' && times(0.5)) return tr`每一格都正好是一半。平方求导会掉下来一个 2。`;
+    if (task.name === 'logistic_grad' && times(2)) return tr`每一格都大了一倍。这里没有平方，不用乘 2。`;
   }
   if (task.name === 'gaussian_mle' && sized && Math.abs(a[0] - b[0]) < 1e-6) return tr`μ 对了，σ² 不对。除以的是 n，而且不要开方。`;
   if (task.name === 'standardize' && nan) return tr`算出了 nan。看看是不是沿错了方向，有一层正好全一样。`;

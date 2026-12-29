@@ -2,17 +2,13 @@
 import { setup } from '../shelf/dom.js';
 import { CELLS, axes, fix } from '../plot/math.js';
 import { biggest, canvasPic, choose, guess, paint, range, still, ticker } from '../plot/dom.js';
+import { dot, on, seg, signed, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
 import { G0, NAMES } from '../gradient/math.js';
 import { AT, EXACT, PARAMS, PICK, TRUE, cube, measure, moved, partsOf, rightDigits, same, slopes, tangent } from './math.js';
 import { tr } from '../i18n/index.js';
 
-const on = (lit, ...names) => (lit && !names.includes(lit) ? ' off' : '');
 const at = (v, x, f = cube) => [v.X(x), v.Y(f(x))];
-const seg = (cls, [x1, y1], [x2, y2]) => `<path class="${cls}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
-const word = (cls, x, y, anchor, text) => `<text class="lab ${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${text}</text>`;
-const dot = (cls, [x, y], r = 4.5) => `<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
-const signed = (x, n = 2) => (x > 0 ? '+' : '') + fix(x, n);
 /** 过 (x0, y0)、斜率 k 的直线，画在 a 到 b 之间 */
 const ruled = (v, cls, x0, k, a, b) => seg(cls, at(v, a, (x) => cube(x0) + k * (x - x0)), at(v, b, (x) => cube(x0) + k * (x - x0)));
 /** 两条都经过 w 的直线，中间夹着的那一片就是误差 */

@@ -8,8 +8,8 @@ goals:
   - "从两条损失曲线，看出模型是学会了还是背下来了"
   - "说清测试集是干什么用的"
 prev:
-  text: 5.5 逻辑回归
-  link: /05-5-logistic
+  text: 5.5 决策边界
+  link: /05-5-boundary
 next:
   text: 5.7 动手写训练
   link: /05-7-practice

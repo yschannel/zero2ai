@@ -6,9 +6,9 @@ import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
 import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
-import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
-import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
-import { G, REAL } from '../blame/math.js';
+import { BEST as PRICE, ONE, X as ORDERS, Y as PAID, errors as residuals, grad as slopeOfPrice, loss as priceLoss, one, paths } from '../residual/math.js';
+import { MARKS, RIPE, WAYS, run as roll, slopeOfSigmoid, squashed, straight } from '../saturate/math.js';
+import { G, REAL, SCORES, SEEN, TRUTH, compare, lossOfScores, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
 import { logL, logsum, product } from '../mle/math.js';
@@ -78,20 +78,27 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     // 一格一格量出来的，就是 3.1 的梯度
     expect(PARAMS).toBe(1587); for (const i of [0, 300, 700, 1200, 1583]) expect(measure(i)).toBeCloseTo(G0.W[Math.floor(i / CELLS)][i % CELLS], 6); expect(measure(1585)).toBeCloseTo(G0.b[1], 6);
   });
-  it('3.3：四根指针，和三段倍数的乘积', () => {
-    near([NOW.o, NOW.p, NOW.L, RATES], [r3.pipe.o, r3.pipe.p, r3.pipe.L, r3.pipe.rates]);
-    expect((forward(0.1 + 1e-6).L - forward(0.1 - 1e-6).L) / 2e-6).toBeCloseTo(TOTAL, 6);
-    near([TOTAL, RATES[1], RATES[2], X].map((v) => Number(v.toFixed(3))), [-4.352, 0.199, -3.641, 6]);
-    SCORES.forEach((_, j) => { const at = (e) => lossOfScores(SCORES.map((v, k) => v + (k === j ? e : 0)), 0); expect((at(1e-6) - at(-1e-6)) / 2e-6).toBeCloseTo(push(SCORES, 0)[j], 6); });
+  it('3.3：误差、损失、梯度，和一条条路加起来；最好的两个权重', () => {
+    for (const { w, r, loss: L, grad: g } of r3.residual) { near([residuals(w), priceLoss(w), slopeOfPrice(w)], [r, L, g]); near(slopeOfPrice(w), [0, 1].map((j) => paths(w, j).reduce((a, b) => a + b, 0))); }
+    near(PRICE, r3.best); expect(priceLoss(PRICE)).toBeCloseTo(0, 12);
+    near(slopeOfPrice([2, 1]), [8, 1]); near(slopeOfPrice([1, 1]), [-2, -4]); // 图里的数，和 week3 手算的数
+    expect([ORDERS[1][0], PAID[1]]).toEqual([ONE.x, ONE.y]);
+    for (const w of [0, 0.7, 2, 3]) { expect((one(w + 1e-6).L - one(w - 1e-6).L) / 2e-6).toBeCloseTo(one(w).dLdw, 5); expect(one(w).dLdw).toBeCloseTo(one(w).dLdr * one(w).drdw, 12); }
   });
-  it('3.4：表格里的数；从 −6 出发，交叉熵走得到，平方误差走不动', () => {
+  it('3.4：表格里的数；两段相乘；从 −6 出发，交叉熵走得到，平方误差走不动；压过的线不出界，中间坡度不变', () => {
     near([MARKS.map(sigmoid), MARKS.map(slopeOfSigmoid), MARKS.map(WAYS.mse.slope), MARKS.map(WAYS.ce.slope)], [r3.saturate.p, r3.saturate.ds, r3.saturate.mse, r3.saturate.ce]);
-    expect(roll('ce', -6, 400, 0.12)).toBeGreaterThan(1);
-    expect(roll('mse', -6, 400, 0.12)).toBeLessThan(-3);
+    for (const w of Object.values(WAYS)) for (const z of [-7, -2, 0, 3]) { expect(w.first(z) * slopeOfSigmoid(z)).toBeCloseTo(w.slope(z), 12); expect((w.loss(z + 1e-5) - w.loss(z - 1e-5)) / 2e-5).toBeCloseTo(w.slope(z), 7); }
+    expect(roll('ce', -6, 300, 0.12)).toBeGreaterThan(1);
+    expect(roll('mse', -6, 300, 0.12)).toBeLessThan(-3);
+    for (const w of [0.1, 0.3, 0.6]) { expect((squashed(w, 1e-5) - squashed(w, -1e-5)) / 2e-5).toBeCloseTo(w, 6); expect(squashed(w, 3.2)).toBeLessThan(1); expect(squashed(w, -3.2)).toBeGreaterThan(0); }
+    expect(straight(0.3, 3.2)).toBeGreaterThan(1); expect(RIPE.length).toBe(8);
   });
-  it('3.5：小表格；调音台的真实误差，混出来就是 3.1 的梯度', () => {
+  it('3.5：推得分的力，是概率减答案；小表格；混出来就是 3.1 的梯度；量的和算的对得上', () => {
+    SCORES.forEach((_, j) => { const at = (e) => lossOfScores(SCORES.map((v, k) => v + (k === j ? e : 0)), 0); expect((at(1e-6) - at(-1e-6)) / 2e-6).toBeCloseTo(push(SCORES, 0)[j], 6); });
+    expect(push(SCORES, 0).reduce((a, b) => a + b, 0)).toBeCloseTo(0, 12); expect(SEEN[3][TRUTH[3]]).toBeCloseTo(0.795, 3);
     near(G, r3.G);
     REAL[0].forEach((_, j) => near(Array.from({ length: CELLS }, (_, k) => KNOWN.reduce((s, x, i) => s + (x[k] * REAL[i][j]) / 3, 0)), [...G0.W[j]]));
+    let now = 0; const r = compare(() => now++, 1); expect(r.gap).toBeLessThan(1e-6);
   });
   it('3.6：五份作业的相对误差', () => { for (const { bug, rel } of CASES) if (rel !== null) expect(rel).toBeCloseTo(r3.check[bug], 6); expect(r3.check.ok).toBeLessThan(1e-9); near([byScale(COUNT), byScale(0.5), byScale(-1)], [5 / 7, 1 / 3, 1]); expect(norm(RIGHT)).toBeCloseTo(r3.norm, 9); });
 });

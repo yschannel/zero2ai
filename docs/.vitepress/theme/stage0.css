@@ -119,6 +119,35 @@
   & .diff .off { opacity: 0.1; }
   & .diff .lab { font-size: 13px; font-weight: 700; stroke: none; }
   & .diff .lab.real { fill: var(--az-marker); } & .diff .lab.bend { fill: var(--az-pink); } & .diff .lab.rest { fill: var(--az-orange); } & .diff .lab.all { fill: var(--az-green); } & .diff .lab.run { fill: var(--az-blue); }
+  /* 细线图（demos/plot/draw.js）：y 黄、g 绿、p 粉、b 蓝、o 橙、n 正文色 */
+  & .fine :is(.y, .g, .p, .b, .o, .n) { stroke-width: 1.8; }
+  & .fine .y { stroke: var(--az-marker); } & .fine .g { stroke: var(--az-green); } & .fine .p { stroke: var(--az-pink); } & .fine .b { stroke: var(--az-blue); } & .fine .o { stroke: var(--az-orange); } & .fine .n { stroke: var(--vp-c-text-1); }
+  & .fine .bar { stroke-width: 5; }
+  & .fine .bar3 { stroke-width: 3; }
+  & .fine .ring { fill: none; stroke: var(--az-marker); stroke-width: 2; } & .fine .fb { fill: var(--az-blue); }
+  & .fine .void { fill: var(--dim); opacity: 0.12; } & .fine .fv { fill: #8C78F0; }
+  & .fine .dash { stroke-dasharray: 5 4; }
+  & .fine .faint { stroke: var(--dim); stroke-width: 1; opacity: 0.35; }
+  & .fine .curve { stroke: var(--vp-c-text-1); stroke-width: 1.6; opacity: 0.6; }
+  & .fine .guide { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.5; }
+  & .fine .off { opacity: 0.1; }
+  & .fine .lab { font-size: 13px; font-weight: 700; stroke: none; }
+  & .fine .lab.y { fill: var(--az-marker); } & .fine .lab.g { fill: var(--az-green); } & .fine .lab.p { fill: var(--az-pink); } & .fine .lab.b { fill: var(--az-blue); } & .fine .lab.o { fill: var(--az-orange); } & .fine .lab.n { fill: var(--vp-c-text-1); }
+  & .fine .big { font-size: 13px; font-family: var(--vp-font-family-base); }
+  & .fine .fn { fill: var(--vp-c-text-1); } & .fine .fg { fill: var(--az-green); } & .fine .fp { fill: var(--az-pink); } & .fine .fy { fill: var(--az-marker); }
+  & .fine .node { fill: var(--az-card); stroke: var(--line); stroke-width: 1.4; } & .fine .node.pickd { stroke: var(--az-blue); stroke-width: 2; }
+  & .fine .nd { font-size: 13px; fill: var(--vp-c-text-1); }
+  & .grids .cl { transition: transform 0.6s ease-in-out, opacity 0.2s; }
+  & .grids .cl rect { fill: var(--cell); stroke-width: 1.4; } & .grids .cl text { font-size: 15px; font-weight: 700; fill: var(--vp-c-text-1); }
+  & .grids .cb rect { stroke: var(--az-blue); } & .grids .co rect { stroke: var(--az-orange); } & .grids .cp rect { stroke: var(--az-pink); } & .grids .cg rect { stroke: var(--az-green); }
+  & .grids .cg { cursor: pointer; } & .grids .dimmed { opacity: 0.35; }
+  & .grids .frame { fill: none; stroke-width: 1.8; stroke-dasharray: 4 4; transition: all 0.6s ease-in-out; }
+  & .grids .frame.bl { stroke: var(--az-blue); } & .grids .frame.or { stroke: var(--az-orange); } & .grids .frame.pk { stroke: var(--az-pink); }
+  & .grids .op { font-size: 18px; }
+  & .grids[data-small] .cl text { font-size: 12px; }
+  & .ask.tight { font-size: clamp(13px, 3.5vw, 16px); }
+  & .glance { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; align-items: center; } & .glance .bars > div { grid-template-columns: 2.4em minmax(0, 1fr) 2.6em; gap: 8px; } & .glance .bars i { height: 10px; }
+  & .ask i { font-style: normal; } & .ask .pk { color: var(--az-pink); } & .ask .bl { color: var(--az-blue); } & .ask .or { color: var(--az-orange); } & .ask .gn { color: var(--az-green); }
   & .cap { display: block; margin: 0 0 6px; font-size: 13px; color: var(--dim); }
   & .note + .cap { margin-top: 18px; }
   & .moves .level { stroke: var(--dim); stroke-width: 1; opacity: 0.4; }
@@ -162,34 +191,6 @@
   & .bar2 { height: 12px; border-radius: 4px; background: var(--cell); overflow: hidden; }
   & .bar2 i { display: block; height: 100%; background: var(--az-marker); }
 
-  /* 3.3 */
-  & .pipe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr) auto) minmax(0, 1fr); gap: 4px; align-items: center; }
-  & .gauge { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border: 2px solid var(--az-line); border-radius: 12px; text-align: center; }
-  & .gauge.glow, & .gear.glow b { border-color: var(--az-marker); }
-  & .gauge b { font-size: 14px; }
-  & .gauge svg { width: 80%; max-width: 90px; }
-  & .gauge .rim { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; }
-  & .gauge .hand { stroke: var(--az-marker); stroke-width: 3.5; stroke-linecap: round; transform-origin: 40px 42px; }
-  & .gauge code { font: 700 15px/1.3 var(--mono); color: var(--az-green); background: none; padding: 0; }
-  & .gauge em { font: 600 13px/1.3 var(--mono); color: var(--az-marker); } & .gauge em.none { color: var(--dim); opacity: 0.6; }
-  & .gear { display: grid; justify-items: center; font-size: 12px; color: var(--dim); }
-  & .gear b { padding: 3px 5px; border: 2px solid transparent; border-radius: 6px; background: var(--az-shape-bg); color: var(--on); font: 700 13px var(--mono); }
-  & .gear.glow b { background: var(--az-answer-bg); color: var(--az-answer-fg); }
-  & .gear small { max-width: 5.5em; text-align: center; line-height: 1.35; font-size: 12px; }
-  & .shoves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  & .shoves > div { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border: 2px solid var(--az-line); border-radius: 12px; }
-  & .shoves .aimed { border-color: var(--az-marker); }
-  & .shoves code { font: 600 clamp(12px, 3.3vw, 14px)/1.5 var(--mono); background: none; padding: 0; color: var(--dim); }
-  & .shoves .err { text-align: center; } & .shoves .err b { display: block; font-size: 15px; color: var(--on); }
-  & .tube { position: relative; width: 44px; height: 170px; border-radius: 8px; background: var(--cell); }
-  & .tube > svg { display: none; }
-  & .tube i { position: absolute; left: 0; right: 0; height: 5px; margin-bottom: -2px; border-radius: 3px; background: var(--az-marker); }
-  & .kick { position: absolute; left: 50%; width: 6px; margin-left: -3px; background: var(--on); }
-  & .kick.dn { transform: translateY(100%); }
-  & .kick::after { content: ''; position: absolute; left: -6px; border: 9px solid transparent; }
-  & .kick.up::after { bottom: 100%; border-bottom-color: var(--on); border-top: 0; }
-  & .kick.dn::after { top: 100%; border-top-color: var(--on); border-bottom: 0; }
-
   /* 3.4 */
   & .fall { display: flex; gap: 5px; align-items: end; }
   & .fall div { flex: 1; text-align: center; }
@@ -202,11 +203,7 @@
   & .mixer .sum b { margin-top: 8px; font-family: var(--vp-font-family-base); color: var(--dim); }
   & .mixer .eq { font: 700 24px var(--mono); color: var(--dim); }
   & .mixer .seek { margin: 0; }
-  & .tracer { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: start; }
-  & .tracer .src { margin-bottom: 6px; }
-  & .tracer .bk :is(span, button) { display: grid; place-items: center; width: 44px; height: 40px; border-radius: 4px; font: 700 15px/1 var(--mono); }
-  & .tracer .bk button { background: var(--cell); color: var(--az-green); }
-  & .tracer .bk .soft { opacity: 0.45; }
+  & .mixer[data-lit='err'] :is(canvas, .pic), & .mixer[data-lit='img'] :is(.seek, code, .sum), & .mixer[data-lit='sum'] > div:not(.sum) { opacity: 0.25; }
 
   /* 3.6 */
   & .lab { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 20px; align-items: center; max-width: 380px; }
@@ -266,11 +263,6 @@
     & .duo.even { grid-template-columns: minmax(0, 1fr); }
     & .duo { grid-template-columns: minmax(0, 1fr); }
     & .duo .aim { max-width: 220px; width: 100%; margin-inline: auto; }
-    & .pipe { grid-template-columns: minmax(0, 1fr); }
-    & .gauge { grid-template-columns: 5.5em 64px minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: 6px 12px; }
-    & .gauge b { text-align: left; }
-    & .gear { grid-template-columns: auto auto auto; gap: 8px; }
-    & .gear small { max-width: none; } & .gear span { transform: rotate(90deg); }
     & .six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     & .mixer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     & .mixer .eq { display: none; } & .mixer .sum { grid-column: 1 / -1; width: 62%; margin-inline: auto; }

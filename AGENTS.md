@@ -24,8 +24,8 @@ npm run docs:build   # 构建，结束前必须跑通
 - 连续变换的动画用 `demos/pairs/dom.js` 的 `film`：`math.js` 给出每个格子在每一步的位置，它负责播放、一步步走和拖进度条。2.3（`demos/matmul/`）也用它，`@` 统一画成“行在左下、列在右上、交叉处是结果”，紫色框一行，蓝色框一列。2.4（`demos/linear/`）也用它；参数（权重和偏置）画成紫色的空心格子，和图里的格子分开。2.5（`demos/softmax/`）也用它；概率统一画成一整条，按比例分段（`.share`），最大的一段是黄色。2.6 是 `demos/stable/`，“装不装得下”统一画成一把尺子（`.ruler`），左边是 0，右边是 inf。2.7 是 `demos/entropy/`，6 张新图的得分统一用 2.4 的结果除以 500。
 - 一章有一个入口页和几个子页：子页列在 `roadmap.js` 的 `children` 里，入口页用 `<SubPages />` 显示。写好一页，把它的 `status` 改成 `done` 并加上 `link`。
 - `demos/practice/`（1.7 和 2.8，题目分别在 `cases.json` 和 `softmax.json`）：读者手写代码，在浏览器里用 Pyodide 跑真的 NumPy。`worker.mjs` 在后台线程里跑，`check.py` 负责对答案，`math.js` 的 `why()` 把报错翻成一句人话。Python 的文件由 `scripts/copy-python.mjs` 从 npm 包和 `vendor/python/` 复制到 `docs/public/py/`（不进仓库）。测试用同一份 `check.py`，加题要补上“写错会怎样”的用例。
-- 第 3 到 5 章：共用的计算在 `demos/plot/math.js`（坐标、随机数、softmax 回归的损失和梯度），共用的界面在 `demos/plot/dom.js`（`plot` 坐标图、`range` 滑块、`choose` 选择题、`guess` 先猜、`paint` 正负两色的小图、`surface` 能转的曲面、`ticker` 动画），样式在 `theme/stage0.css`，只对 `setup` 时带 `wide`、`mid`、`choose` 的图生效。正数黄、负数紫，走过的路黄，真相绿。参考答案由 `scripts/chapter3.py`、`scripts/chapter45.py` 算，测试都在 `demos/plot/stage0.test.js`，正文里写到的数也在里面核对。5.1 到 5.4 用同一份“外卖买香蕉”的订单（`demos/linreg/cases.json`）。
-- 练习题的 `inputs` 里可以放函数：`{ "py": "lambda w: …" }`；`tol` 可以把允许的误差收紧。3.7、4.6、5.7 的题在 `gradient.json`、`likelihood.json`、`training.json`。
+- 第 3 到 5 章：共用的计算在 `demos/plot/math.js`（坐标、随机数、softmax 回归的损失和梯度），共用的界面在 `demos/plot/dom.js`（`plot` 坐标图、`range` 滑块、`choose` 选择题、`guess` 先猜、`paint` 正负两色的小图、`surface` 能转的曲面、`ticker` 动画），样式在 `theme/stage0.css`，只对 `setup` 时带 `wide`、`mid`、`choose` 的图生效。正数黄、负数紫，走过的路黄，真相绿。参考答案由 `scripts/chapter3.py`、`scripts/chapter45.py` 算，测试都在 `demos/plot/stage0.test.js`，正文里写到的数也在里面核对。5.1 到 5.4 用同一份“外卖买香蕉”的订单（`demos/linreg/cases.json`）。细线图用 `demos/plot/draw.js` 的几笔（`seg`、`word`、`dot`、`tangentAt`、`on`），`<svg class="pl fine">`，颜色用类名 y、g、p、b、o、n。3.3 是 `demos/residual/`（数字来自 week3 手算的例子），3.4 是 `demos/saturate/`，3.5 是 `demos/blame/`。
+- 练习题的 `inputs` 里可以放函数：`{ "py": "lambda w: …" }`；`tol` 可以把允许的误差收紧。3.7、4.6、5.7 的题在 `gradient.json`、`likelihood.json`、`training.json`；`mse_grad` 在 3.7，5.7 直接拿来用。
 - 第 3 到 5 章先只有中文。某一节定稿以后再翻英日，没翻完时 `npm test` 会报错，部署也会停住，这是故意的，不要为了让测试通过去改测试。
 - 往回翻：`theme/lookback.js` 和 `Lookback.vue` 会记下读者从哪一段离开，屏幕底下给一个“回到 1.7 刚才的位置”。正文里提到前面讲过的内容，要链接到那一小节（`/01-3-masking#自己列一张单子`），不要只写“1.3 说过”；改了小节标题，测试会提醒哪些链接断了。
 - 一章的附录写在 `roadmap.js` 的 `extra` 里，不算读者进度。
@@ -92,7 +92,7 @@ npm run docs:build   # 构建，结束前必须跑通
 - 3.1（2026-12-29 定稿）是第 3 章起的样板，后面各节照它的写法重做。公式太长时，先给左边起个名字（3.2 的 D₊、D₋），用一行独立公式写清它是什么，再拆右边，保证 360px 里一行放下。
 - **线要细（Issui 2026-12-29 定）**：讲近似的图，线宽 2 以下，粗线盖住了两条线之间的差别。误差画成两条线夹着的一层淡色，拖小步子能看着它合上（3.2 的 `forward`）。一个概念一张图，不要在同一张图里从一个概念切到下一个。
 - 深度以 Issui 学过的为准：他没学到的（误差上界、最优步长的推导）不往正文里放，先问他。
-- **第 3 章后半的安排（Issui 2026-12-29 定）**：标题用模型的名字，不用工具的名字（链式法则读者早学过，只在推导里一句带过）。顺序照他学的时候来（ai-foundation 的 week3 笔记）：3.3 线性回归（谁是变量 → 一单一个权重，r = wx − y → 很多单，误差 × 特征 → X 的一列点乘 r，引出 Xᵀ）→ 3.4 逻辑回归（要概率，加 σ → 照搬平方误差，错得最离谱的不动 → 要一个越错越陡的损失，交叉熵，σ′ 约掉，剩 p − y）→ 3.5 softmax 回归（三个答案，P − Y，解释 XᵀE 和 EᵀX 差一个转置，1587 个一次算完）→ 3.6 梯度检验 → 3.7 动手写梯度（加上 mse_grad、logistic_grad）。梯度消失收进 3.4 的拓展。第 5 章为了不撞名：5.1 改叫“偏置”，5.5 改叫“决策边界”，推导不再重复。
+- **第 3 章后半的安排（Issui 2026-12-29 定）**：标题用模型的名字，不用工具的名字（链式法则读者早学过，只在推导里一句带过）。顺序照他学的时候来（ai-foundation 的 week3 笔记）：3.3 线性回归（谁是变量 → 一单一个权重，r = wx − y → 很多单，误差 × 特征 → X 的一列点乘 r，引出 Xᵀ）→ 3.4 逻辑回归（要概率，加 σ → 照搬平方误差，错得最离谱的不动 → 要一个越错越陡的损失，交叉熵，σ′ 约掉，剩 p − y）→ 3.5 softmax 回归（三个答案，P − Y，解释 XᵀE 和 EᵀX 差一个转置，1587 个一次算完）→ 3.6 梯度检验 → 3.7 动手写梯度（加上 mse_grad、logistic_grad）。梯度消失收进 3.4 的拓展。（2026-12-29 初稿已全部写完，Issui 从 3.3 开始审。）第 5 章为了不撞名：5.1 改叫“偏置”，5.5 改叫“决策边界”，推导不再重复。
 - 公式里不用 ≈：写成等式，把误差补成高阶无穷小，比如 `+ o(d)`，并说清“误差除以 d 也趋于 0”。演示它的图要挑一个误差随步子单调变小的起点。
 - 行内公式不会自己换行，360px 宽时放不下就会撑宽整页，长了就拆开写。
 - 小测答完才给解释，紧跟在后面的正文不能把答案说出来。

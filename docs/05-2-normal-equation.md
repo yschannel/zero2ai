@@ -8,8 +8,8 @@ goals:
   - "说出什么时候它没有唯一的答案"
   - "说清为什么用 solve，不用 inv"
 prev:
-  text: 5.1 线性回归
-  link: /05-1-linear-regression
+  text: 5.1 偏置
+  link: /05-1-bias
 next:
   text: 5.3 梯度下降
   link: /05-3-descent
@@ -32,7 +32,7 @@ next:
 
 ## 梯度等于 0
 
-碗底是平的，梯度是 0。把 [5.1](/05-1-linear-regression#梯度还是误差乘特征) 的梯度拿来：
+碗底是平的，梯度是 0。把 [3.3](/03-3-linear#转置从哪来) 的梯度拿来：
 
 $$\frac{2}{n}X^\top(Xw - y) = 0 \;\Rightarrow\; X^\top X\,w = X^\top y$$
 
