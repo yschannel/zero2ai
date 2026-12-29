@@ -100,7 +100,7 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
   const spot = (x, y, z) => {
     const u = (x - x0) / (x1 - x0) - 0.5, v = ((y - y0) / (y1 - y0) - 0.5) * (flip ? -1 : 1), cs = Math.cos(turn), sn = Math.sin(turn);
     const a = u * cs - v * sn, b = u * sn + v * cs;
-    return [size * (0.5 + a * 0.68), size * (0.5 + b * 0.68 * Math.cos(tilt) - (z - 0.42) * 0.62 * Math.sin(tilt)), b];
+    return [size * (0.5 + a * 0.61), size * (0.55 + b * 0.61 * Math.cos(tilt) - (z - 0.42) * 0.56 * Math.sin(tilt)), b]; // 这几个数和下面的画布高度配套：怎么转都不会被边缘切掉
   };
   function draw(next = now) {
     now = next;
@@ -108,8 +108,7 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
     const dpr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth;
     if (!w) return;
     size = w * dpr;
-    if (canvas.width !== Math.round(size)) { canvas.width = Math.round(size); canvas.height = Math.round(size * 0.92); }
-    c.setTransform(1, 0, 0, 1, 0, -size * 0.07);
+    if (canvas.width !== Math.round(size)) { canvas.width = Math.round(size); canvas.height = Math.round(size * 1.05); }
     c.clearRect(0, 0, size, size * 1.2);
     const grid = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * j) / n, z = shape(x, y); return [...spot(x, y, z), z]; }));
     const quads = [];

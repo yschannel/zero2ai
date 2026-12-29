@@ -143,6 +143,8 @@ def numerical_grad(f, w):
 
 `f` is a function: hand it the whole `w` and it returns one number. The first line makes a copy, so that the caller's `w` is left alone.
 
+Here `w` must be a single row of numbers. `W` is a `(3, 528)` table, so [flatten](/en/01-4-reshape#懒得算-就写-1) it to `(1584,)` before passing it in, and inside `f` turn it back into `(3, 528)` before computing the loss. Passing the table directly raises no error, but the result is wrong.
+
 <Issui>
 
 I once left out `w[i] = old`, and all five tests still passed. In those functions every cell minds its own business, so a cell that wasn't restored went unnoticed. It only showed up when I switched to `w[0]**2 + 3*w[0]*w[1]`, where two cells are tangled together, and tightened the tolerance to 1e-9.

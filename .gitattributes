@@ -1,0 +1,2 @@
+# 所有电脑都用 LF 换行：测试会逐行读 Markdown，CRLF 会让它读不出来
+* text=auto eol=lf
