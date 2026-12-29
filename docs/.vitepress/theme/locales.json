@@ -128,7 +128,19 @@
   "交叉熵": "Cross-entropy",
   "一个数，说清猜得多差": "One number for how bad the guess is",
   "动手写 softmax 和交叉熵": "Write softmax and cross-entropy yourself",
-  "图像分类入门": "Getting started with image classification"
+  "图像分类入门": "Getting started with image classification",
+  "最大似然": "Maximum likelihood",
+  "似然": "Likelihood",
+  "固定数据，让参数变": "Fix the data, vary the parameters",
+  "最大似然估计": "Maximum likelihood estimation",
+  "取对数，找最高点": "Take the log, find the peak",
+  "高斯分布": "The Gaussian distribution",
+  "两个数，定一条曲线": "Two numbers fix one curve",
+  "损失函数的来历": "Where loss functions come from",
+  "从似然推出两种损失": "Two losses from one likelihood",
+  "先验": "Priors",
+  "把先验也算进去": "Counting what you already know",
+  "动手写似然": "Write the likelihoods yourself"
  },
  "ja": {
   "机器翻译": "機械翻訳",
@@ -259,6 +271,18 @@
   "交叉熵": "交差エントロピー",
   "一个数，说清猜得多差": "予想の悪さを、1つの数で",
   "动手写 softmax 和交叉熵": "softmax と交差エントロピーを書いてみる",
-  "图像分类入门": "画像分類入門"
+  "图像分类入门": "画像分類入門",
+  "最大似然": "最尤推定",
+  "似然": "尤度",
+  "固定数据，让参数变": "データを固定し、パラメータを動かす",
+  "最大似然估计": "最尤推定のしかた",
+  "取对数，找最高点": "対数をとり、頂上を探す",
+  "高斯分布": "ガウス分布",
+  "两个数，定一条曲线": "2つの数で決まる曲線",
+  "损失函数的来历": "損失関数の由来",
+  "从似然推出两种损失": "尤度から2つの損失を導く",
+  "先验": "事前分布",
+  "把先验也算进去": "事前分布も計算に入れる",
+  "动手写似然": "尤度を書いてみる"
  }
 }

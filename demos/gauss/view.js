@@ -97,7 +97,7 @@ function bias(root) {
   const draw = () => {
     const top = Math.max(1, ...bins), m = total / n, w = (a.X(300) - a.X(0)) / BINS, X = a.X(BIAS.var);
     $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 190" role="img" aria-label="${tr`很多轮算出的方差堆成的图`}"><path class="axis" d="M12 ${a.Y(0)}H308"/>${[0, 100, 200, 300].map((x) => `<text x="${a.X(x)}" y="${a.Y(0) + 16}" text-anchor="middle">${x}</text>`).join('')}
-      ${bins.map((b, i) => (b ? `<rect class="void" x="${(a.X(0) + i * w).toFixed(1)}" y="${a.Y(b / top).toFixed(1)}" width="${(w - 1).toFixed(1)}" height="${(a.Y(0) - a.Y(b / top)).toFixed(1)}"/>` : '')).join('')}${seg('g', [X, a.Y(0)], [X, 24])}${word('g', X + 5, 20, 'start', tr`真正的 100`)}${n ? `${seg('p', [a.X(m), a.Y(0)], [a.X(m), 24])}${word('p', a.X(m) - 5, 20, 'end', tr`平均`)}` : ''}</svg>`;
+      ${bins.map((b, i) => (b ? `<rect class="void" x="${(a.X(0) + i * w).toFixed(1)}" y="${a.Y(b / top).toFixed(1)}" width="${(w - 1).toFixed(1)}" height="${(a.Y(0) - a.Y(b / top)).toFixed(1)}"/>` : '')).join('')}${seg('g', [X, a.Y(0)], [X, 24])}${word('g', X + 5, 20, 'start', tr`真正的 100`)}${n ? `${seg('p', [a.X(m), a.Y(0)], [a.X(m), 24])}${word('p', Math.max(46, a.X(m) - 5), 20, 'end', tr`平均`)}` : ''}</svg>`;
     $('val').innerHTML = [[tr`抽了几轮`, n], [tr`除以 n`, n ? m.toFixed(1) : '?'], [tr`除以 n − 1`, n ? ((m * 5) / 4).toFixed(1) : '?']].map(([t, v]) => `<div><small>${t}</small><code>${v}</code></div>`).join('');
     $('note').textContent = n < 200 ? tr`一轮的结果忽大忽小，看不出门道。多抽一些。` : tr`除以 n，平均下来在 80 附近，只有 100 的 4/5。换成除以 n − 1，就回到 100 附近。`;
   };

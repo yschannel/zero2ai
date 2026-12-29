@@ -60,9 +60,9 @@ function sticks(root, eqEl) {
     $('cV').textContent = c.toFixed(2); $('aV').textContent = k.toFixed(2);
     $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 270" role="img" aria-label="${tr`曲线是熟的概率。熟香蕉的线从底下量到曲线，没熟的从顶上量到曲线`}"><path class="faint" d="M12 ${a.Y(1)}H308M12 ${a.Y(0)}H308"/><text x="18" y="16">${tr`↑ 熟的概率 p`}</text><text x="308" y="${a.Y(0) + 15}" text-anchor="end">${tr`越来越黄 →`}</text>
       <path class="curve" d="${a.path(f, 120)}"/><g class="${faded}">${RIPE.map(([x, y], i) => `${seg(y ? 'b bar3' : 'p bar3', [a.X(x), a.Y(y ? 0 : 1)], [a.X(x), a.Y(f(x))])}${dot(y ? 'fb' : 'fp', [a.X(x), a.Y(y)], 4)}<title>${p[i].toFixed(2)}</title>`).join('')}</g>
-      <g class="${on(lit, 'all')}"><text class="big" x="12" y="206">${tr`全部相乘 L`}</text>${seg('faint', [112, 202], [252, 202])}${seg('g bar', [112, 202], [112 + like * 140, 202])}${word('g', 316, 206, 'end', like < 1e-3 ? like.toExponential(0).replace('-', '−') : like.toFixed(3))}</g>
+      <g class="${on(lit, 'all')}"><text class="big" x="12" y="206">${tr`全部相乘 L`}</text>${seg('faint', [122, 202], [252, 202])}${seg('g bar', [122, 202], [122 + like * 130, 202])}${word('g', 316, 206, 'end', like < 1e-3 ? like.toExponential(0).replace('-', '−') : like.toFixed(3))}</g>
       <g class="${on(lit, 'log')}"><text class="big" x="12" y="232">ln L</text>${word('n', 316, 232, 'end', fix(logs))}</g>
-      <g class="${on(lit, 'ce', 'avg')}"><text class="big" x="12" y="258">${tr`交叉熵`}</text>${seg('faint', [112, 254], [252, 254])}${seg('o bar', [112, 254], [112 + clamp(ce / 1.5, 0, 1) * 140, 254])}${word('o', 316, 258, 'end', ce.toFixed(3))}</g></svg>`;
+      <g class="${on(lit, 'ce', 'avg')}"><text class="big" x="12" y="258">${tr`交叉熵`}</text>${seg('faint', [122, 254], [252, 254])}${seg('o bar', [122, 254], [122 + clamp(ce / 1.5, 0, 1) * 130, 254])}${word('o', 316, 258, 'end', ce.toFixed(3))}</g></svg>`;
     eq.set('ce', ce.toFixed(3)); eq.set('avg', '÷ 8'); eq.set('log', fix(logs)); eq.set('all', like < 1e-3 ? like.toExponential(0).replace('-', '−') : like.toFixed(3));
     $('note').textContent = lit === 'all' ? tr`每根线的长短，是曲线给它的真实答案的概率。蓝的熟，粉的没熟。` : ce < top + 0.0015 ? tr`L 最大，交叉熵最小，在同一个地方。这就是 3.4 训练出来的那条曲线。` : tr`线越长，猜得越有把握。拖一拖：绿的变长时，橙的总在变短。`;
   };

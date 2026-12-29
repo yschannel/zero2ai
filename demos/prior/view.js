@@ -12,7 +12,7 @@ const safe = (f) => (p) => f(clamp(p, 1e-9, 1 - 1e-9));
 // ---------- 开头：你有多相信它是公平的 ----------
 function believe(root) {
   const a = axes({ w: 320, h: 150, x: [0, 1], y: [0, 1.1], l: 12, r: 12, t: 20, b: 26 });
-  const $ = setup(root, `<div class="coins">${[0, 1, 2].map(() => `<span class="coin h">${tr`正`}</span>`).join('')}</div>${range('s', [0, 30, 1], 0, tr`你有多相信它是公平的`)}<div id="top"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const $ = setup(root, `<div class="coins">${[0, 1, 2].map(() => `<span class="coin h">${tr`正反`[0]}</span>`).join('')}</div>${range('s', [0, 30, 1], 0, tr`你有多相信它是公平的`)}<div id="top"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   const draw = () => {
     const s = Number($('s').value), best = peak(3, 0, s), X = a.X(best);
     $('sV').textContent = s;

@@ -7,7 +7,7 @@ import { formula } from '../plot/formula.js';
 import { ALL8, PS, ROUNDS, SEEN, TABLE, chance } from './math.js';
 import { tr } from '../i18n/index.js';
 
-const face = (c) => (c ? tr`正` : tr`反`);
+const face = (c) => tr`正反`[c ? 0 : 1];
 
 // ---------- 开头：一个 p 一个 p 地试，试过的地方才画出来 ----------
 function suspects(root) {
