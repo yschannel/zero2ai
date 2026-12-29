@@ -46,7 +46,7 @@
   & .pl .sq { fill: color-mix(in srgb, var(--az-marker) 20%, transparent); stroke: var(--az-marker); stroke-width: 1; }
   & .grab { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
   & .grab:active { cursor: grabbing; }
-  & .hill { display: block; width: 100%; aspect-ratio: 1 / 0.92; }
+  & .hill { display: block; width: 100%; aspect-ratio: 1 / 1.05; }
 
   &.wide > div > .pl { max-width: 500px; margin-inline: auto; }
 
