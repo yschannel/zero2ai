@@ -5,7 +5,7 @@ import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
 import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
-import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
+import { BEND, CURVE, EXACT, PARAMS, PICK, ROUND, bound, measure, moved, partsOf, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
 import { G, REAL } from '../blame/math.js';
@@ -70,6 +70,14 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     expect((moved(1e-5) - moved(-1e-5)) / 2e-5).toBeCloseTo(r3.pick, 8);
     expect(CURVE.reduce((b, c) => (c.central < b.central ? c : b)).p).toBe(6);
     CURVE.slice(0, 8).forEach((c) => expect(c.central).toBeLessThan(c.forward));
+    // 公式的每一段加起来，就是量出来的斜率
+    for (const e of [0.05, 0.3, 1]) { const { real, bend, rest } = partsOf(e), m = slopes(e); near([m.forward, m.backward, m.central, (m.forward + m.backward) / 2], [real + bend + rest, real - bend + rest, real + rest, m.central]); }
+    near([slopes(0.01).forward, slopes(0.01).central], [12.0601, 12.0001]);
+    // 实测的误差都压在 a·ε² + δ/ε 下面，也没离得太远；拓展里的最低点落在 1e-6 到 1e-5
+    CURVE.forEach((c) => { const b = bound(10 ** -c.p), sum = b.bend + b.round; expect(c.central).toBeLessThanOrEqual(sum); expect(c.central).toBeGreaterThan(sum / 3); });
+    const low = Math.cbrt(ROUND / (2 * BEND)); expect(low).toBeGreaterThan(1e-6); expect(low).toBeLessThan(1e-5);
+    // 一格一格量出来的，就是 3.1 的梯度
+    expect(PARAMS).toBe(1587); for (const i of [0, 300, 700, 1200, 1583]) expect(measure(i)).toBeCloseTo(G0.W[Math.floor(i / CELLS)][i % CELLS], 6); expect(measure(1585)).toBeCloseTo(G0.b[1], 6);
   });
   it('3.3：四根指针，和三段倍数的乘积', () => {
     near([NOW.o, NOW.p, NOW.L, RATES], [r3.pipe.o, r3.pipe.p, r3.pipe.L, r3.pipe.rates]);

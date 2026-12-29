@@ -1,6 +1,6 @@
 ---
 title: 数值梯度
-description: 拧一点点，看损失变多少。这一点点，不能太大，也不能太小。
+description: 用差分逼近导数。步子不能太大，也不能太小。
 pageClass: az-chapter
 aside: false
 goals:
@@ -19,42 +19,115 @@ next:
 
 # 数值梯度
 
-要知道一条曲线在某一点有多斜，最朴素的办法是：旁边再找一个点，连成一条直线，看这条直线有多斜。
+要沿 $-\nabla L$ 走，得先算出 $\nabla L$。先看只有一个参数 $w$ 的时候。
 
-虚线是真正的斜率，紫线是连出来的。拖动 ε，再换三种挪法比一比：
+斜率是 $L$ 变了多少，除以 $w$ 动了多少。那就在旁边再取一个点，量一量。把它挪近，看比值：
 
-<Demo name="numeric/secant" />
+<Demo name="numeric/approach" />
 
-两边都挪的那种，总是最准。为什么？ε 又该取多大？
+越近越准，却不能重合。数学靠极限跨过 0 ÷ 0；电脑做不了极限，只能停在离得很近的地方。
 
 <Brief
   why="数值梯度算得慢，但不依赖推导，可以用来验证公式。"
-  can="对任意能算出值的函数，求出梯度的近似值。"
+  can="对任意能算出值的函数，求出梯度，并说清误差有多大。"
 />
 
-## 两边都挪
+## 前向差分
 
-曲线在拐弯。只往右挪，斜率偏大；只往左挪，斜率偏小。两边一起挪，一正一负几乎抵消：
+停下的那段距离，记作 $\varepsilon$。从 $w$ 往右挪 $\varepsilon$，量出的斜率叫**前向差分**：
 
-$$\frac{\partial L}{\partial w_i} \approx \frac{L(w_i + \varepsilon) - L(w_i - \varepsilon)}{2\varepsilon}$$
+$$D_+ = \frac{L(w+\varepsilon) - L(w)}{\varepsilon}$$
 
-这叫**中心差分**。拿 $x^3$ 在 $x = 2$ 试，ε = 0.1：只往右是 12.61，只往左是 11.41，两边都挪是 12.01，真正的是 12。
+它和真的斜率差多少？把 $L(w + \varepsilon)$ 泰勒展开，代进去（$L'$、$L''$ 都取在 $w$ 处）：
 
-## ε 太小也不行
+<Demo name="numeric/forward">
 
-照理说，ε 越小，直线越贴着曲线。那就取得小小小小的？
+- $D_+$ 往右量
+- $=$
+- $L'$ 真的斜率
+- $+$
+- $\frac{1}{2} L''\varepsilon$ 弯曲
+- $+$
+- $o(\varepsilon)$ 剩下的
 
-下面是第 2 章末尾的那个模型，拧其中一个权重。把 ε 一路缩小，盯着两个损失的数字看：
+</Demo>
+
+误差主要来自弯曲，和 $\varepsilon$ 成正比：$\varepsilon$ 缩到十分之一，它也只缩到十分之一。能不能干脆消掉它？
+
+## 中心差分
+
+换一边，往左量，$D_- = \frac{L(w) - L(w-\varepsilon)}{\varepsilon}$：
+
+<Demo name="numeric/central">
+
+- $D_-$ 往左量
+- $=$
+- $L'$ 真的斜率
+- $-$
+- $\frac{1}{2} L''\varepsilon$ 弯曲
+- $+$
+- $o(\varepsilon)$ 剩下的
+
+---
+
+- $\dfrac{D_+ + D_-}{2}$ 取平均
+- $=$
+- $L'$ 真的斜率
+- $+$
+- $O(\varepsilon^2)$ 剩下的
+
+</Demo>
+
+弯曲那一项，一正一负，正好抵消。把平均写开，中间的 $L(w)$ 也消掉了，这就是**中心差分**：
+
+$$\frac{D_+ + D_-}{2} = \frac{L(w+\varepsilon) - L(w-\varepsilon)}{2\varepsilon}$$
+
+<mark>它的误差和 $\varepsilon^2$ 成正比</mark>，缩小得快得多：
+
+| ε | 前向差分的误差 | 中心差分的误差 |
+| --- | --- | --- |
+| 0.1 | 0.61 | 0.01 |
+| 0.01 | 0.0601 | 0.0001 |
+
+<Hitomi>
+
+弯曲那一项，把两头抬得一样高。连线只是平移，斜率不变。
+
+</Hitomi>
+
+## ε 取多大
+
+既然误差和 $\varepsilon^2$ 成正比，那 $\varepsilon$ 越小越好？拿第 2 章的香蕉模型试试，只动其中一个权重：
 
 <Demo name="numeric/digits" />
 
-电脑记一个小数，只记得住大约 16 位有效数字。两个损失前面十几位全一样，一减就没了，剩下的几位本来就不准，再除以一个很小的 2ε，误差被放得很大。这和 [2.3 那次相消](/02-3-matmul#代价)是同一回事。
+小到某个地方，反而越来越错。这次不怪弯曲，怪电脑：小数只记得住约 16 位有效数字，每个损失都带着一点**舍入误差** $\delta$。两个损失一减，相同的位数没了（[2.3 那次相消](/02-3-matmul#代价)），$\delta$ 还在，再除以很小的 $\varepsilon$，就被放大了：
 
-所以要取中间：<mark>用 `float64`，ε 取 1e-5 左右</mark>。
+<Demo name="numeric/total">
+
+- $\lvert \text{误差} \rvert$ 量出来差多少
+- $\le$
+- $a\,\varepsilon^2$ 弯曲
+- $+$
+- $\dfrac{\delta}{\varepsilon}$ 舍入
+
+</Demo>
+
+$a$ 由曲线弯得多厉害决定。一项要 $\varepsilon$ 小，一项要 $\varepsilon$ 大，最低点在中间：<mark>用 `float64`，ε 取 1e-5 左右</mark>。
+
+::: details 拓展：1e-5 是怎么来的
+
+和最小的地方，导数是 0：
+
+$$2a\varepsilon - \frac{\delta}{\varepsilon^2} = 0 \;\Rightarrow\; \varepsilon = \sqrt[3]{\frac{\delta}{2a}}$$
+
+$\delta$ 大约是 $10^{-16}$。只要 $a$ 不太离谱，立方根就在 $10^{-6}$ 到 $10^{-5}$ 之间。
+
+:::
 
 ## 写成代码
 
-很多参数时，一次只动一个，其余不动：
+一个参数会量了，1587 个也一样：每次只动一个，其余不动，量出来的就是[偏导数](/03-1-gradient#从偏导数到梯度)。
 
 ```python
 def numerical_grad(f, w):
@@ -85,22 +158,48 @@ def numerical_grad(f, w):
 
 <Guess name="numeric/count">
 
-每个参数要算两次损失，1587 × 2 = 3174 次，才走得了一步。上千亿个参数的模型，走一步就要算几千亿次损失，这辈子也走不完。
+一个参数，两边各算一次损失。1587 × 2 = 3174 次。
 
 </Guess>
 
-所以<mark>数值梯度只用来检查，不用来训练</mark>。
+真的量一遍，[3.1 那三张图](/03-1-gradient#梯度的-shape)就是这样一格一格出来的：
+
+<Demo name="numeric/sweep" />
+
+这么多次损失，只够走一步。参数上千亿的模型，一步就要算几千亿次。所以<mark>数值梯度只用来检查，不用来训练</mark>。
 
 考考你：
 
 <Demo name="numeric/quiz" />
 
 <Def>
-<Term name="数值梯度">不求导，靠“动一点、看变化”估出来的梯度。对应的，用公式算的叫解析梯度。</Term>
-<Term name="截断误差">ε 太大，直线贴不住曲线带来的误差。中心差分的误差大约和 ε² 成正比，只挪一边的和 ε 成正比。</Term>
-<Term name="舍入误差">电脑只记有限位数字带来的误差。ε 越小，它被放得越大。</Term>
+<Term name="数值梯度">
+
+用差分逐个量出偏导数，拼成的梯度。由公式算出的，叫解析梯度。
+
+</Term>
+<Term name="前向差分">
+
+$\frac{L(w+\varepsilon) - L(w)}{\varepsilon}$。$L$ 二阶可导时，误差是 $\frac{1}{2} L''(w)\,\varepsilon + o(\varepsilon)$。
+
+</Term>
+<Term name="中心差分">
+
+$\frac{L(w+\varepsilon) - L(w-\varepsilon)}{2\varepsilon}$。$L$ 三阶可导时，误差是 $\frac{1}{6} L'''(w)\,\varepsilon^2 + o(\varepsilon^2)$。
+
+</Term>
+<Term name="截断误差">
+
+$\varepsilon$ 没有真的走到 0 带来的误差，就是上面两条里的误差，随 $\varepsilon$ 变小。
+
+</Term>
+<Term name="舍入误差">
+
+小数只记有限位带来的误差。在中心差分里最多是 $\frac{\delta}{\varepsilon}$，随 $\varepsilon$ 变小而放大。
+
+</Term>
 </Def>
 
 <Learned />
 
-要走得快，就得一次算出全部 1587 个斜率。损失离权重隔着得分、概率好几层，它的斜率怎么一口气传回来？
+要走得快，1587 个偏导数得一次算出来。那就不能靠量，得靠推。可损失离权重隔着得分、概率好几层，从哪里推起？

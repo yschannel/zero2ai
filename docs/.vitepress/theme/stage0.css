@@ -107,6 +107,19 @@
   & .parts .lab.pred { fill: var(--az-orange); }
   & .parts .lab.err { fill: var(--az-pink); }
   & .parts .lab.real { fill: var(--az-green); }
+  & .diff .curve { stroke: var(--vp-c-text-1); stroke-width: 2.2; opacity: 0.55; }
+  & .diff .guide { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+  & .diff .measured, & .diff .rise { stroke: var(--az-green); stroke-width: 3; }
+  & .diff .run, & .diff .round { stroke: var(--az-blue); stroke-width: 5; }
+  & .diff .real { stroke: var(--az-marker); stroke-width: 7; } & .diff .all { stroke: var(--az-green); stroke-width: 5; }
+  & .diff .bend { stroke: var(--az-pink); stroke-width: 7; } & .diff .rest { stroke: var(--az-orange); stroke-width: 7; }
+  & .diff .total { stroke: var(--vp-c-text-1); stroke-width: 9; opacity: 0.16; stroke-linejoin: round; }
+  & .diff .thin { stroke-width: 2.6; } & .diff .dash { stroke-dasharray: 6 5; }
+  & .diff .here { fill: var(--vp-c-text-1); } & .diff .there { fill: var(--az-green); } & .diff .dot2 { fill: var(--vp-c-text-1); }
+  & .diff .off { opacity: 0.13; }
+  & .diff .lab { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--az-card); stroke-width: 4; }
+  & .diff .lab.real { fill: var(--az-marker); } & .diff .lab.bend { fill: var(--az-pink); } & .diff .lab.all { fill: var(--az-green); }
+  & .diff .lab:is(.run, .round) { fill: var(--az-blue); }
   & .cap { display: block; margin: 0 0 6px; font-size: 13px; color: var(--dim); }
   & .note + .cap { margin-top: 18px; }
   & .moves .level { stroke: var(--dim); stroke-width: 1; opacity: 0.4; }
@@ -142,6 +155,9 @@
   & .twin small { font-size: 14px; color: var(--dim); }
   & .twin code { font: 700 clamp(15px, 4.6vw, 21px)/1.5 var(--mono); background: none; padding: 0; color: var(--az-green); }
   & .twin s { text-decoration: none; color: var(--dim); opacity: 0.45; }
+  & .twin .final { border-top: 1px solid var(--line); padding-top: 8px; } & .twin .final + .final { border-top: 0; padding-top: 0; }
+  & .twin i { font-style: normal; color: var(--az-pink); }
+  & .trio.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   & .ask small { display: block; font: 600 14px var(--mono); color: var(--dim); }
   & .ask sup, & .slide sup { font-size: 0.65em; line-height: 0; }
   & .bar2 { height: 12px; border-radius: 4px; background: var(--cell); overflow: hidden; }
