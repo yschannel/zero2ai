@@ -89,7 +89,7 @@ export const color = (el, name) => getComputedStyle(el).getPropertyValue(name).t
 /**
  * 能转的曲面。f(x, y) 是高度，box 是 [[x0, x1], [y0, y1]]，top 是画到多高为止。
  * flip 让第二个参数往远处增大，和俯视的地图方向一致。
- * cuts 是过球的两条路：[{ axis: 0 或 1, alpha, color }]，只动一个参数时，球就沿着它走。
+ * cuts 是过球的几条路：[{ dir: [1, 0], alpha, color }]，朝 dir 走时，球就沿着它走。
  * arrows 是 [{ from, to, color, alpha, flat }]，flat 的画在地面上，否则贴着曲面。
  * 返回 { draw({ ball, trail, arrow, cuts, arrows, f }), stop }。拖动可以转。
  */
@@ -144,11 +144,12 @@ export function surface(canvas, { f, box: [[x0, x1], [y0, y1]], top, n = 26, tur
       c.fillStyle = yellow;
       now.trail.forEach((p) => { const [x, y] = up(p); c.beginPath(); c.arc(x, y, dpr * 2.4, 0, 7); c.fill(); });
     }
-    for (const { axis, alpha = 1, color: ink = '#FFFFFF' } of now.cuts ?? []) {
+    for (const { dir, alpha = 1, color: ink = '#FFFFFF' } of now.cuts ?? []) {
       c.globalAlpha = alpha; c.strokeStyle = ink; c.lineWidth = dpr * 2.4; c.lineJoin = 'round';
       c.beginPath();
       let pen = false;
-      for (let k = 0; k <= 60; k++) { const p = [...now.ball]; p[axis] = axis ? y0 + ((y1 - y0) * k) / 60 : x0 + ((x1 - x0) * k) / 60; if (height(...p) >= top) { pen = false; continue; } const [x, y] = up(p); if (pen) c.lineTo(x, y); else c.moveTo(x, y); pen = true; }
+      const far = Math.hypot(x1 - x0, y1 - y0);
+      for (let k = -90; k <= 90; k++) { const p = now.ball.map((v, i) => v + (dir[i] * far * k) / 90); if (p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1 || height(...p) >= top) { pen = false; continue; } const [x, y] = up(p); if (pen) c.lineTo(x, y); else c.moveTo(x, y); pen = true; }
       c.stroke();
       c.globalAlpha = 1;
     }

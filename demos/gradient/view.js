@@ -2,33 +2,15 @@
 import { make, setup } from '../shelf/dom.js';
 import { svg } from '../pixel/math.js';
 import { H, W as WIDE } from '../nearest/math.js';
-import { CELLS, KNOWN, KNOWN_Y, axes, clamp, cloneModel, fix, gradOf, stepDown } from '../plot/math.js';
-import { biggest, canvasPic, choose, drag, paint, plot, press, range, still, surface, ticker } from '../plot/dom.js';
+import { CELLS, KNOWN, KNOWN_Y, axes, cloneModel, fix, gradOf, stepDown } from '../plot/math.js';
+import { biggest, canvasPic, choose, paint, plot, press, range, still, surface, ticker } from '../plot/dom.js';
 import { formula } from '../plot/formula.js';
-import { BOTTOM, G0, HILL_RATE, HILL_STARTS, NAMES, NEW6, RATE, SLICE_STARTS, SLICE_STEP, SLOPE_AT, START, TRUTH, contour, hill, hillGrad, report, slice, slopeAlong, strideAt } from './math.js';
+import { G0, HILL_RATE, HILL_STARTS, NAMES, NEW6, RATE, SLICE_STARTS, SLICE_STEP, SPOT, START, TRUTH, hill, hillGrad, report, slice, slopeAlong, strideAt } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const picture = (flat) => svg(Array.from({ length: H }, (_, r) => flat.slice(r * WIDE, (r + 1) * WIDE)));
 
-// ---------- 两个参数的地图，就是从正上方看那个山谷：越黑的地方越低 ----------
-const R = 2.4, a = axes({ w: 300, h: 300, x: [-R, R], y: [-R, R], l: 6, r: 6, t: 6, b: 6 });
-/** 从 at 朝角度 t 画一支长 len 的箭头 */
-const arrow = (cls, [x, y], t, len, tip = 9) => { const p = [a.X(x), a.Y(y)], q = [p[0] + len * Math.cos(t), p[1] - len * Math.sin(t)], w = (s) => `${(q[0] - tip * Math.cos(t + s)).toFixed(1)} ${(q[1] + tip * Math.sin(t + s)).toFixed(1)}`; return `<path class="${cls}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.45)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.45)}"/>`; };
-function heat(n = 72) {
-  const c = document.createElement('canvas'), LOW = [16, 18, 24], HIGH = [92, 98, 114];
-  c.width = c.height = n;
-  const ctx = c.getContext('2d'), img = ctx.createImageData(n, n);
-  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
-    const v = clamp((hill(-R + (2 * R * (k + 0.5)) / n, R - (2 * R * (r + 0.5)) / n) - 0.4) / 2.2, 0, 1);
-    for (let i = 0; i < 3; i++) img.data[(r * n + k) * 4 + i] = LOW[i] + (HIGH[i] - LOW[i]) * v;
-    img.data[(r * n + k) * 4 + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  return c.toDataURL();
-}
-const land = (label, inside) => `<svg class="pl map heat" viewBox="0 0 300 300" role="img" aria-label="${label}"><image href="${heat()}" width="300" height="300" preserveAspectRatio="none"/>${inside}<g id="in"></g><text x="${a.w - 10}" y="${a.h - 10}" text-anchor="end">w₀ →</text><text x="10" y="18">↑ w₁</text></svg>`;
 const on = (lit, ...names) => (lit && !names.includes(lit) ? ' off' : '');
-const PX = 84; // 地图上，斜率 1 画多长。箭头、影子和 u 用同一把尺子
 const line = (cls, p, q) => `<path class="${cls}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`;
 
 // ---------- 开头：曲线看不见，只能动一动 w ----------
@@ -53,20 +35,23 @@ function nudge(root) {
   draw();
 }
 
+/** 从 (x, y) 画一支箭头，走 (dx, dy) 个像素 */
+const ray = (cls, x, y, dx, dy) => { const L = Math.hypot(dx, dy); if (L < 3) return ''; const t = Math.atan2(dy, dx), q = [x + dx, y + dy], w = (d) => `${(q[0] - 7 * Math.cos(t + d)).toFixed(1)} ${(q[1] - 7 * Math.sin(t + d)).toFixed(1)}`; return `<path class="${cls}" d="M${x.toFixed(1)} ${y.toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.5)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.5)}"/>`; };
+const VALLEY = { f: hill, box: [[-2.4, 2.4], [-2.4, 2.4]], top: 2.9, names: ['w₀', 'w₁'], turn: 0.4, tilt: 0.9, flip: true };
+
 // ---------- 两个偏导数，合成一支箭头：山谷里看深浅，罗盘里看箭头 ----------
 const BLUE = '#7FC4FF';
 function legs(root, eqEl) {
   const row = (id, name, v) => range(id, [-1.6, 1.6, 0.05], v, name);
   const $ = setup(root, `<canvas class="hill" id="hill" role="img" aria-label="${tr`损失画成的山谷，越高损失越大。白线是只动 w₀ 的路，蓝线是只动 w₁ 的路`}"></canvas>
-    <div class="pair"><svg class="pl compass" viewBox="0 0 130 130" role="img" aria-label="${tr`白箭头和蓝箭头是两个偏导数，合起来是黄色的梯度`}"><path class="cross" d="M6 65H124M65 6V124"/><text x="124" y="60" text-anchor="end">w₀</text><text x="70" y="14">w₁</text><g id="in"></g></svg><div>${row('a', 'w₀', SLOPE_AT[0])}${row('b', 'w₁', SLOPE_AT[1])}</div></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
-  const s = surface($('hill'), { f: hill, box: [[-2.4, 2.4], [-2.4, 2.4]], top: 2.9, names: ['w₀', 'w₁'], turn: 0.4, tilt: 0.9, flip: true });
+    <div class="pair"><svg class="pl compass" viewBox="0 0 130 130" role="img" aria-label="${tr`白箭头和蓝箭头是两个偏导数，合起来是黄色的梯度`}"><path class="cross" d="M6 65H124M65 6V124"/><text x="124" y="60" text-anchor="end">w₀</text><text x="70" y="14">w₁</text><g id="in"></g></svg><div>${row('a', 'w₀', SPOT[0])}${row('b', 'w₁', SPOT[1])}</div></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const s = surface($('hill'), VALLEY);
   const S = 42; // 罗盘上，斜率 1 画多长
-  const ray = (cls, x, y, dx, dy) => { const L = Math.hypot(dx, dy); if (L < 3) return ''; const t = Math.atan2(dy, dx), q = [x + dx, y + dy], w = (d) => `${(q[0] - 7 * Math.cos(t + d)).toFixed(1)} ${(q[1] - 7 * Math.sin(t + d)).toFixed(1)}`; return `<path class="${cls}" d="M${x.toFixed(1)} ${y.toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${w(0.5)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${w(-0.5)}"/>`; };
   let lit = '', k = 0, joined = false;
   const draw = () => {
     const at = [Number($('a').value), Number($('b').value)], g = hillGrad(...at), size = Math.hypot(...g), dx = g[0] * S, dy = -g[1] * S;
     const show = (axis) => (!lit || lit.startsWith(axis ? 'dy' : 'dx') ? 1 - 0.45 * k * !lit : 0.18);
-    s.draw({ ball: at, cuts: [{ axis: 0, alpha: show(0) }, { axis: 1, alpha: show(1), color: BLUE }], arrows: k > 0.05 && size > 0.08 && (!lit || lit === 'grad') ? [{ from: at, to: at.map((v, i) => v + g[i] * 0.9), color: '#F6D97A', alpha: k }] : [] });
+    s.draw({ ball: at, cuts: [{ dir: [1, 0], alpha: show(0) }, { dir: [0, 1], alpha: show(1), color: BLUE }], arrows: k > 0.05 && size > 0.08 && (!lit || lit === 'grad') ? [{ from: at, to: at.map((v, i) => v + g[i] * 0.7), color: '#F6D97A', alpha: k }] : [] });
     $('in').innerHTML = `${ray(`w0${on(lit, 'dx', 'dx2')}`, 65, 65, dx, 0)}${ray(`w1${on(lit, 'dy', 'dy2')}`, 65 + dx * k, 65, 0, dy)}${k > 0.05 ? `<g opacity="${k}">${ray(`sum${on(lit, 'grad')}`, 65, 65, dx, dy)}</g>` : ''}<circle class="ball" cx="65" cy="65" r="4.5"/>`;
     at.forEach((v, i) => { $(i ? 'bV' : 'aV').textContent = fix(v); });
     for (const name of ['dx', 'dx2']) eq.set(name, fix(g[0]));
@@ -80,33 +65,67 @@ function legs(root, eqEl) {
   return () => { t.stop(); s.stop(); };
 }
 
-// ---------- 方向导数：箭头落在 u 上的影子 ----------
-function shadow(root, eqEl) {
-  const DEG = Math.PI / 180, at = SLOPE_AT, g = hillGrad(...at), size = Math.hypot(...g), base = Math.atan2(g[1], g[0]), p = [a.X(at[0]), a.Y(at[1])];
-  const LINES = [0.65, 0.9, 1.15, hill(...at), 1.65, 1.9, 2.2, 2.5].map((v) => contour(v).map(([q, r]) => `M${a.X(q[0]).toFixed(1)} ${a.Y(q[1]).toFixed(1)}L${a.X(r[0]).toFixed(1)} ${a.Y(r[1]).toFixed(1)}`).join('')).map((d, k) => `<path class="ring${k === 3 ? ' mine' : ''}" d="${d}"/>`).join('');
-  const $ = setup(root, `<div id="top"></div>${range('t', [-180, 180, 1], 50, tr`u 和梯度的夹角 φ`)}<div class="tabs wrap" id="tabs"></div><p class="note" id="note" aria-live="polite"></p>`, 'mid');
-  $('top').innerHTML = land(tr`黄箭头是梯度，紫箭头是选定的方向，白色的一段是梯度在这个方向上的投影`, `${LINES}${[BOTTOM, [1.09, 0.82]].map(([x, y]) => `<text x="${a.X(x)}" y="${a.Y(y) + 4}" text-anchor="middle">${tr`坑底`}</text>`).join('')}`);
-  let lit = '';
-  const spot = (t, len) => [p[0] + len * Math.cos(t), p[1] - len * Math.sin(t)];
+// ---------- 方向导数：朝任意方向走，把山谷切开，看脚下的斜率 ----------
+const DEG = Math.PI / 180;
+function heading(root) {
+  const v = axes({ w: 300, h: 130, x: [-1.9, 1.9], y: [0, 2.9], l: 8, r: 8, t: 8, b: 8 }), at = SPOT, size = Math.hypot(...hillGrad(...at));
+  const $ = setup(root, `<canvas class="hill" id="hill" role="img" aria-label="${tr`损失画成的山谷，白线是朝选定的方向切开的地方`}"></canvas>${range('t', [0, 360, 5], 20, tr`朝哪个方向走`)}
+    <div class="tabs wrap" id="tabs"></div><div id="top"></div><div class="trio" id="trio"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const s = surface($('hill'), VALLEY);
+  let most = -Infinity, least = Infinity;
   const draw = () => {
-    const phi = Number($('t').value), t = base + phi * DEG, cos = Math.cos(phi * DEG), slope = slopeAlong(at, t), foot = spot(t, slope * PX), tip = spot(base, size * PX), end = spot(t, PX), corner = [end[0], p[1]], r = 26, [s, e] = [spot(base, r), spot(t, r)];
-    $('tV').textContent = `${fix(phi, 0)}°`;
-    $('in').innerHTML = `${line('axle', spot(t, -400), spot(t, 400))}${line(`cast${on(lit, 'slope', 'dot')}`, p, foot)}${line('fallen', tip, foot)}<path class="turn${on(lit, 'cos')}" d="M${s[0].toFixed(1)} ${s[1].toFixed(1)}A${r} ${r} 0 0 ${phi > 0 ? 0 : 1} ${e[0].toFixed(1)} ${e[1].toFixed(1)}"/>${arrow(`gold${on(lit, 'dot', 'len')}`, at, base, size * PX)}${lit === 'p0' ? line('part', p, corner) : ''}${lit === 'p1' ? line('part', corner, end) : ''}${arrow(`tan${on(lit, 'dot', 'p0', 'p1')}`, at, t, PX)}<circle class="ball" cx="${p[0]}" cy="${p[1]}" r="7"/>`;
+    const deg = Number($('t').value), t = deg * DEG, u = [Math.cos(t), Math.sin(t)], slope = slopeAlong(at, t), now = hill(...at), cut = (d) => hill(at[0] + d * u[0], at[1] + d * u[1]);
+    const fits = (d) => Math.abs(at[0] + d * u[0]) <= 2.4 && Math.abs(at[1] + d * u[1]) <= 2.4 && cut(d) < 2.9, end = (step) => { let d = 0; while (Math.abs(d) < 1.88 && fits(d + step)) d += step; return d; }; // 只画山谷里的那一段
+    most = Math.max(most, slope);
+    least = Math.min(least, slope);
+    s.draw({ ball: at, cuts: [{ dir: u, alpha: 0.75 }], arrows: [{ from: at, to: at.map((x, i) => x + 0.8 * u[i]) }] });
+    $('tV').textContent = `${deg}°`;
+    $('top').innerHTML = `<svg class="pl" viewBox="0 0 300 130" role="img" aria-label="${tr`沿这个方向切出来的曲线，黄线是脚下的斜率`}"><path class="line" d="${v.path(cut, 60, end(-0.02), end(0.02))}"/><path class="soft2" d="M${v.X(-0.75)} ${v.Y(now - 0.75 * slope)}L${v.X(0.75)} ${v.Y(now + 0.75 * slope)}"/><circle class="ball" cx="${v.X(0)}" cy="${v.Y(now)}" r="7"/><text x="292" y="124" text-anchor="end">${tr`往前走 →`}</text></svg>`;
+    $('trio').innerHTML = [[tr`方向导数`, slope], [tr`试过的最大`, most], [tr`试过的最小`, least]].map(([n, x]) => `<div><small>${n}</small><code>${x > 0 ? '+' : ''}${fix(x)}</code></div>`).join('');
+    $('note').textContent = deg === 0 || deg === 360 ? tr`正好只动 w₀，量出来的就是 ∂L/∂w₀。` : deg === 90 ? tr`正好只动 w₁，量出来的就是 ∂L/∂w₁。` : slope > size * 0.99 ? tr`最陡的上坡，就在这附近。` : slope < -size * 0.99 ? tr`最陡的下坡，就在这附近。` : Math.abs(slope) < 0.07 ? tr`几乎是横着走，不上也不下。` : slope > 0 ? tr`在上坡。转一转，找出最陡的方向。` : tr`在下坡。转一转，找出最陡的方向。`;
+    press(tabs, [0, 90].indexOf(deg));
+  };
+  const tabs = [[0, tr`只动 w₀`], [90, tr`只动 w₁`]].map(([d, n]) => make('btn', n, () => { $('t').value = d; draw(); }));
+  $('tabs').append(...tabs);
+  $('t').addEventListener('input', draw);
+  draw();
+  return () => s.stop();
+}
+
+// ---------- 每个方向留下一根线，最长的那根就是梯度 ----------
+function rose(root, eqEl) {
+  const at = SPOT, g = hillGrad(...at), size = Math.hypot(...g), base = Math.atan2(g[1], g[0]), S = 100, O = 150, STEP = 5;
+  const $ = setup(root, `<svg class="pl compass big" viewBox="0 0 300 300" role="img" aria-label="${tr`每个方向一根线，长短是方向导数的大小。最长的一根和梯度重合`}"><path class="cross" d="M12 150H288M150 12V288"/><circle class="rim" cx="150" cy="150" r="${S}"/><text x="288" y="144" text-anchor="end">w₀</text><text x="156" y="20">w₁</text><g id="in"></g></svg>
+    <div class="acts"><button class="act" id="go" type="button">${tr`转一圈`}</button></div>${range('t', [0, 360, STEP], 100, tr`u 朝哪边`)}<div class="tabs wrap" id="tabs" hidden></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const seen = new Set();
+  let lit = '', open = 0, deg = 100, left = 0;
+  const wrap = (d) => ((d + 540) % 360) - 180;
+  const draw = () => {
+    const t = deg * DEG, phi = wrap(deg - base / DEG), slope = slopeAlong(at, t), [ux, uy] = [S * Math.cos(t), -S * Math.sin(t)];
+    seen.add(Math.round(deg / STEP) * STEP % 360);
+    const petals = [...seen].map((d) => { const D = slopeAlong(at, d * DEG), L = Math.abs(D) * S; return `<path class="${D > 0 ? 'rise' : 'fall'}" d="M${O} ${O}l${(L * Math.cos(d * DEG)).toFixed(1)} ${(-L * Math.sin(d * DEG)).toFixed(1)}"/>`; }).join('');
+    const r = 30, turn = `M${(O + r * Math.cos(base)).toFixed(1)} ${(O - r * Math.sin(base)).toFixed(1)}A${r} ${r} 0 0 ${phi > 0 ? 0 : 1} ${(O + r * Math.cos(t)).toFixed(1)} ${(O - r * Math.sin(t)).toFixed(1)}`;
+    $('in').innerHTML = `<g class="${lit && lit !== 'slope' ? 'off' : ''}">${petals}</g>${open ? `<g class="${on(lit, 'dot', 'len', 'cos')}">${ray('sum', O, O, g[0] * S, -g[1] * S)}</g>` : ''}<path class="${slope > 0 ? 'rise' : 'fall'} thick${on(lit, 'slope')}" d="M${O} ${O}l${(Math.abs(slope) * ux).toFixed(1)} ${(Math.abs(slope) * uy).toFixed(1)}"/><g class="${on(lit, 'dot', 'cos', 'p0', 'p1')}">${ray('w0', O, O, ux, uy)}</g>${lit === 'p0' ? line('part', [O, O], [O + ux, O]) : ''}${lit === 'p1' ? line('part', [O + ux, O], [O + ux, O + uy]) : ''}${open > 1 ? `<path class="turn${on(lit, 'cos')}" d="${turn}"/>` : ''}<circle class="ball" cx="${O}" cy="${O}" r="6"/><text class="who" x="${O + ux * 1.13}" y="${O + uy * 1.13 + 4}" text-anchor="middle">u</text>`;
+    $('t').value = deg;
+    $('tV').textContent = open > 1 ? `φ = ${fix(Math.abs(phi), 0)}°` : `${fix(deg, 0)}°`;
     eq.set('slope', fix(slope));
     eq.set('p0', fix(g[0] * Math.cos(t)));
     eq.set('p1', fix(g[1] * Math.sin(t)));
     eq.set('dot', fix(slope));
     eq.set('len', fix(size));
-    eq.set('cos', fix(cos));
-    $('note').textContent = lit === 'p0' ? tr`u 里往右的那一段，乘上往右的斜率。` : lit === 'p1' ? tr`u 里往上的那一段，乘上往上的斜率。` : Math.abs(phi) < 3 ? tr`影子最长：增长最快。` : Math.abs(Math.abs(phi) - 90) < 3 ? tr`没有影子：正沿着等高线走，斜率是 0。` : Math.abs(phi) > 177 ? tr`影子整个反过来：下降最快。` : cos < 0 ? tr`影子落到了反面：斜率是负的，在下降。` : tr`白色那段是影子，越短，增长越慢。`;
-    press(tabs, [0, 90, 180].indexOf(phi));
+    eq.set('cos', fix(Math.cos(phi * DEG)));
+    const off = Math.abs(phi), full = seen.size >= 360 / STEP;
+    $('note').textContent = lit === 'p0' ? tr`u 里往右的那一段，乘上往右的斜率。` : lit === 'p1' ? tr`u 里往上的那一段，乘上往上的斜率。` : left > 0 || (!full && !open) ? tr`每个方向留下一根线，长短是方向导数的大小。黄的在增长，紫的在下降。` : !open ? tr`一圈转完，最长的黄线只有一根。它是谁？看公式的下一步。` : off < 3 ? tr`同向：方向导数最大，正好等于梯度的长度。` : Math.abs(off - 90) < 3 ? tr`垂直：方向导数是 0，不增也不减。` : off > 177 ? tr`反向：方向导数最小，下降最快。` : off < 90 ? tr`夹角越小，越接近最大。` : tr`夹角超过 90°，方向导数变成负的，在下降。`;
+    press(tabs, [0, 90, 180].findIndex((d) => Math.abs(off - d) < 1));
   };
-  const eq = formula(eqEl, ['slope', 'p0', 'p1', 'dot', 'len gold', 'cos'], (name) => { lit = name; draw(); });
-  const tabs = [[0, tr`同向`], [90, tr`垂直`], [180, tr`反向`]].map(([d, s]) => make('btn', s, () => { $('t').value = d; draw(); }));
+  const spin = ticker((dt) => { const d = Math.min(left, dt * 0.14); left -= d; deg = (deg + d) % 360; draw(); return left > 0; });
+  const tabs = [[0, tr`同向`], [90, tr`垂直`], [180, tr`反向`]].map(([d, n]) => make('btn', n, () => { spin.stop(); left = 0; deg = (base / DEG + d) % 360; draw(); }));
   $('tabs').append(...tabs);
-  drag(root.querySelector('.map'), (x, y) => { if (Math.hypot(x - p[0], y - p[1]) < 8) return; const d = (Math.atan2(p[1] - y, x - p[0]) - base) / DEG; $('t').value = Math.round(((d + 540) % 360) - 180); draw(); });
-  $('t').addEventListener('input', draw);
+  const eq = formula(eqEl, ['slope', 'p0', 'p1', 'dot', 'len gold', 'cos'], (name) => { lit = name; draw(); }, { opens: [tr`写成点积`, tr`再拆开`], onOpen: (n) => { open = n; $('tabs').hidden = n < 2; draw(); } });
+  $('go').addEventListener('click', () => { if (still()) { for (let d = 0; d < 360; d += STEP) seen.add(d); draw(); } else { left = 360; spin.start(); } });
+  $('t').addEventListener('input', () => { spin.stop(); left = 0; deg = Number($('t').value); draw(); });
   draw();
+  return () => spin.stop();
 }
 
 // ---------- 学习率：方向对了，走多远 ----------
@@ -205,4 +224,4 @@ const quiz = choose([
   { ask: '某一点 ∇L = 0，能断定什么？', options: ['L 在这里最小', 'L 在这里等于 0', '只能说 L 在这里的一阶变化是 0'], right: 2, why: '全局最小、局部最小、局部最大、鞍点，梯度都是 0。' }
 ]);
 
-export const mounts = { nudge, legs, shadow, map, stride, descent, grow, quiz };
+export const mounts = { nudge, legs, heading, rose, map, stride, descent, grow, quiz };

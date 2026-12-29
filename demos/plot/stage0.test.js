@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import ref from '../fixtures/numpy-reference.json';
 import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
-import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SLOPE_AT, contour, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk } from '../gradient/math.js';
+import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SLOPE_AT, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk } from '../gradient/math.js';
 import { CURVE, EXACT, PICK, moved, slopes } from '../numeric/math.js';
 import { NOW, RATES, SCORES, TOTAL, X, forward, lossOfScores, push } from '../chain/math.js';
 import { MARKS, WAYS, run as roll, slopeOfSigmoid } from '../saturate/math.js';
@@ -44,7 +44,8 @@ describe('第 3 章', () => {
     // 学习率：小的时候预测准，0.8 上下降得最多，1.5 已经比原来高
     const tiny = strideAt(0.05); expect(Math.abs(tiny.now - 0.05 * tiny.square - tiny.after)).toBeLessThan(0.005);
     expect(strideAt(0.8).after).toBeLessThan(strideAt(0.6).after); expect(strideAt(0.8).after).toBeLessThan(strideAt(1).after); expect(strideAt(1.5).after).toBeGreaterThan(tiny.now);
-    contour(1.4).flat().forEach(([x, y]) => expect(hill(x, y)).toBeCloseTo(1.4, 1));
+    // 每个方向的方向导数，都是两个偏导数按 u 的两段加起来
+    for (const d of [0, 20, 90, 200, 315]) { const t = (d * Math.PI) / 180, g = hillGrad(...SPOT); expect(slopeAlong(SPOT, t)).toBeCloseTo(g[0] * Math.cos(t) + g[1] * Math.sin(t), 5); }
     expect((lossAt(200, 1e-4) - lossAt(200, -1e-4)) / 2e-4).toBeCloseTo(G0.W[0][200], 6);
     const size2 = [...G0.W, G0.b].reduce((s, w) => s + norm(w) ** 2, 0);
 near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 2);

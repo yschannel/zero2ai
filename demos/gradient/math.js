@@ -26,6 +26,8 @@ export const hill = (x, y) => 1.9 - 1.5 * Math.exp(-((x + 1.1) ** 2 + (y + 0.6) 
 export const hillGrad = (x, y, e = 1e-5) => [(hill(x + e, y) - hill(x - e, y)) / (2 * e), (hill(x, y + e) - hill(x, y - e)) / (2 * e)];
 /** 地图上的两个位置：左边那个坑的坡上，和它的最低点（梯度是 0） */
 export const SLOPE_AT = [-0.5, 0], BOTTOM = [-1.01917, -0.55583];
+/** 偏导数、方向导数、梯度三张图都从这里看：梯度的长度约 1.23，不和 u 的长度 1 撞在一起 */
+export const SPOT = [1.5, 1.5];
 export const HILL_STARTS = [[-0.2, -1.4], [1.8, 1.6], [0.35, 0.05], [-1.9, 1.7]];
 
 /** 在 p 这一点，沿着角度 t 走，损失的斜率。直接用差分量出来，不经过梯度 */
@@ -39,13 +41,3 @@ export function strideAt(lr) {
   return { now: along(0), after: along(lr), square: g[0] ** 2 + g[1] ** 2, along };
 }
 export const HILL_RATE = 0.45;
-/** 等高线：在 n×n 的格子上找高度正好是 level 的地方，连成一小段一小段 */
-export function contour(level, r = 2.4, n = 60) {
-  const at = (i) => -r + (2 * r * i) / n, out = [];
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [at(a), at(b), hill(at(a), at(b)) - level]), hit = [];
-    c.forEach((p, k) => { const q = c[(k + 1) % 4]; if (p[2] < 0 !== q[2] < 0) { const s = p[2] / (p[2] - q[2]); hit.push([p[0] + s * (q[0] - p[0]), p[1] + s * (q[1] - p[1])]); } });
-    for (let k = 0; k + 1 < hit.length; k += 2) out.push([hit[k], hit[k + 1]]);
-  }
-  return out;
-}
