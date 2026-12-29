@@ -9,7 +9,9 @@ goals:
 prev:
   text: 2.7 Cross-entropy
   link: /en/02-7-cross-entropy
-next: false
+next:
+  text: Chapter 3 Gradients
+  link: /en/03-gradient
 ---
 
 <p class="az-kicker">2.8</p>

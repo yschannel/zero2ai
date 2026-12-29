@@ -9,7 +9,9 @@ goals:
 prev:
   text: 2.7 交差エントロピー
   link: /ja/02-7-cross-entropy
-next: false
+next:
+  text: 第3章 勾配
+  link: /ja/03-gradient
 ---
 
 <p class="az-kicker">2.8</p>
