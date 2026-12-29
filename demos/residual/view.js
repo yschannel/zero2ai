@@ -1,13 +1,11 @@
 // 3.3 线性回归的 demo。在页面里写 <Demo name="residual/guess" />。
 import { make, setup } from '../shelf/dom.js';
 import { axes, fix } from '../plot/math.js';
-import { choose, press, range } from '../plot/dom.js';
+import { choose, press, range, still } from '../plot/dom.js';
 import { dot, on, seg, short, signed, tangentAt, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
-import { BEST, N, ONE, X, Y, columnOf, errors, grad, guessOf, loss, one, paths } from './math.js';
+import { BIG, ONE, X, Y, errors, gradOf, guessOf, loss, one, terms } from './math.js';
 import { tr } from '../i18n/index.js';
-
-const SUB = ['₁', '₂'];
 
 // ---------- 开头：两个旋钮，两单一起动 ----------
 function guess(root) {
@@ -51,59 +49,117 @@ function pass(root, eqEl) {
   draw();
 }
 
-// ---------- 很多单：一个权重通往每一单的误差，每条路都要算 ----------
-const SETS = [[2, 1], [1, 1], [0, 0], BEST];
-function routes(root, eqEl) {
-  const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div><p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="btn" id="new" type="button">${tr`换一组 w`}</button></div><p class="note tall" id="note"></p>`, 'mid');
-  const WX = 22, RX = 168, LX = 298, YS = [50, 140];
-  let j = 0, n = 0, lit = '';
+// ---------- 三张矩阵图共用：4 单 × 3 个特征，照数学书的样子排，方括号里只有数 ----------
+const { X: A, Y: PAID, w: WB, r: RB } = BIG, ROWS = A.length, COLS = WB.length, CW = 28, RH = 30;
+const par = (v) => (v < 0 ? `(${short(v)})` : short(v));
+const num = (n) => ['₁', '₂', '₃', '₄'][n];
+/** 一对方括号，里面 rows 行 cols 列，(x, y) 是左上角 */
+const brackets = (x, y, rows, cols, cw = CW) => { const w = cols * cw + 10, h = rows * RH; return `<path class="brk" d="M${x + 5} ${y}H${x}V${y + h}H${x + 5}M${x + w - 5} ${y}H${x + w}V${y + h}H${x + w - 5}"/>`; };
+/** 一格数。state：on 点亮，cur 正算到它，off 淡下去 */
+const cell = (tone, x, y, text, state = '', data = '', cw = CW) => `<g class="num t${tone} ${state}" ${data}><rect x="${x + 1}" y="${y + 2}" width="${cw - 2}" height="${RH - 4}" rx="5"/><text x="${x + cw / 2}" y="${y + RH / 2 + 5}" text-anchor="middle">${text}</text></g>`;
+const tag = (x, y, text, state = '', tone = '', anchor = 'middle') => `<text class="mark ${tone} ${state}" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+/** 点了公式的零件：是它就点亮，不是就淡下去；没点的时候，标出现在的 i、j */
+const state = (lit, name, now) => (lit ? (lit === name && now ? 'on' : 'off') : now ? 'cur' : '');
+/** 底下那行算式也跟着亮：公式的零件 → 算式里的颜色 */
+const TONE = { err: 'pk', r: 'pk', feat: 'bl', xt: 'bl', weight: 'yl', sum: 'or', grad: 'gn' };
+const follow = (el, lit) => { el.dataset.lit = TONE[lit] ?? ''; };
+/** 点格子选 i、j，键盘也能用 */
+const pickable = (box, go) => {
+  const hit = (e) => { const t = e.target.closest('[data-pick]'); if (t) { e.preventDefault(); go(t.dataset); box.querySelector(`[data-pick="${t.dataset.pick}"]`)?.focus?.({ preventScroll: true }); } };
+  box.addEventListener('click', hit);
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') hit(e); });
+};
+const spot = (i, j) => `data-pick="${i},${j}" data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="${tr`第 ${i + 1} 单，第 ${j + 1} 个特征`}"`;
+
+// ---------- r = Xw − y 摊开：i 选一行，j 选一列 ----------
+function expand(root, eqEl) {
+  const $ = setup(root, `<small class="cap">${tr`4 单，3 个特征：斤数、公里数、袋子数。点 X 的一格，换 i 和 j`}</small><div id="top"></div><p class="ask small tight" id="sum" aria-live="polite"></p><p class="note tall" id="note"></p>`, 'mid');
+  const x0 = 30, y0 = 44, xw = x0 + COLS * CW + 20, xy = xw + CW + 34, xr = xy + CW + 34, mid = y0 + (ROWS * RH) / 2 + 6;
+  let i = 1, j = 0, lit = '';
   const draw = () => {
-    const w = SETS[n], r = errors(w), way = paths(w, j), sum = grad(w)[j];
-    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 190" role="img" aria-label="${tr`从权重出发，经过每一单的误差，走到损失`}">
-      ${[0, 1].filter((k) => k !== j).flatMap((k) => YS.map((y) => seg('faint', [WX + 12, YS[k]], [RX - 14, y]))).join('')}
-      <g class="${on(lit, 'feat', 'sum', 'grad')}">${YS.map((y, i) => seg('b', [WX + 12, YS[j]], [RX - 14, y]) + word('b', WX + 12 + (RX - WX - 26) * 0.66, YS[j] + (y - YS[j]) * 0.66 - 8, 'middle', String(X[i][j]))).join('')}</g>
-      <g class="${on(lit, 'err', 'sum', 'grad')}">${YS.map((y, i) => seg('p', [RX + 14, y], [LX - 12, 95]) + word('p', (RX + LX) / 2 + 6, (y + 95) / 2 + (i ? 20 : -12), 'middle', short(r[i], 1))).join('')}</g>
-      ${YS.map((y, k) => `<circle class="node${k === j ? ' pickd' : ''}" cx="${WX}" cy="${y}" r="14"/><text class="nd" x="${WX}" y="${y + 4}" text-anchor="middle">w${SUB[k]}</text><circle class="node" cx="${RX}" cy="${y}" r="14"/><text class="nd" x="${RX}" y="${y + 4}" text-anchor="middle">r${SUB[k]}</text>`).join('')}
-      <circle class="node" cx="${LX}" cy="95" r="14"/><text class="nd" x="${LX}" y="99" text-anchor="middle">L</text>
-      <text x="${WX - 14}" y="184">w = (${w.map((v) => short(v, 1)).join(', ')})</text><text x="${RX}" y="184" text-anchor="middle">${tr`一单一个误差`}</text></svg>`;
-    $('sum').innerHTML = `${tr`2/${N}`} × ( ${r.map((v, i) => `<i class="pk">${short(v, 1)}</i> × <i class="bl">${X[i][j]}</i>`).join(' + ')} ) = <b>${short(sum, 1)}</b>`;
-    eq.set('grad', short(sum, 1)); eq.set('two', short(2 / N));
-    $('note').textContent = r.every((v) => Math.abs(v) < 1e-9) ? tr`两单都猜准了，误差全是 0，梯度也是 0，w 不用动了。` : r.some((v) => Math.abs(v) < 1e-9) ? tr`第 ${r.findIndex((v) => Math.abs(v) < 1e-9) + 1} 单猜准了，误差是 0，这条路不出力。` : tr`第 1 单这条路是 ${short(way[0], 1)}，第 2 单这条路是 ${short(way[1], 1)}。` + (sum > 0 ? tr`加起来是正的，w${SUB[j]} 该调小。` : tr`加起来是负的，w${SUB[j]} 该调大。`);
-    press(tabs, j);
+    $('top').innerHTML = `<svg class="pl fine mx" viewBox="0 0 320 172" role="group" aria-label="${tr`X 乘 w，减去 y，等于 r`}">
+      ${A.map((_, m) => tag(12, y0 + m * RH + 20, `i=${m + 1}`, m === i ? 'now' : '')).join('')}${WB.map((_, k) => tag(x0 + 5 + k * CW + CW / 2, y0 - 8, `j=${k + 1}`, k === j ? 'now' : '')).join('')}
+      ${tag(x0 + 5 + (COLS * CW) / 2, 14, 'X (4, 3)')}${tag(xw + 19, 14, 'w (3,)')}${tag(xy + 19, 14, 'y (4,)')}${tag(xr + 19, 14, 'r (4,)')}
+      ${brackets(x0, y0, ROWS, COLS)}${A.flatMap((row, m) => row.map((v, k) => cell('b', x0 + 5 + k * CW, y0 + m * RH, v, lit === 'each' ? (m === i ? 'on' : 'off') : lit === 'feat' ? (m === i && k === j ? 'on' : 'off') : state(lit, 'feat', m === i) + (!lit && m === i && k === j ? ' key' : ''), spot(m, k)))).join('')}
+      ${brackets(xw, y0 + RH / 2, COLS, 1)}${WB.map((v, k) => cell('y', xw + 5, y0 + RH / 2 + k * RH, v, lit === 'each' ? 'on' : lit ? (lit === 'weight' && k === j ? 'on' : 'off') : `cur${k === j ? ' key' : ''}`)).join('')}
+      <text class="op" x="${xy - 12}" y="${mid}" text-anchor="middle">−</text>${brackets(xy, y0, ROWS, 1)}${PAID.map((v, m) => cell('n', xy + 5, y0 + m * RH, v, state(lit, 'paid', m === i))).join('')}
+      <text class="op" x="${xr - 12}" y="${mid}" text-anchor="middle">=</text>${brackets(xr, y0, ROWS, 1)}${RB.map((v, m) => cell('p', xr + 5, y0 + m * RH, short(v), state(lit, 'err', m === i))).join('')}</svg>`;
+    follow($('sum'), lit);
+    $('sum').innerHTML = `r${num(i)} = ${A[i].map((v, k) => `<span class="${k === j ? 'term' : ''}"><i class="bl">${v}</i>×<i class="yl">${WB[k]}</i></span>`).join(' + ')} − ${PAID[i]} = <i class="pk">${short(RB[i])}</i>`;
+    eq.set('err', short(RB[i])); eq.set('feat', String(A[i][j])); eq.set('weight', String(WB[j])); eq.set('paid', String(PAID[i])); eq.set('each', 'j = 1, 2, 3');
+    $('note').textContent = lit === 'each' ? tr`i 不动，j 走完这一行：每个特征乘上自己的权重，加起来。`
+      : lit === 'feat' ? tr`X 的第 ${i + 1} 行、第 ${j + 1} 列：第 ${i + 1} 单的第 ${j + 1} 个特征。` : lit === 'weight' ? tr`w${num(j)} 是第 ${j + 1} 个特征的权重，四单共用。`
+      : lit === 'err' ? tr`第 ${i + 1} 单的误差。` : lit === 'paid' ? tr`第 ${i + 1} 单真的付了 ${PAID[i]} 元。` : tr`w${num(j)} 只出现在画线的那一项里，前面乘的是 ${A[i][j]}。`;
   };
-  const tabs = [0, 1].map((k) => make('btn', tr`看 w${SUB[k]}`, () => { j = k; draw(); }));
-  $('tabs').append(...tabs);
-  $('new').addEventListener('click', () => { n = (n + 1) % SETS.length; draw(); });
-  const eq = formula(eqEl, ['grad green', 'two', 'sum', 'err pink', 'feat blue'], (name) => { lit = name; draw(); });
+  const eq = formula(eqEl, ['err pink', 'each', 'feat blue', 'weight gold', 'paid'], (name) => { lit = name; draw(); });
+  pickable($('top'), (d) => { i = Number(d.i); j = Number(d.j); draw(); });
   draw();
 }
 
-// ---------- 一列点乘误差；把 X 转过来，列就成了行 ----------
-function turn(root, eqEl) {
-  const w = [2, 1], r = errors(w), g = grad(w), S = 46, G = 52, x0 = 22, y0 = 40, rx = 176, gx = 262;
-  const cell = (cls, x, y, t, id = '') => `<g class="cl ${cls}" ${id} style="transform:translate(${x}px,${y}px)"><rect width="${S}" height="${S}" rx="5"/><text x="${S / 2}" y="${S / 2 + 5}" text-anchor="middle">${t}</text></g>`;
-  const $ = setup(root, `<div id="top"><svg class="pl fine grids" viewBox="0 0 320 178" role="img" aria-label="${tr`X 的一列，和误差那一列，对着乘再加起来`}"><rect class="frame" id="frame" rx="8"/><rect class="frame pk" x="${rx - 5}" y="${y0 - 5}" width="${S + 10}" height="${G + S + 10}" rx="8"/>
-    ${X.flatMap((row, i) => row.map((v, k) => cell(k ? 'co' : 'cb', 0, 0, v, `data-i="${i}" data-j="${k}"`))).join('')}${r.map((v, i) => cell('cp', rx, y0 + i * G, short(v, 1))).join('')}${g.map((v, k) => cell('cg', gx, y0 + k * G, short(v, 1), `data-g="${k}" role="button" tabindex="0" aria-label="${tr`梯度第 ${k + 1} 格`}"`)).join('')}
-    <text id="xn" x="${x0}" y="24"></text><text x="${rx}" y="24">r (n,)</text><text x="${gx}" y="24">∇L (d,)</text><text class="op" x="${gx - 20}" y="${y0 + G + 2}" text-anchor="middle">=</text><text class="op" id="at" x="${rx - 25}" y="${y0 + G + 2}" text-anchor="middle"></text></svg></div>
-    <p class="ask small" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="flip" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
-  let j = 0, flipped = false, lit = '';
-  const xs = [...root.querySelectorAll('[data-i]')], gs = [...root.querySelectorAll('[data-g]')], frame = $('frame');
+// ---------- 盯住一列，一单一单往下加 ----------
+function add(root, eqEl) {
+  const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div><p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
+  const x0 = 30, y0 = 44, xr = x0 + COLS * CW + 18, xp = xr + CW + 26, xs = xp + 62, end = y0 + ROWS * RH, G = gradOf(A, RB);
+  let j = 0, i = 0, lit = '', wait = 0;
   const draw = () => {
-    xs.forEach((e) => { const i = Number(e.dataset.i), k = Number(e.dataset.j); e.style.transform = `translate(${x0 + (flipped ? i : k) * G}px,${y0 + (flipped ? k : i) * G}px)`; e.classList.toggle('dimmed', k !== j || Boolean(lit && lit !== 'xt')); });
-    gs.forEach((e, k) => { e.classList.toggle('dimmed', k !== j || Boolean(lit && lit !== 'grad')); });
-    const box = flipped ? [x0 - 5, y0 + j * G - 5, G + S + 10, S + 10] : [x0 + j * G - 5, y0 - 5, S + 10, G + S + 10];
-    ['x', 'y', 'width', 'height'].forEach((k, n) => { frame.style[k] = `${box[n]}px`; });
-    frame.setAttribute('class', `frame ${j ? 'or' : 'bl'}`);
-    $('xn').textContent = flipped ? 'Xᵀ (d, n)' : 'X (n, d)';
-    $('at').textContent = flipped ? '@' : '·';
-    $('sum').innerHTML = `${columnOf(j).map((v, i) => `<i class="${j ? 'or' : 'bl'}">${v}</i> × <i class="pk">${short(r[i], 1)}</i>`).join(' + ')} = <b>${short(g[j] * (N / 2), 1)}</b>`;
-    $('flip').textContent = flipped ? tr`转回去` : tr`把列转成行`;
-    $('note').textContent = flipped ? tr`列躺成了行，@ 正好拿它去碰 r。这就是 Xᵀ r。` : tr`点一格梯度，看它用到了什么：X 的第 ${j + 1} 列，和整个 r。`;
-    eq.set('two', short(2 / N));
+    const t = terms(A, RB, j), so = t.map((_, m) => t.slice(0, m + 1).reduce((a, b) => a + b, 0)), done = i === ROWS - 1, walk = lit === 'sum';
+    const seen = (m, s) => (m > i ? 'wait' : s);
+    $('top').innerHTML = `<svg class="pl fine mx" viewBox="0 0 320 204" role="group" aria-label="${tr`X 的一列和误差，一行一行相乘，再往下累加`}">
+      ${A.map((_, m) => tag(12, y0 + m * RH + 20, `i=${m + 1}`, walk ? (m === i ? 'now or' : '') : m === i ? 'now' : '')).join('')}${WB.map((_, k) => tag(x0 + 5 + k * CW + CW / 2, y0 - 8, `j=${k + 1}`, k === j ? 'now' : '')).join('')}
+      ${tag(x0 + 5 + (COLS * CW) / 2, 14, 'X (4, 3)')}${tag(xr + 19, 14, 'r (4,)')}${tag(xp + 22, 14, tr`相乘`)}${tag(xs + 22, 14, tr`加到`)}
+      ${brackets(x0, y0, ROWS, COLS)}${A.flatMap((row, m) => row.map((v, k) => cell('b', x0 + 5 + k * CW, y0 + m * RH, v, walk ? (k === j ? (m <= i ? 'on' : 'cur') : 'off') : lit ? (lit === 'feat' && k === j && m === i ? 'on' : 'off') : k === j ? `cur${m === i ? ' key' : ''}` : 'far', spot(m, k)))).join('')}
+      ${brackets(xr, y0, ROWS, 1)}${RB.map((v, m) => cell('p', xr + 5, y0 + m * RH, short(v), walk ? (m <= i ? 'on' : 'cur') : lit ? (lit === 'err' && m === i ? 'on' : 'off') : `cur${m === i ? ' key' : ''}`)).join('')}
+      ${t.map((v, m) => cell('n', xp, y0 + m * RH, short(v), seen(m, walk || !lit ? '' : 'off'), '', 44)).join('')}${so.map((v, m) => cell('o', xs, y0 + m * RH, short(v), seen(m, walk ? (m === i ? 'on' : '') : lit ? 'off' : m === i ? 'key' : ''), '', 44)).join('')}
+      <path class="guide" d="M${xp} ${end + 6}H${xs + 44}"/>${tag(xs - 4, end + 27, '×', done ? (lit && lit !== 'two' ? 'off' : '') : 'wait', '', 'end')}${cell('n', xs, end + 7, `2/${ROWS}`, done ? state(lit, 'two', Boolean(lit)) : 'wait', '', 44)}
+      ${tag(xp - 6, end + 27, `∂L/∂w${num(j)} =`, done ? (lit && lit !== 'grad' ? 'off' : 'now') : 'wait', 'gr', 'end')}${done ? cell('g', xp - 2, end + 7, short(G[j]), lit === 'grad' ? 'on' : lit ? 'off' : 'cur', '', 40) : ''}</svg>`;
+    follow($('sum'), lit);
+    $('sum').innerHTML = `${t.map((_, m) => `<span class="${m > i ? 'later' : m === i ? 'term' : ''}"><i class="pk">${par(RB[m])}</i>×<i class="bl">${A[m][j]}</i></span>`).join(' + ')} = <i class="or">${done ? short(so[ROWS - 1]) : '…'}</i>`;
+    eq.set('grad', done ? short(G[j]) : '…'); eq.set('two', `2/${ROWS}`); eq.set('sum', `i = ${i + 1}`); eq.set('err', short(RB[i])); eq.set('feat', String(A[i][j]));
+    $('go').textContent = done ? tr`从头再加` : tr`加下一单`;
+    $('note').textContent = lit === 'feat' ? tr`第 ${i + 1} 行、第 ${j + 1} 列，是 ${A[i][j]}。i 往下走，它也往下走，但一直在第 ${j + 1} 列。`
+      : lit === 'err' ? tr`第 ${i + 1} 单的误差，是 ${short(RB[i])}。` : lit === 'two' ? tr`2 来自平方求导，${ROWS} 是单数。` : walk ? tr`j 不动，i 从 1 走到 ${ROWS}，每一单加一项。`
+      : done ? (G[j] > 0 ? tr`加完了。结果是正的，w${num(j)} 该调小。` : tr`加完了。结果是负的，w${num(j)} 该调大。`) : tr`第 ${i + 1} 单：${par(RB[i])} × ${A[i][j]} = ${short(t[i])}，加到 ${short(so[i])}。`;
+    press(tabs, j);
   };
-  gs.forEach((e, k) => { const go = () => { j = k; draw(); }; e.addEventListener('click', go); e.addEventListener('keydown', (v) => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); go(); } }); });
+  const stop = () => clearInterval(wait);
+  const play = () => { stop(); i = still() ? ROWS - 1 : 0; wait = setInterval(() => { if (i < ROWS - 1) { i++; draw(); } if (i >= ROWS - 1) stop(); }, 700); };
+  const tabs = WB.map((_, k) => make('btn', `j = ${k + 1}`, () => { stop(); j = k; i = 0; draw(); }));
+  $('tabs').append(...tabs);
+  $('go').addEventListener('click', () => { stop(); i = i === ROWS - 1 ? 0 : i + 1; draw(); });
+  const eq = formula(eqEl, ['grad green', 'two', 'sum orange', 'err pink', 'feat blue'], (name) => { lit = name; if (name === 'sum') play(); else stop(); if (name === 'grad' || name === 'two') i = ROWS - 1; draw(); });
+  pickable($('top'), (d) => { stop(); i = Number(d.i); j = Number(d.j); draw(); });
+  draw();
+  return stop;
+}
+
+// ---------- 三个 j 一起算：X 的列转成行，就是一次矩阵乘法 ----------
+function turn(root, eqEl) {
+  const G = gradOf(A, RB), y0 = 34, H = ROWS * RH, xg = 2, xx = 92, xr = xx + ROWS * CW + 20, mid = y0 + H / 2 + 6, off = (rows) => y0 + ((ROWS - rows) * RH) / 2;
+  const $ = setup(root, `<div id="top"><svg class="pl fine mx" viewBox="0 0 320 172" role="group" aria-label="${tr`梯度等于 2/4 乘 X 的转置，再乘 r`}">${tag(xg + 24, 14, '∇L (3,)')}<text class="mark" id="xn" x="${xx + 5 + (ROWS * CW) / 2}" y="14" text-anchor="middle"></text>${tag(xr + 19, 14, 'r (4,)')}
+    ${brackets(xg, off(COLS), COLS, 1, 38)}${G.map((v, k) => cell('g', xg + 5, off(COLS) + k * RH, short(v), '', `data-g="${k}" data-pick="g${k}" data-j="${k}" role="button" tabindex="0" aria-label="${tr`梯度第 ${k + 1} 格`}"`, 38)).join('')}
+    <text class="op" x="59" y="${mid}" text-anchor="middle">=</text><g class="two" id="two"><text x="79" y="${mid - 13}" text-anchor="middle">2</text><path d="M71 ${mid - 6}H87"/><text x="79" y="${mid + 9}" text-anchor="middle">${ROWS}</text></g>
+    <g id="brk"></g>${A.flatMap((row, m) => row.map((v, k) => `<g class="slide" data-x="${m},${k}">${cell('b', 0, 0, v)}</g>`)).join('')}${brackets(xr, y0, ROWS, 1)}${RB.map((v, m) => cell('p', xr + 5, y0 + m * RH, short(v), '', 'data-r')).join('')}</svg></div>
+    <p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="flip" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
+  let j = 0, flipped = false, lit = '';
+  const paintNum = (g, tone, s) => g.setAttribute('class', `num t${tone} ${s}`);
+  const draw = () => {
+    root.querySelectorAll('[data-x]').forEach((g) => { const [m, k] = g.dataset.x.split(',').map(Number), pad = flipped ? 0 : CW / 2; g.style.transform = `translate(${xx + 5 + pad + (flipped ? m : k) * CW}px,${flipped ? off(COLS) + k * RH : y0 + m * RH}px)`; paintNum(g.firstElementChild, 'b', lit === 'xt' ? 'on' : lit ? 'off' : k === j ? 'cur key' : 'far'); });
+    root.querySelectorAll('[data-r]').forEach((g) => paintNum(g, 'p', lit === 'r' ? 'on' : lit ? 'off' : 'cur'));
+    root.querySelectorAll('[data-g]').forEach((g, k) => paintNum(g, 'g', lit === 'grad' ? 'on' : lit ? 'off' : k === j ? 'cur key' : 'far'));
+    $('two').setAttribute('class', `two ${lit === 'two' ? 'lit' : lit ? 'off' : ''}`);
+    $('brk').innerHTML = flipped ? brackets(xx, off(COLS), COLS, ROWS) : brackets(xx + CW / 2, y0, ROWS, COLS);
+    $('xn').textContent = flipped ? 'Xᵀ (3, 4)' : 'X (4, 3)';
+    const all = terms(A, RB, j).reduce((a, b) => a + b, 0);
+    follow($('sum'), lit);
+    $('sum').innerHTML = `${A.map((row, m) => `<i class="bl">${row[j]}</i>×<i class="pk">${par(RB[m])}</i>`).join(' + ')} = ${short(all)}<br>2/${ROWS} × ${par(all)} = <i class="gn">${short(G[j])}</i>`;
+    $('flip').textContent = flipped ? tr`转回去` : tr`把列转成行`;
+    $('note').textContent = lit === 'grad' ? tr`三个权重，三个偏导数，和 w 一样大。点一格看它怎么来的。` : lit === 'xt' ? tr`原来的 3 列，现在是 3 行。` : lit === 'r' ? tr`四单的误差，每一格梯度都用到全部四个。` : lit === 'two' ? tr`每一格都乘同一个 2/n，所以放在最外面。`
+      : flipped ? tr`第 ${j + 1} 行去碰 r，得到第 ${j + 1} 格。这就是一次普通的矩阵乘法。` : tr`第 ${j + 1} 格梯度，用的是 X 的第 ${j + 1} 列。可 @ 只会拿左边的行去碰。`;
+  };
+  pickable($('top'), (d) => { j = Number(d.j); draw(); });
   $('flip').addEventListener('click', () => { flipped = !flipped; draw(); });
-  const eq = formula(eqEl, ['grad green', 'two', 'xt blue', 'r pink'], (name) => { lit = name === 'two' ? '' : name; if (name === 'xt') flipped = true; draw(); });
+  const eq = formula(eqEl, ['grad green', 'two', 'xt blue', 'r pink'], (name) => { lit = name; if (name === 'xt') flipped = true; draw(); });
+  eq.set('two', `2/${ROWS}`);
   draw();
 }
 
@@ -113,4 +169,4 @@ const quiz = choose([
   { ask: '为什么是 Xᵀ，不是 X？', options: ['不转的话 shape 对不上', '每一格梯度，要拿 X 的一列去碰误差', '写成这样比较整齐'], right: 1, why: '@ 只会拿左边的一行去碰。要用列，就得先把列转成行。shape 对得上只能说明没写反，不是原因。' }
 ]);
 
-export const mounts = { guess, pass, routes, turn, quiz };
+export const mounts = { guess, pass, expand, add, turn, quiz };

@@ -6,7 +6,7 @@ import new6 from '../fixtures/new6.json';
 import { NEW6 } from '../pairs/math.js';
 import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
-import { BEST as PRICE, ONE, X as ORDERS, Y as PAID, errors as residuals, grad as slopeOfPrice, loss as priceLoss, one, paths } from '../residual/math.js';
+import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, gradOf as slopeFrom, loss as priceLoss, one, terms } from '../residual/math.js';
 import { MARKS, RIPE, WAYS, run as roll, slopeOfSigmoid, squashed, straight } from '../saturate/math.js';
 import { G, REAL, SCORES, SEEN, TRUTH, compare, lossOfScores, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
@@ -79,9 +79,10 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     expect(PARAMS).toBe(1587); for (const i of [0, 300, 700, 1200, 1583]) expect(measure(i)).toBeCloseTo(G0.W[Math.floor(i / CELLS)][i % CELLS], 6); expect(measure(1585)).toBeCloseTo(G0.b[1], 6);
   });
   it('3.3：误差、损失、梯度，和一条条路加起来；最好的两个权重', () => {
-    for (const { w, r, loss: L, grad: g } of r3.residual) { near([residuals(w), priceLoss(w), slopeOfPrice(w)], [r, L, g]); near(slopeOfPrice(w), [0, 1].map((j) => paths(w, j).reduce((a, b) => a + b, 0))); }
+    for (const { w, r, loss: L, grad: g } of r3.residual) near([residuals(w), priceLoss(w), slopeFrom(ORDERS, residuals(w))], [r, L, g]);
     near(PRICE, r3.best); expect(priceLoss(PRICE)).toBeCloseTo(0, 12);
-    near(slopeOfPrice([2, 1]), [8, 1]); near(slopeOfPrice([1, 1]), [-2, -4]); // 图里的数，和 week3 手算的数
+    near([BIG.r, slopeFrom(BIG.X, BIG.r)], [r3.big.r, r3.big.grad]); near([BIG.r, slopeFrom(BIG.X, BIG.r)], [[-1, 3, -2, 2], [6, -1, 3]]); // 图里的数
+    near(terms(BIG.X, BIG.r, 0), [-1, 9, -4, 8]);
     expect([ORDERS[1][0], PAID[1]]).toEqual([ONE.x, ONE.y]);
     for (const w of [0, 0.7, 2, 3]) { expect((one(w + 1e-6).L - one(w - 1e-6).L) / 2e-6).toBeCloseTo(one(w).dLdw, 5); expect(one(w).dLdw).toBeCloseTo(one(w).dLdr * one(w).drdw, 12); }
   });

@@ -6,11 +6,13 @@ export const N = X.length;
 export const guessOf = (w) => X.map((x) => dot(x, w));
 export const errors = (w) => guessOf(w).map((v, i) => v - Y[i]);
 export const loss = (w) => mean(errors(w).map((r) => r * r));
-export const columnOf = (j) => X.map((x) => x[j]);
-/** 第 j 个权重：每一单一条路，误差 × 特征，再乘 2/n */
-export const paths = (w, j) => errors(w).map((r, i) => (2 / N) * r * X[i][j]);
-export const grad = (w) => X[0].map((_, j) => paths(w, j).reduce((a, b) => a + b, 0));
 export const BEST = [0.6, 2.2];
+/** 第 j 个权重：每一单出一项，误差 × 特征 */
+export const terms = (X, r, j) => X.map((x, i) => r[i] * x[j]);
+/** 每一项加起来，再乘 2/n，就是 2/n · Xᵀ r 的第 j 格 */
+export const gradOf = (X, r) => X[0].map((_, j) => (2 / X.length) * terms(X, r, j).reduce((a, b) => a + b, 0));
+/** 大一点的例子：4 单，3 个特征 */
+export const BIG = { ...cases.big, r: cases.big.X.map((x, i) => dot(x, cases.big.w) - cases.big.Y[i]) };
 /** 只看第 2 单、只有一个权重：L = (wx − y)² */
 export const ONE = { x: 3, y: 4 };
 export const one = (w) => { const r = w * ONE.x - ONE.y; return { r, L: r * r, dLdr: 2 * r, drdw: ONE.x, dLdw: 2 * r * ONE.x }; };

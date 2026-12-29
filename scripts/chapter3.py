@@ -63,6 +63,9 @@ def chapter3(root, known, known_b):
     Xr, yr = np.array(c["X"], float), np.array(c["Y"], float)
     residual = [{"w": w, "r": (Xr @ np.array(w) - yr).tolist(), "loss": float(((Xr @ np.array(w) - yr) ** 2).mean()), "grad": (2 / len(yr) * Xr.T @ (Xr @ np.array(w) - yr)).tolist()} for w in ([2, 1], [1, 1], [0, 0], [0.5, 2.5])]
     best = np.linalg.solve(Xr, yr).tolist()
+    big = c["big"]
+    Xb, rb = np.array(big["X"], float), np.array(big["X"], float) @ np.array(big["w"], float) - np.array(big["Y"], float)
+    big = {"r": rb.tolist(), "grad": (2 / len(rb) * Xb.T @ rb).tolist()}
     # 3.4
     s = lambda z: 1 / (1 + np.exp(-z))
     marks = np.array([2.0, 0, -2, -10])
@@ -77,4 +80,4 @@ def chapter3(root, known, known_b):
     check = {"ok": rel_error(exact, central), "n": rel_error(exact * 6, central), "sign": rel_error(-exact, central), "half": rel_error(exact / 2, central), "label": rel_error(nolabel, central)}
     return {"loss0": float(loss(np.zeros((3, 528)), np.zeros(3), known, y3)), "g0": g0[0].tolist(), "dead": int((known.sum(0) == 0).sum()), "walk": walk,
             "norm": float(np.linalg.norm(exact)), "pick": float(gW[0][np.abs(gW[0]).argmax()]), "pickAt": int(np.abs(gW[0]).argmax()),
-            "residual": residual, "best": best, "saturate": sat, "G": G.tolist(), "check": check}
+            "residual": residual, "best": best, "big": big, "saturate": sat, "G": G.tolist(), "check": check}

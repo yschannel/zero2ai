@@ -84,26 +84,52 @@ $w$ 不直接碰 $L$，它先改变误差，误差再改变损失。中间隔了
 
 ## 很多单，很多权重
 
-单子多了，一个权重会影响每一单的误差。每一单都是一条从 $w_j$ 通往 $L$ 的路，全部算上，加起来：
+换一组大一点的：4 单，每单 3 个特征，所以有 3 个权重。把 $r = Xw - y$ 摊开。
 
-<Demo name="residual/routes">
+<mark>$i$ 数单子，选 $X$ 的行；$j$ 数特征，选 $X$ 的列</mark>：
+
+<Demo name="residual/expand">
+
+- $r_i$ 第 i 单误差
+- $=$
+- $\displaystyle\sum_j$ 走完一行
+- $X_{ij}$ 特征
+- $w_j$ 权重
+- $-$
+- $y_i$ 真价
+
+</Demo>
+
+只动一个 $w_j$。在第 $i$ 单里，它只出现在 $X_{ij} w_j$ 这一项，别的项都不动：
+
+$$\frac{\partial r_i}{\partial w_j} = X_{ij}$$
+
+可每一单里都有 $w_j$，它一动，$n$ 个误差全跟着动。损失是每一单 $r_i^2$ 的平均，那就一单一单地求导，再取平均。每一单还是刚才的两段相乘：
+
+$$\frac{\partial L}{\partial w_j} = \frac{1}{n}\sum_{i=1}^{n} 2r_i \cdot X_{ij}$$
+
+把 2 提到前面。<mark>$j$ 不动，$i$ 从 1 走到 $n$，一单加一项</mark>：
+
+<Demo name="residual/add">
 
 - $\dfrac{\partial L}{\partial w_j}$ 要找的
 - $=$
 - $\dfrac{2}{n}$ 平方，平均
-- $\displaystyle\sum_i$ 每一单
+- $\displaystyle\sum_i$ 一单加一项
 - $r_i$ 误差
 - $X_{ij}$ 特征
 
 </Demo>
 
-读起来也顺：猜高了，$r_i$ 是正的，特征大的权重责任大，就多往下调；猜准了，$r_i$ 是 0，这一单不出力。
-
 ## 转置从哪来
 
-盯住一个权重，$j$ 不动，$i$ 从第一单走到最后一单，$X_{ij}$ 走过的正好是 $X$ 的第 $j$ **列**。所以每一格梯度，都是 $X$ 的一列点乘 $r$。
+上面只算了一个 $j$。$j$ 不动、$i$ 往下走，$X_{ij}$ 走过的是 $X$ 的第 $j$ **列**，所以每一格梯度，都是 $X$ 的一列点乘 $r$。
 
-可 `@` 只会拿[左边的一行去碰](/02-3-matmul#一行碰一列)。那就把列转成行：
+可 `@` 只会拿[左边的一行去碰](/02-3-matmul#一行碰一列)。那就把每一列横过来，当成一行：
+
+$$\begin{bmatrix} X_{11} & X_{21} & \cdots & X_{n1} \\ X_{12} & X_{22} & \cdots & X_{n2} \\ \vdots & \vdots & & \vdots \\ X_{1d} & X_{2d} & \cdots & X_{nd} \end{bmatrix} \begin{bmatrix} r_1 \\ r_2 \\ \vdots \\ r_n \end{bmatrix}$$
+
+看下标：每一行里，第一个数 $i$ 在变，第二个数 $j$ 不变。这正是 $\sum_i X_{ij}\, r_i$。横过来的 $X$，就是 $X^\top$：
 
 <Demo name="residual/turn">
 
