@@ -8,7 +8,7 @@ import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossA
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
 import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, gradOf as slopeFrom, loss as priceLoss, one, terms } from '../residual/math.js';
 import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, cross, crossSlope, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
-import { ERR, G, PICS, SCORES, SEEN, TRUTH, compare, lossOfScores, mixed, push } from '../blame/math.js';
+import { E as SMALL_E, ERR, G, PICS, SMALL_W, X as X4, scoresOf, SCORES, SEEN, TRUTH, compare, lossOfScores, mixed, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
 import { logL, logsum, product } from '../mle/math.js';
@@ -103,7 +103,9 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
   it('3.5：推得分的力，是概率减答案；小表格；误差表混出来就是梯度；量的和算的对得上', () => {
     SCORES.forEach((_, j) => { const at = (e) => lossOfScores(SCORES.map((v, k) => v + (k === j ? e : 0)), 0); expect((at(1e-6) - at(-1e-6)) / 2e-6).toBeCloseTo(push(SCORES, 0)[j], 6); });
     expect(push(SCORES, 0).reduce((a, b) => a + b, 0)).toBeCloseTo(0, 12); expect(SEEN[3][TRUTH[3]]).toBeCloseTo(0.795, 3);
-    near(G, r3.G);
+    near(G, r3.G); near(SMALL_E, r3.small);
+    // 动一个权重：只有第 k 个得分变，变的正好是 X_ij
+    X4[0].forEach((x, j) => SMALL_W.forEach((_, k) => { const W = SMALL_W.map((w) => [...w]); W[k][j] += 1; near(scoresOf(0, W).map((v, m) => v - scoresOf(0)[m]), [0, 1].map((m) => (m === k ? x : 0))); }));
     // 误差表：4 张图 × 3 个答案；第 k 列当比例混图，除以 4，就是第 k 套权重的梯度
     near(ERR, r3.mix.E); expect(PICS.length).toBe(4); ERR.forEach((row) => expect(row.reduce((a, b) => a + b, 0)).toBeCloseTo(0, 12));
     near([0, 1, 2].map((k) => mixed(k).map((v) => v / 4)), r3.mix.grad);

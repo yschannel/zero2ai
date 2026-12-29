@@ -1,7 +1,7 @@
 // 3.5 softmax 回归的 demo。在页面里写 <Demo name="blame/shove" />。
 import { make, setup } from '../shelf/dom.js';
 import { fix } from '../plot/math.js';
-import { canvasPic, choose, paint, press, still, ticker } from '../plot/dom.js';
+import { canvasPic, choose, paint, press, range, still, ticker } from '../plot/dom.js';
 import { dot, on, seg, short, signed, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
 import { CW, RH, brackets, cell, follow, paintNum, par, pickable, tag } from '../plot/matrix.js';
@@ -9,7 +9,7 @@ import { H, W } from '../nearest/math.js';
 import { NAMES } from '../gradient/math.js';
 import { PARAMS } from '../numeric/math.js';
 import { softmax } from '../softmax/math.js';
-import { E, ERR, G, NEW6, PICS, SCORES, SEEN, TRUTH, X, compare, lossOfScores, mixed, push } from './math.js';
+import { E, ERR, G, MODEL, NEW6, PICS, SCORES, SMALL_W, SEEN, TRUTH, X, compare, lossOfScores, mixed, push, scoresOf } from './math.js';
 import { tr } from '../i18n/index.js';
 
 // ---------- 开头：模型给一张图的三个概率 ----------
@@ -82,6 +82,74 @@ function table(root, eqEl) {
   draw();
 }
 
+// ---------- W_kj 是哪一个数：k 挑一套权重，j 挑一个特征 ----------
+function weight(root) {
+  const I = 3, x = PICS[I], best = MODEL.W[1].reduce((m, w, j) => (w * x[j] > MODEL.W[1][m] * x[m] ? j : m), 0);
+  const $ = setup(root, `<small class="cap">${tr`左边是第 4 张图，右边是三套权重。点右边换 k，点左边或拖滑块换 j`}</small><div id="top"></div>${range('j', [1, W * H, 1], best + 1, tr`第 j 个特征`)}<p class="ask small tight" id="sum" aria-live="polite"></p><p class="note tall" id="note"></p>`, 'mid');
+  const pic = image(x, 9), maps = MODEL.W.map((w) => image(w, 9 / 500)), Y = 44, big = 104, w0 = 60, at = (k) => 124 + k * 66;
+  const spot = (x0, y0, w, j, cls) => { const s = w / W, m = 2.5; return ['halo', cls].map((c) => `<rect class="aim ${c}" x="${(x0 + (j % W) * s - m).toFixed(1)}" y="${(y0 + Math.floor(j / W) * s - m).toFixed(1)}" width="${(s + 2 * m).toFixed(1)}" height="${(s + 2 * m).toFixed(1)}" rx="2"/>`).join(''); };
+  let k = 1;
+  const draw = () => {
+    const j = Number($('j').value) - 1, w = MODEL.W[k][j], v = x[j], name = tr(NAMES[k]);
+    $('jV').textContent = String(j + 1);
+    $('top').innerHTML = `<svg class="pl fine mx" data-small viewBox="0 0 320 146" role="group" aria-label="${tr`一张图和三套权重，同一个特征在四张图里都框了出来`}">${tag(big / 2, 14, tr`图 X`)}${tag(big / 2, 32, `i=${I + 1}`, 'now')}${tag(at(1) + w0 / 2, 14, tr`权重 W`)}
+      <g data-pic>${thumb(pic, 0, Y, big)}</g>${spot(0, Y, big, j, 'b')}
+      ${maps.map((href, c) => `<g class="pickmap ${c === k ? '' : 'far'}" data-pick="${c}" role="button" tabindex="0" aria-label="${tr`${tr(NAMES[c])}的权重`}">${thumb(href, at(c), Y, w0)}${spot(at(c), Y, w0, j, 'y')}</g>${tag(at(c) + w0 / 2, 32, `k=${c + 1}`, c === k ? 'now' : '')}${tag(at(c) + w0 / 2, Y + 72, tr(NAMES[c]), c === k ? 'now' : '')}`).join('')}</svg>`;
+    $('sum').innerHTML = `<i class="yl">W = ${fix(w, 3)}</i> &emsp;<i class="bl">X = ${v}</i> &emsp;<i class="gn">${tr`相乘`} ${fix(w * v, 3)}</i>`;
+    $('note').textContent = !w ? tr`k = ${k + 1}，j = ${j + 1}：${name}那套权重里，管第 ${j + 1} 个特征的是 0。它亮不亮，${name}的得分都不变。` : !v ? tr`k = ${k + 1}，j = ${j + 1}：权重是 ${fix(w, 3)}，可这张图的这一格没亮，这次用不上。` : tr`k = ${k + 1}，j = ${j + 1}：${name}那套权重里，管第 ${j + 1} 个特征的那一个。它给${name}加了 ${fix(w * v, 3)} 分。`;
+  };
+  pickable($('top'), (d) => { k = Number(d.pick); draw(); });
+  $('top').addEventListener('click', (e) => { const g = e.target.closest('[data-pic]'); if (!g) return; const r = g.getBoundingClientRect(), q = (v, n) => Math.min(n - 1, Math.max(0, Math.floor(v * n))); $('j').value = q((e.clientY - r.top) / r.height, H) * W + q((e.clientX - r.left) / r.width, W) + 1; draw(); });
+  $('j').addEventListener('input', draw);
+  draw();
+}
+
+// ---------- 小例子，只看第 1 张图：W 的第 k 行乘这张图；给一个权重加 1 ----------
+function score(root, eqEl) {
+  const $ = setup(root, `<small class="cap">${tr`小例子：4 个特征，2 个答案，只看第 1 张图。点 W 的一格，换 k 和 j`}</small><div id="top"></div><p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
+  const x = X[0], J = x.length, K = SMALL_W.length, cw = 32, y0 = 44, yw = y0 + ((J - K) * RH) / 2, xw = 34, xx = xw + J * cw + 10 + 30, xo = xx + CW + 10 + 34, mid = y0 + (J * RH) / 2 + 6;
+  let k = 1, j = 0, up = false, lit = '';
+  const draw = () => {
+    const now = SMALL_W.map((w, r) => w.map((v, c) => v + (up && r === k && c === j ? 1 : 0))), was = scoresOf(0), o = scoresOf(0, now);
+    const st = (name, hit, key) => (lit === 'each' && name !== 'score' ? (hit ? 'on' : 'off') : lit ? (lit === name && key ? 'on' : 'off') : hit ? `cur${key ? ' key' : ''}` : 'far');
+    $('top').innerHTML = `<svg class="pl fine mx" viewBox="0 0 320 172" role="group" aria-label="${tr`W 乘第 1 张图，等于两个得分`}">${tag(xw + 5 + (J * cw) / 2, 14, 'W (2, 4)')}${tag(xx + 19, 14, 'x₁ (4,)')}${tag(xo + 19, 14, 'o₁ (2,)')}
+      ${now.map((_, r) => tag(14, yw + r * RH + 20, `k=${r + 1}`, r === k ? 'now' : '')).join('')}${x.map((_, c) => tag(xw + 5 + c * cw + cw / 2, yw - 8, `j=${c + 1}`, c === j ? 'now' : '')).join('')}
+      ${brackets(xw, yw, K, J, cw)}${now.flatMap((row, r) => row.map((v, c) => cell('y', xw + 5 + c * cw, yw + r * RH, short(v), st('weight', r === k, r === k && c === j), `data-pick="${r},${c}" role="button" tabindex="0" aria-label="${tr`第 ${r + 1} 个答案，第 ${c + 1} 个特征`}"`, cw))).join('')}
+      ${x.map((_, c) => tag(xx - 3, y0 + c * RH + 20, `j=${c + 1}`, c === j ? 'now' : '', '', 'end')).join('')}${brackets(xx, y0, J, 1)}${x.map((v, c) => cell('b', xx + 5, y0 + c * RH, v, st('feat', true, c === j))).join('')}
+      <text class="op" x="${xo - 17}" y="${mid}" text-anchor="middle">=</text>${brackets(xo, yw, K, 1)}${o.map((v, r) => cell('g', xo + 5, yw + r * RH, short(v), st('score', r === k, r === k))).join('')}${up ? tag(xo + 42, yw + k * RH + 20, `+${o[k] - was[k]}`, 'now', 'gr', 'start') : ''}</svg>`;
+    follow($('sum'), { score: 'grad', feat: 'x' }[lit] ?? lit);
+    $('sum').innerHTML = `o${sub(1, k + 1)} = ${x.map((v, c) => `<span class="${c === j ? 'term' : ''}"><i class="yl">${par(now[k][c])}</i>×<i class="bl">${v}</i></span>`).join(' + ')} = <i class="gn">${short(o[k])}</i>`;
+    eq.set('score', short(o[k])); eq.set('each', 'j = 1 … 4'); eq.set('weight', short(now[k][j])); eq.set('feat', String(x[j]));
+    $('go').textContent = up ? tr`改回去` : tr`给 W${sub(k + 1, j + 1)} 加 1`;
+    $('note').textContent = up ? (x[j] ? tr`第 ${k + 1} 个得分从 ${was[k]} 变成 ${o[k]}，多了 ${x[j]}，正好是 X${sub(1, j + 1)}。另一个得分没动。` : tr`X${sub(1, j + 1)} 是 0，权重加了 1，得分一点没变。`) : lit === 'each' ? tr`k 不动，j 走完这一行：每个特征乘自己的权重，加起来。` : tr`W${sub(k + 1, j + 1)}：第 ${k + 1} 个答案，给第 ${j + 1} 个特征的权重。它只在画线的那一项里。`;
+  };
+  const eq = formula(eqEl, ['score green', 'each', 'weight gold', 'feat blue'], (name) => { lit = name; draw(); });
+  pickable($('top'), (d) => { [k, j] = d.pick.split(',').map(Number); up = false; draw(); });
+  $('go').addEventListener('click', () => { up = !up; draw(); });
+  draw();
+}
+
+// ---------- 一张图的梯度是一张乘法表：左边是误差，上面是特征，每个权重分到一格 ----------
+function share(root, eqEl) {
+  const $ = setup(root, `<small class="cap">${tr`还是第 1 张图。得分 4 和 3，过 softmax，减答案，就是左边的误差。点一格`}</small><div id="top"></div><p class="ask small tight" id="sum" aria-live="polite"></p><p class="note tall" id="note"></p>`, 'mid');
+  const x = X[0], e = E[0], cw = 46, xe = 34, xg = 106, yx = 36, yg = 88;
+  let k = 1, j = 0, lit = '';
+  const draw = () => {
+    const st = (name, hit) => (lit ? (lit === name ? 'on' : 'off') : hit ? 'cur key' : 'far');
+    $('top').innerHTML = `<svg class="pl fine mx" data-small viewBox="0 0 320 172" role="group" aria-label="${tr`乘法表：两个误差乘四个特征，得到 2 行 4 列`}">${tag(xg + 5 + 2 * cw, 12, 'x₁ (4,)')}${tag(xe + 5 + cw / 2, yg - 10, 'E₁ (2,)')}${tag(xg + 5 + 2 * cw, 168, tr`(2, 4)，和 W 一样大`)}
+      ${x.map((_, c) => tag(xg + 5 + c * cw + cw / 2, yx - 8, `j=${c + 1}`, c === j ? 'now' : '')).join('')}${e.map((_, r) => tag(14, yg + r * RH + 20, `k=${r + 1}`, r === k ? 'now' : '')).join('')}
+      ${brackets(xg, yx, 1, 4, cw)}${x.map((v, c) => cell('b', xg + 5 + c * cw, yx, v, st('feat', c === j), '', cw)).join('')}${brackets(xe, yg, 2, 1, cw)}${e.map((v, r) => cell('p', xe + 5, yg + r * RH, short(v), st('err', r === k), '', cw)).join('')}
+      ${brackets(xg, yg, 2, 4, cw)}${e.flatMap((a, r) => x.map((b, c) => cell('g', xg + 5 + c * cw, yg + r * RH, short(a * b), st('grad', r === k && c === j), `data-pick="${r},${c}" role="button" tabindex="0" aria-label="${tr`第 ${r + 1} 个答案，第 ${c + 1} 个特征`}"`, cw))).join('')}</svg>`;
+    follow($('sum'), lit);
+    $('sum').innerHTML = `W${sub(k + 1, j + 1)} → <i class="pk">${par(e[k])}</i>×<i class="bl">${x[j]}</i> = <i class="gn">${short(e[k] * x[j])}</i>`;
+    eq.set('grad', short(e[k] * x[j])); eq.set('err', short(e[k])); eq.set('feat', String(x[j]));
+    $('note').textContent = !x[j] ? tr`第 ${j + 1} 个特征是 0，W${sub(k + 1, j + 1)} 没起作用，梯度也是 0。` : e[k] > 0 ? tr`第 ${k + 1} 个得分给高了，W${sub(k + 1, j + 1)} 该调小。特征越大，梯度越大。` : tr`第 ${k + 1} 个得分给低了，W${sub(k + 1, j + 1)} 该调大。特征越大，梯度越大。`;
+  };
+  const eq = formula(eqEl, ['grad green', 'err pink', 'feat blue'], (name) => { lit = name; draw(); });
+  pickable($('top'), (d) => { [k, j] = d.pick.split(',').map(Number); draw(); });
+  draw();
+}
+
 // ---------- 盯住表的一列，一张图一张图往下混 ----------
 function mixer(root, eqEl) {
   const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div><div class="acts"><button class="act" id="go" type="button"></button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
@@ -97,7 +165,7 @@ function mixer(root, eqEl) {
       ${thumb(image(mixed(k, i), 1.8), xs, mid - 34, 74, lit && lit !== 'sum' && !walk ? 'off' : '')}${tag(xs + 37, mid + 52, done ? `÷ ${N} = ∇L${sub(k + 1)}` : tr`${i + 1} 张`, done ? 'now' : '')}</svg>`;
     eq.set('mean', walk ? `i = ${i + 1}` : `n = ${N}`); eq.set('err', fix(ERR[i][k])); eq.set('img', `i = ${i + 1}`); eq.set('sum', `k = ${k + 1}`);
     $('go').textContent = done ? tr`从头再加` : tr`加下一张`;
-    $('note').textContent = lit === 'err' ? tr`k = ${k + 1}，只用第 ${k + 1} 列：4 张图对${tr(NAMES[k])}的误差。` : lit === 'img' ? tr`一张图 528 格。i 换一张，j 在图里走。` : done ? tr`4 张都混完了。权重有 528 格，梯度也是一张图那么大。` : ERR[i][k] < 0 ? tr`第 ${i + 1} 张的误差是 ${fix(ERR[i][k])}，负的，反着混进去，成了紫色。` : tr`第 ${i + 1} 张的误差是 ${fix(ERR[i][k])}，混进去这么多。`;
+    $('note').textContent = lit === 'err' ? tr`k = ${k + 1}，只用第 ${k + 1} 列：4 张图对${tr(NAMES[k])}的误差。` : lit === 'img' ? tr`一张图 528 个特征，j 在图里走，i 换一张图。` : done ? tr`4 张都混完了。一套权重 528 个，梯度也是 528 个，一张图那么大。` : ERR[i][k] < 0 ? tr`第 ${i + 1} 张的误差是 ${fix(ERR[i][k])}，负的，反着混进去，成了紫色。` : tr`第 ${i + 1} 张的误差是 ${fix(ERR[i][k])}，混进去这么多。`;
     press(tabs, k);
   };
   const stop = () => clearInterval(wait);
@@ -112,13 +180,13 @@ function mixer(root, eqEl) {
 
 // ---------- 同一张梯度，竖着放和横着放：两个因子各自转置、对调，结果也就转置 ----------
 function layouts(root, eqEl) {
-  const n = X.length, J = X[0].length, K = E[0].length, CE = 36, y0 = 40, y1 = 204, xa = 26;
+  const n = X.length, J = X[0].length, K = E[0].length, CE = 42, y0 = 40, y1 = 204, xa = 26;
   // 竖着：Xᵀ (4,3) 在左，E (3,2) 在右；横着：Eᵀ (2,3) 在左，X (3,4) 在右。第 i 张图始终是左边的列、右边的行
   const L = { tall: { a: [J, n, CW], b: [n, K, CE], g: [J, K], left: 'Xᵀ (4, 3)', right: 'E (3, 2)', out: 'Xᵀ E (4, 2)' }, wide: { a: [K, n, CE], b: [n, J, CW], g: [K, J], left: 'Eᵀ (2, 3)', right: 'X (3, 4)', out: 'Eᵀ X (2, 4)' } };
   const slide = (data, inner) => `<g class="slide" ${data}>${inner}</g>`;
-  const $ = setup(root, `<small class="cap">${tr`3 张图（i），每张 4 格（j），2 个答案（k）。点一格梯度`}</small><div id="top"><svg class="pl fine mx" data-small viewBox="0 0 320 336" role="group" aria-label="${tr`上面两个矩阵相乘，下面是乘出来的梯度`}"><g id="frame"></g>
-    ${X.flatMap((row, i) => row.map((v, j) => slide(`data-x="${i},${j}"`, cell('b', 0, 0, v)))).join('')}${E.flatMap((row, i) => row.map((v, k) => slide(`data-e="${i},${k}"`, cell('p', 0, 0, short(v, 1), '', '', CE)))).join('')}
-    ${G.flatMap((row, k) => row.map((v, j) => slide(`data-g="${k},${j}"`, cell('g', 0, 0, short(v, 1), '', `data-pick="${k},${j}" role="button" tabindex="0" aria-label="${tr`第 ${k + 1} 个答案，第 ${j + 1} 格`}"`, CE)))).join('')}</svg></div>
+  const $ = setup(root, `<small class="cap">${tr`还是小例子：3 张图（i），4 个特征（j），2 个答案（k）`}</small><div id="top"><svg class="pl fine mx" data-small viewBox="0 0 320 336" role="group" aria-label="${tr`上面两个矩阵相乘，下面是乘出来的梯度`}"><g id="frame"></g>
+    ${X.flatMap((row, i) => row.map((v, j) => slide(`data-x="${i},${j}"`, cell('b', 0, 0, v)))).join('')}${E.flatMap((row, i) => row.map((v, k) => slide(`data-e="${i},${k}"`, cell('p', 0, 0, short(v), '', '', CE)))).join('')}
+    ${G.flatMap((row, k) => row.map((v, j) => slide(`data-g="${k},${j}"`, cell('g', 0, 0, short(v), '', `data-pick="${k},${j}" role="button" tabindex="0" aria-label="${tr`第 ${k + 1} 个答案，第 ${j + 1} 个特征`}"`, CE)))).join('')}</svg></div>
     <p class="ask small tight" id="sum" aria-live="polite"></p><div class="acts"><button class="act" id="flip" type="button"></button></div><p class="note tall" id="note"></p>`, 'mid');
   let k = 0, j = 1, wide = false, lit = '';
   const each = (name, go) => root.querySelectorAll(`[data-${name}]`).forEach((g) => { const [a, b] = g.dataset[name].split(',').map(Number), [x, y, s] = go(a, b); g.style.transform = `translate(${x}px,${y}px)`; paintNum(g.firstElementChild, { x: 'b', e: 'p', g: 'g' }[name], s); });
@@ -132,10 +200,10 @@ function layouts(root, eqEl) {
     $('frame').innerHTML = `${tag(xa + 5 + (ca * wa) / 2, 12, m.left)}${tag(xb + 5 + (cb * wb) / 2, 12, m.right)}${brackets(xa, ya, ra, ca, wa)}${brackets(xb, yb, rb, cb, wb)}${rows(12, ya, ra, wide ? 'k' : 'j', wide ? k : j)}${cols(xb, yb - 6, cb, wb, wide ? 'j' : 'k', wide ? j : k)}
       ${tag(xg + 5 + (cg * CE) / 2, y1 - 24, `= ${m.out}`)}${brackets(xg, y1, rg, cg, CE)}${rows(12, y1, rg, wide ? 'k' : 'j', wide ? k : j)}${cols(xg, y1 - 8, cg, CE, wide ? 'j' : 'k', wide ? j : k)}`;
     follow($('sum'), lit);
-    $('sum').innerHTML = `${X.map((row, i) => `<i class="bl">${row[j]}</i>×<i class="pk">${par(E[i][k])}</i>`).join(' + ')} = <i class="gn">${short(G[k][j], 1)}</i>`;
+    $('sum').innerHTML = `${X.map((row, i) => `<i class="bl">${row[j]}</i>×<i class="pk">${par(E[i][k])}</i>`).join(' + ')} = <i class="gn">${short(G[k][j])}</i>`;
     $('flip').textContent = wide ? tr`换成一列一个答案` : tr`换成一行一个答案`;
     $('note').textContent = lit === 'x' ? tr`X 的数一个没变，只是躺下或者站起来。` : lit === 'e' ? tr`每张图对每个答案的误差，概率减答案。` : lit === 'g' ? tr`同样的 8 个数，这里还没有除以 n。`
-      : wide ? tr`一行一个答案，和香蕉模型的 W 一样放。第 ${k + 1} 行碰第 ${j + 1} 列，算的还是那几个数。` : tr`一列一个答案。第 ${j + 1} 行碰第 ${k + 1} 列：第 ${j + 1} 格在三张图里的数，乘三张图对第 ${k + 1} 个答案的误差。`;
+      : wide ? tr`一行一个答案，和香蕉模型的 W 一样放。第 ${k + 1} 行碰第 ${j + 1} 列，算的还是那几个数。` : tr`一列一个答案。第 ${j + 1} 行碰第 ${k + 1} 列：第 ${j + 1} 个特征在三张图里的数，乘三张图对第 ${k + 1} 个答案的误差。`;
   };
   pickable($('top'), (d) => { [k, j] = d.pick.split(',').map(Number); draw(); });
   $('flip').addEventListener('click', () => { wide = !wide; draw(); });
@@ -161,4 +229,4 @@ const quiz = choose([
   { ask: '某一格在所有图里都是 0，这一格权重的梯度是？', options: ['0', '等于误差', '不一定'], right: 0, why: '误差再大，乘上 0 还是 0。没亮过的格子，什么也学不到。' }
 ]);
 
-export const mounts = { look, shove, table, mixer, layouts, speed, quiz };
+export const mounts = { look, shove, table, weight, score, share, mixer, layouts, speed, quiz };

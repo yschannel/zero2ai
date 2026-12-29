@@ -150,6 +150,7 @@
   & .mx .mark { font-size: 11px; fill: var(--dim); } & .mx .mark.now { fill: var(--vp-c-text-1); font-weight: 700; } & .mx .mark.now.or { fill: var(--az-orange); } & .mx .mark.gr { font-size: 13px; } & .mx .mark.gr.now { fill: var(--az-green); }
   & .mx .op { font-size: 17px; } & .mx .two text { font-size: 15px; fill: var(--vp-c-text-1); } & .mx .two path { stroke: var(--vp-c-text-1); stroke-width: 1.4; } & .mx .two.lit text { fill: var(--vp-c-brand-1); font-weight: 700; } & .mx .two.lit path { stroke: var(--vp-c-brand-1); }
   & .mx image { image-rendering: pixelated; }
+  & .mx .aim { fill: none; stroke-width: 1.8; } & .mx .aim.b { stroke: var(--az-blue); } & .mx .aim.y { stroke: var(--az-marker); } & .mx .aim.halo { stroke: #14130c; stroke-width: 5; } & .mx [data-pic] { cursor: crosshair; } & .mx .pickmap { cursor: pointer; } & .mx .pickmap:focus { outline: none; } & .mx .pickmap:focus-visible image { outline: 2px solid var(--vp-c-brand-1); }
   & .mx .spot { cursor: pointer; } & .mx .spot rect { fill: transparent; } & .mx .spot.here rect { fill: var(--az-pink); fill-opacity: 0.14; } & .mx .spot:focus { outline: none; } & .mx .spot:focus-visible rect { stroke: var(--vp-c-brand-1); stroke-width: 1.5; }
   & .mx .slide { transition: transform 0.7s ease-in-out; }
   & .ask[data-lit='pk'] i:not(.pk){ opacity: 0.25; } & .ask[data-lit='bl'] i:not(.bl){ opacity: 0.25; } & .ask[data-lit='yl'] i:not(.yl){ opacity: 0.25; }

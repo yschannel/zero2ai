@@ -40,7 +40,7 @@ next:
 
 $$\ell = -\ln p_c$$
 
-softmax 的分母，是三个 $e^{o}$ 加起来，记作 $S$：
+softmax 的分母叫 $S$，是三个得分各取 exp，再加起来：
 
 $$S = e^{o_1} + e^{o_2} + e^{o_3}$$
 
@@ -96,39 +96,67 @@ $$\frac{\partial \ln S}{\partial o_k} = \frac{e^{o_k}}{S} = p_k$$
 
 ## 每个答案一套权重
 
-权重也有两个下标。$W_{kj}$ 是第 $k$ 个答案给第 $j$ 格的权重。三个字母，这一页一直是这个意思：
+图上的一格，就是一个特征。香蕉模型有 528 个特征、3 个答案，[每个答案对每个特征都有一个权重](/02-4-linear#权重)：
+
+<Demo name="blame/weight" />
+
+要指明其中一个权重，得说两件事：哪个答案的，管哪个特征。所以它写成 $W_{kj}$，意思是<mark>第 $j$ 个特征每多 1，第 $k$ 个得分就多 $W_{kj}$</mark>。
 
 | | 指什么 | 香蕉模型里 |
 | --- | --- | --- |
 | $i$ | 第几张图 | 有 $n$ 张 |
-| $j$ | 图上的第几格 | 有 528 格 |
+| $j$ | 第几个特征 | 有 528 个 |
 | $k$ | 第几个答案 | 有 3 个 |
 
-$i$ 和 $j$ 沿用线性回归：第几个样本，第几个特征。$k$ 是新来的。
+$i$ 和 $j$ 跟线性回归里一样，$k$ 是新来的。
 
-要求的是 $\frac{\partial L}{\partial W_{kj}}$。先看一张图，第 $i$ 张。它的第 $k$ 个得分，是每一格乘上第 $k$ 套权重，加起来：
+## 动一个权重
 
-$$o_{ik} = \sum_j W_{kj} X_{ij} + b_k$$
+要求的是 $\frac{\partial L}{\partial W_{kj}}$：只动这一个权重，损失变多少。
 
-$W_{kj}$ 只出现在这个得分里，而且只在一项里，前面乘的是 $X_{ij}$：
+权重先碰到的是得分。第 $i$ 张图的第 $k$ 个得分，是 $W$ 的第 $k$ 行乘上这张图（偏置里没有 $W$，先不写）：
+
+<Demo name="blame/score">
+
+- $o_{ik}$ 得分
+- $=$
+- $\displaystyle\sum_j$ 加起来
+- $W_{kj}$ 权重
+- $X_{ij}$ 特征
+
+</Demo>
+
+$W_{kj}$ 加 1，第 $k$ 个得分多 $X_{ij}$，别的得分不动：
 
 $$\frac{\partial o_{ik}}{\partial W_{kj}} = X_{ij}$$
 
-它先推动得分，得分再推动损失，两段相乘：
+得分再推动损失，两段相乘：
 
 $$\frac{\partial \ell_i}{\partial W_{kj}} = \frac{\partial \ell_i}{\partial o_{ik}} \cdot \frac{\partial o_{ik}}{\partial W_{kj}}$$
 
-前一段就是表里的 $E_{ik}$，后一段是 $X_{ij}$：
+其中 $\frac{\partial \ell_i}{\partial o_{ik}}$ 是概率减答案，也就是误差表里的 $E_{ik}$。代进去：
 
-$$\frac{\partial \ell_i}{\partial W_{kj}} = E_{ik} X_{ij}$$
+<Demo name="blame/share">
 
-$n$ 张图取平均：
+- $\dfrac{\partial \ell_i}{\partial W_{kj}}$ 一张图的梯度
+- $=$
+- $E_{ik}$ 误差
+- $\cdot$
+- $X_{ij}$ 特征
+
+</Demo>
+
+这只是一张图。$n$ 张图取平均：
 
 $$\frac{\partial L}{\partial W_{kj}} = \frac{1}{n}\sum_i E_{ik} X_{ij}$$
 
-还是误差 × 特征，加起来。盯住一个答案，$k$ 就不动了，只用表的一列，和线性回归没有区别。
+还是误差 × 特征，加起来。
 
-$j$ 从第 1 格走到第 528 格，$X_{ij}$ 就凑成了整张图 $x_i$。所以第 $k$ 套权重的梯度，是<mark>把每张图按它在第 $k$ 列的误差混在一起</mark>：
+## 一套权重的梯度
+
+回到香蕉模型。盯住一个答案，$k$ 就不动了，只用表的一列，和线性回归没有区别。
+
+$j$ 走完 528 个特征，$X_{ij}$ 就凑成了 $x_i$，也就是整张图。所以第 $k$ 套权重的梯度，是<mark>把每张图按它在第 $k$ 列的误差混在一起</mark>：
 
 <Demo name="blame/mixer">
 
