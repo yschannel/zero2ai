@@ -141,9 +141,9 @@ function cross(root) {
   const add = () => { crossOf(next().xs).forEach((row, i) => row.forEach((v, j) => { sums[i][j] += v; })); n++; };
   const draw = () => {
     const avg = sums.map((row) => row.map((v) => Math.round(v / n))), all = avg.flat().reduce((s, v) => s + v, 0); // 照格子里写的数相加
-    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 262" role="img" aria-label="${tr`5 行 5 列的表，每一格是两根香蕉的 d 相乘`}">${avg.map((row, i) => `${word('n', X + C * (i + 0.5), 20, 'middle', `d${'₁₂₃₄₅'[i]}`)}${word('n', X - 10, Y + C * (i + 0.5) + 4, 'end', `d${'₁₂₃₄₅'[i]}`)}${row.map((v, j) => `<rect x="${X + j * C + 1}" y="${Y + i * C + 1}" width="${C - 2}" height="${C - 2}" rx="4" class="sq ${v < 0 ? 'neg' : 'pos'}" style="fill-opacity:${Math.min(0.6, (Math.abs(v) / 100) * 0.5).toFixed(2)}"/>${word('n', X + C * (j + 0.5), Y + C * (i + 0.5) + 4, 'middle', String(v).replace('-', '−'))}`).join('')}`).join('')}</svg>`;
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 262" role="img" aria-label="${tr`5 行 5 列的表，每一格是两根香蕉的偏差相乘`}">${avg.map((row, i) => `${word('n', X + C * (i + 0.5), 20, 'middle', `δ${'₁₂₃₄₅'[i]}`)}${word('n', X - 10, Y + C * (i + 0.5) + 4, 'end', `δ${'₁₂₃₄₅'[i]}`)}${row.map((v, j) => `<rect x="${X + j * C + 1}" y="${Y + i * C + 1}" width="${C - 2}" height="${C - 2}" rx="4" class="sq ${v < 0 ? 'neg' : 'pos'}" style="fill-opacity:${Math.min(0.6, (Math.abs(v) / 100) * 0.5).toFixed(2)}"/>${word('n', X + C * (j + 0.5), Y + C * (i + 0.5) + 4, 'middle', String(v).replace('-', '−'))}`).join('')}`).join('')}</svg>`;
     $('val').innerHTML = [[tr`抽了几轮`, n], [tr`25 格加起来`, String(all).replace('-', '−')], [tr`再 ÷ 25`, (all / 25).toFixed(1).replace('-', '−')]].map(([t, v]) => `<div><small>${t}</small><code>${v}</code></div>`).join('');
-    $('note').textContent = n < 500 ? tr`有正有负（黄正紫负）。多抽几轮，每一格取平均。` : tr`对角线靠近 100，是 σ²。别的有正有负，平均下来互相抵消，靠近 0。`;
+    $('note').textContent = n < 500 ? tr`每一格是左边的 δ 乘上边的 δ，黄正紫负。多抽几轮，每一格取平均。` : tr`对角线靠近 100，是 σ²。别的格子每轮都不是 0，但有正有负，平均下来靠近 0。`;
   };
   const t = ticker(() => { for (let i = 0; i < 100; i++) add(); left -= 100; draw(); return left > 0; });
   $('one').addEventListener('click', () => { add(); draw(); });
