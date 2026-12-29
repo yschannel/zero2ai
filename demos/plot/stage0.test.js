@@ -7,7 +7,7 @@ import { NEW6 } from '../pairs/math.js';
 import { BOTTOM, DEAD, G0, SLICE_STARTS, SLICE_STEP, SPOT, hill, hillGrad, lossAt, report, slice, slopeAlong, strideAt, walk, HILL_STARTS, HILL_RATE } from '../gradient/math.js';
 import { CURVE, EXACT, PARAMS, PICK, measure, moved, partsOf, rightDigits, slopes } from '../numeric/math.js';
 import { BEST as PRICE, BIG, ONE, X as ORDERS, Y as PAID, errors as residuals, gradOf as slopeFrom, loss as priceLoss, one, terms } from '../residual/math.js';
-import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
+import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, cross, crossSlope, run as roll, scoreOf, slopeOfSigmoid, straight, trail } from '../saturate/math.js';
 import { G, REAL, SCORES, SEEN, TRUTH, compare, lossOfScores, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
@@ -91,6 +91,9 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
     for (const w of Object.values(WAYS)) for (const z of [-7, -2, 0, 3]) { expect(w.first(z) * slopeOfSigmoid(z)).toBeCloseTo(w.slope(z), 12); expect((w.loss(z + 1e-5) - w.loss(z - 1e-5)) / 2e-5).toBeCloseTo(w.slope(z), 7); }
     expect(roll('ce', -6, 300, 0.12)).toBeGreaterThan(1);
     expect(roll('mse', -6, 300, 0.12)).toBeLessThan(-3);
+    // 正文里一步步的推导，每个等号两边都一样
+    for (const z of [-6, -1, 0.3, 4]) { const p = sigmoid(z), e = Math.exp(-z); expect(e / (1 + e) ** 2).toBeCloseTo(slopeOfSigmoid(z), 12); expect(e / (1 + e)).toBeCloseTo(1 - p, 12);
+      for (const y of [0, 1]) { expect(cross(y, z)).toBeCloseTo(-y * Math.log(p) - (1 - y) * Math.log(1 - p), 9); near([(-y / p + (1 - y) / (1 - p)) * p * (1 - p), -y * (1 - p) + (1 - y) * p, (cross(y, z + 1e-5) - cross(y, z - 1e-5)) / 2e-5], Array(3).fill(crossSlope(y, z)), 7); } }
     // 两张图对比：同一个起点，同样的学习率和步数，线性回归到底了，加了 σ 的几乎没动
     const L = trail(LINEAR, -6), S = trail(WAYS.mse, -6); expect(L.length).toBe(41); expect(L.at(-1)).toBeCloseTo(1, 2); expect(S.at(-1) + 6).toBeGreaterThan(0); expect(S.at(-1) + 6).toBeLessThan(0.03); expect(LINEAR.slope(-6)).toBe(-14);
     near([LINE, FIT], [r3.line, r3.fit], 1e-4); // 线真是最小二乘算的，得分真是逻辑回归训练出来的

@@ -7,6 +7,9 @@ export const WAYS = {
   ce: { loss: (z) => Math.log1p(Math.exp(-z)), first: (z) => -1 / sigmoid(z), slope: (z) => sigmoid(z) - 1 },
   mse: { loss: (z) => (sigmoid(z) - 1) ** 2, first: (z) => 2 * (sigmoid(z) - 1), slope: (z) => 2 * (sigmoid(z) - 1) * slopeOfSigmoid(z) }
 };
+/** 答案 y 是 1 或 0 都能用的交叉熵，和它对得分的斜率：概率减答案 */
+export const cross = (y, z) => (y ? Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)));
+export const crossSlope = (y, z) => sigmoid(z) - y;
 /** 对照：线性回归，得分就是预测，没有 σ */
 export const LINEAR = { loss: (z) => (z - 1) ** 2, slope: (z) => 2 * (z - 1) };
 /** 两边比赛用的学习率和步数，两边一样 */
