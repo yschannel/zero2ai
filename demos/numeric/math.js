@@ -24,9 +24,11 @@ export const partsOf = (e) => ({ real: TRUE, bend: 3 * AT * e, rest: e * e });
 /** 切线在 x 处有多高 */
 export const tangent = (x) => cube(AT) + TRUE * (x - AT);
 
-/** 实测的总误差，压在 a·ε² + δ/ε 下面 */
-export const BEND = 2.4, ROUND = 8e-17;
-export const bound = (e) => ({ bend: BEND * e * e, round: ROUND / e });
+/** ε = 10⁻ᵖ 时，中心差分量出的斜率从头数起对了几位（不算负号、0 和小数点） */
+export function rightDigits(p) {
+  const e = 10 ** -p, truth = EXACT.W[0][PICK].toFixed(12), got = ((moved(e) - moved(-e)) / (2 * e)).toFixed(12);
+  return got.slice(0, same(got, truth)).replace(/^-?0?\.?0*/, '').length;
+}
 
 /** 3.1 那三张图，从全 0 开始一格一格量：第 i 个参数，两边各挪一下（前 3 × 528 个是 W，最后 3 个是 b） */
 export const PARAMS = 3 * CELLS + 3;

@@ -19,22 +19,22 @@ next:
 
 # 数值梯度
 
-要沿 $-\nabla L$ 走，得先算出 $\nabla L$。先看只有一个参数 $w$ 的时候。
+要沿 $-\nabla L$ 走，得先算出 $\nabla L$，也就是每个参数的斜率。
 
-斜率是 $L$ 变了多少，除以 $w$ 动了多少。那就在旁边再取一个点，量一量。把它挪近，看比值：
+最直接的办法是**近似**：在旁边再取一个点，用两点连线的斜率，代替脚下的斜率。两个点越近，越接近：
 
 <Demo name="numeric/approach" />
 
-越近越准，却不能重合。数学靠极限跨过 0 ÷ 0；电脑做不了极限，只能停在离得很近的地方。
+但两个点不能重合，0 ÷ 0 算不出来。所以得到的总是近似值。
 
 <Brief
   why="数值梯度算得慢，但不依赖推导，可以用来验证公式。"
-  can="对任意能算出值的函数，求出梯度，并说清误差有多大。"
+  can="对任意能算出值的函数，近似地求出梯度，并说清误差从哪来。"
 />
 
 ## 前向差分
 
-停下的那段距离，记作 $\varepsilon$。从 $w$ 往右挪 $\varepsilon$，量出的斜率叫**前向差分**：
+往右挪一小段 $\varepsilon$，两点连线的斜率叫**前向差分**：
 
 $$D_+ = \frac{L(w+\varepsilon) - L(w)}{\varepsilon}$$
 
@@ -42,7 +42,7 @@ $$D_+ = \frac{L(w+\varepsilon) - L(w)}{\varepsilon}$$
 
 <Demo name="numeric/forward">
 
-- $D_+$ 往右量
+- $D_+$ 量出的
 - $=$
 - $L'$ 真的斜率
 - $+$
@@ -52,15 +52,17 @@ $$D_+ = \frac{L(w+\varepsilon) - L(w)}{\varepsilon}$$
 
 </Demo>
 
-误差主要来自弯曲，和 $\varepsilon$ 成正比：$\varepsilon$ 缩到十分之一，它也只缩到十分之一。能不能干脆消掉它？
+曲线在弯，连线就偏了。误差大致和 $\varepsilon$ 成正比。
 
-## 中心差分
+## 后向差分
 
-换一边，往左量，$D_- = \frac{L(w) - L(w-\varepsilon)}{\varepsilon}$：
+换一边，往左挪，叫**后向差分**：
 
-<Demo name="numeric/central">
+$$D_- = \frac{L(w) - L(w-\varepsilon)}{\varepsilon}$$
 
-- $D_-$ 往左量
+<Demo name="numeric/backward">
+
+- $D_-$ 量出的
 - $=$
 - $L'$ 真的斜率
 - $-$
@@ -68,19 +70,27 @@ $$D_+ = \frac{L(w+\varepsilon) - L(w)}{\varepsilon}$$
 - $+$
 - $o(\varepsilon)$ 剩下的
 
----
+</Demo>
 
-- $\dfrac{D_+ + D_-}{2}$ 取平均
+弯曲那一项，大小一样，正负相反。那把两个取平均呢？
+
+## 中心差分
+
+一正一负，正好抵消，中间的 $L(w)$ 也消掉了。剩下的就是左右两点的连线，叫**中心差分**：
+
+$$D = \frac{D_+ + D_-}{2}$$
+
+$$D = \frac{L(w+\varepsilon) - L(w-\varepsilon)}{2\varepsilon}$$
+
+<Demo name="numeric/central">
+
+- $D$ 量出的
 - $=$
 - $L'$ 真的斜率
 - $+$
 - $O(\varepsilon^2)$ 剩下的
 
 </Demo>
-
-弯曲那一项，一正一负，正好抵消。把平均写开，中间的 $L(w)$ 也消掉了，这就是**中心差分**：
-
-$$\frac{D_+ + D_-}{2} = \frac{L(w+\varepsilon) - L(w-\varepsilon)}{2\varepsilon}$$
 
 <mark>它的误差和 $\varepsilon^2$ 成正比</mark>，缩小得快得多：
 
@@ -97,33 +107,20 @@ $$\frac{D_+ + D_-}{2} = \frac{L(w+\varepsilon) - L(w-\varepsilon)}{2\varepsilon}
 
 ## ε 取多大
 
-既然误差和 $\varepsilon^2$ 成正比，那 $\varepsilon$ 越小越好？拿第 2 章的香蕉模型试试，只动其中一个权重：
+$\varepsilon$ 越小，误差越小。那就取到最小？拿第 2 章的香蕉模型试试，只动其中一个权重：
 
 <Demo name="numeric/digits" />
 
-小到某个地方，反而越来越错。这次不怪弯曲，怪电脑：小数只记得住约 16 位有效数字，每个损失都带着一点**舍入误差** $\delta$。两个损失一减，相同的位数没了（[2.3 那次相消](/02-3-matmul#代价)），$\delta$ 还在，再除以很小的 $\varepsilon$，就被放大了：
+太小反而错得更多，问题出在减法上。电脑存一个小数，只记得住约 16 位有效数字。两个损失太像，前面的位数一减就没了，只剩末尾几位，而末尾几位本来就不准。[2.3 的相消](/02-3-matmul#代价)也是这样。
 
-<Demo name="numeric/total">
+所以太大、太小都不行：
 
-- $\lvert \text{误差} \rvert$ 量出来差多少
-- $\le$
-- $a\,\varepsilon^2$ 弯曲
-- $+$
-- $\dfrac{\delta}{\varepsilon}$ 舍入
+| ε | 哪里出错 | 叫什么 |
+| --- | --- | --- |
+| 太大 | 连线没贴住切线 | 截断误差 |
+| 太小 | 相减以后没剩几位 | 舍入误差 |
 
-</Demo>
-
-$a$ 由曲线弯得多厉害决定。一项要 $\varepsilon$ 小，一项要 $\varepsilon$ 大，最低点在中间：<mark>用 `float64`，ε 取 1e-5 左右</mark>。
-
-::: details 拓展：1e-5 是怎么来的
-
-和最小的地方，导数是 0：
-
-$$2a\varepsilon - \frac{\delta}{\varepsilon^2} = 0 \;\Rightarrow\; \varepsilon = \sqrt[3]{\frac{\delta}{2a}}$$
-
-$\delta$ 大约是 $10^{-16}$。只要 $a$ 不太离谱，立方根就在 $10^{-6}$ 到 $10^{-5}$ 之间。
-
-:::
+<mark>用 `float64`，ε 取 1e-5 左右</mark>。
 
 ## 写成代码
 
@@ -195,7 +192,7 @@ $\varepsilon$ 没有真的走到 0 带来的误差，就是上面两条里的误
 </Term>
 <Term name="舍入误差">
 
-小数只记有限位带来的误差。在中心差分里最多是 $\frac{\delta}{\varepsilon}$，随 $\varepsilon$ 变小而放大。
+小数只记有限位带来的误差。$\varepsilon$ 越小，除以 $\varepsilon$ 以后它被放得越大。
 
 </Term>
 </Def>

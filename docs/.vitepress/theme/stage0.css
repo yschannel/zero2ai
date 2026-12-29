@@ -107,19 +107,18 @@
   & .parts .lab.pred { fill: var(--az-orange); }
   & .parts .lab.err { fill: var(--az-pink); }
   & .parts .lab.real { fill: var(--az-green); }
-  & .diff .curve { stroke: var(--vp-c-text-1); stroke-width: 2.2; opacity: 0.55; }
-  & .diff .guide { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
-  & .diff .measured, & .diff .rise { stroke: var(--az-green); stroke-width: 3; }
-  & .diff .run, & .diff .round { stroke: var(--az-blue); stroke-width: 5; }
-  & .diff .real { stroke: var(--az-marker); stroke-width: 7; } & .diff .all { stroke: var(--az-green); stroke-width: 5; }
-  & .diff .bend { stroke: var(--az-pink); stroke-width: 7; } & .diff .rest { stroke: var(--az-orange); stroke-width: 7; }
-  & .diff .total { stroke: var(--vp-c-text-1); stroke-width: 9; opacity: 0.16; stroke-linejoin: round; }
-  & .diff .thin { stroke-width: 2.6; } & .diff .dash { stroke-dasharray: 6 5; }
-  & .diff .here { fill: var(--vp-c-text-1); } & .diff .there { fill: var(--az-green); } & .diff .dot2 { fill: var(--vp-c-text-1); }
-  & .diff .off { opacity: 0.13; }
-  & .diff .lab { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--az-card); stroke-width: 4; }
-  & .diff .lab.real { fill: var(--az-marker); } & .diff .lab.bend { fill: var(--az-pink); } & .diff .lab.all { fill: var(--az-green); }
-  & .diff .lab:is(.run, .round) { fill: var(--az-blue); }
+  & .diff .curve { stroke: var(--vp-c-text-1); stroke-width: 1.6; opacity: 0.6; }
+  & .diff .guide { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.5; }
+  & .diff :is(.real, .all, .bend, .rest) { stroke-width: 1.8; }
+  & .diff .real { stroke: var(--az-marker); } & .diff .all { stroke: var(--az-green); } & .diff .bend { stroke: var(--az-pink); } & .diff .rest { stroke: var(--az-orange); }
+  & .diff .ghost { stroke: var(--az-green); stroke-width: 1; opacity: 0.28; }
+  & .diff .run { stroke: var(--az-blue); stroke-width: 1.4; }
+  & .diff .wedge { fill: var(--az-pink); opacity: 0.18; }
+  & .diff .here { fill: var(--vp-c-text-1); } & .diff .there { fill: var(--az-green); }
+  & .diff .bar { fill: var(--dim); opacity: 0.35; } & .diff .pick { fill: var(--az-green); }
+  & .diff .off { opacity: 0.1; }
+  & .diff .lab { font-size: 13px; font-weight: 700; stroke: none; }
+  & .diff .lab.real { fill: var(--az-marker); } & .diff .lab.bend { fill: var(--az-pink); } & .diff .lab.rest { fill: var(--az-orange); } & .diff .lab.all { fill: var(--az-green); } & .diff .lab.run { fill: var(--az-blue); }
   & .cap { display: block; margin: 0 0 6px; font-size: 13px; color: var(--dim); }
   & .note + .cap { margin-top: 18px; }
   & .moves .level { stroke: var(--dim); stroke-width: 1; opacity: 0.4; }
