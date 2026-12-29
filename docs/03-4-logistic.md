@@ -80,9 +80,9 @@ $$\frac{d\ell}{dz} = 2(z-1)$$
 
 $$\frac{d\ell}{dz} = \frac{d\ell}{dp} \cdot \frac{dp}{dz}$$
 
-前一段好求，$\ell = (p-1)^2$，所以是 $2(p-1)$。
+前一段好求，$\ell = (p-1)^2$，所以 $\frac{d\ell}{dp} = 2(p-1)$。
 
-后一段是 σ 自己的导数。$\sigma(z) = \frac{1}{1+e^{-z}}$，把分母看成 $u$。$\frac{1}{u}$ 的导数是 $-\frac{u'}{u^2}$，而 $u' = -e^{-z}$，两个负号抵消：
+后一段，$p = \sigma(z)$，所以 $\frac{dp}{dz} = \sigma'(z)$。$\sigma(z) = \frac{1}{1+e^{-z}}$，把分母看成 $u$。$\frac{1}{u}$ 的导数是 $-\frac{u'}{u^2}$，而 $u' = -e^{-z}$，两个负号抵消：
 
 $$\sigma'(z) = \frac{e^{-z}}{(1+e^{-z})^2}$$
 
@@ -102,15 +102,15 @@ $$\sigma'(z) = \frac{1}{1+e^{-z}} \cdot \frac{e^{-z}}{1+e^{-z}}$$
 
 </Demo>
 
-越往两头，总有一个接近 0。现在把两段乘起来：
+也就是 $\frac{dp}{dz} = p(1-p)$，越往两头，总有一个接近 0。把两段代回去：
 
 <Demo name="saturate/stuck">
 
 - $\dfrac{d\ell}{dz}$ 总的斜率
 - $=$
-- $2(p-1)$ 平方误差
+- $2(p-1)$ dℓ/dp
 - $\cdot$
-- $p(1-p)$ σ 的斜率
+- $p(1-p)$ dp/dz
 
 </Demo>
 
@@ -126,15 +126,15 @@ $$\sigma'(z) = \frac{1}{1+e^{-z}} \cdot \frac{e^{-z}}{1+e^{-z}}$$
 
 那就换一种损失，要求很明确：$p$ 越接近 0，它越陡，陡到能把 σ 丢掉的补回来。
 
-σ 的斜率里有一个 $p$，想约掉它，前一段就得有 $\frac{1}{p}$。谁的导数是 $-\frac{1}{p}$？是 $-\ln p$，正好是 [2.7 的交叉熵](/02-7-cross-entropy#只看正确答案)：
+$\frac{dp}{dz} = p(1-p)$ 里有一个 $p$，想约掉它，$\frac{d\ell}{dp}$ 里就得有 $\frac{1}{p}$。谁的导数是 $-\frac{1}{p}$？是 $-\ln p$，正好是 [2.7 的交叉熵](/02-7-cross-entropy#只看正确答案)：
 
 <Demo name="saturate/rescue">
 
 - $\dfrac{d\ell}{dz}$ 总的斜率
 - $=$
-- $-\dfrac{1}{p}$ 交叉熵
+- $-\dfrac{1}{p}$ dℓ/dp
 - $\cdot$
-- $p(1-p)$ σ 的斜率
+- $p(1-p)$ dp/dz
 
 ---
 
@@ -160,25 +160,37 @@ $$\ell = -y \ln p - (1-y)\ln(1-p)$$
 
 $y = 1$ 时后一项是 0，$y = 0$ 时前一项是 0，每次只留下一项。
 
-还是两段相乘。先对 $p$ 求导，一项一项来：
+$y$ 是定好的答案，会变的只有 $z$。要求的还是 $\frac{d\ell}{dz}$，还是那两段：
 
-$$\frac{\partial \ell}{\partial p} = -\frac{y}{p} + \frac{1-y}{1-p}$$
+$$\frac{d\ell}{dz} = \frac{d\ell}{dp} \cdot \frac{dp}{dz}$$
+
+后一段和损失无关，照旧：
+
+$$\frac{dp}{dz} = p(1-p)$$
+
+前一段换了损失，重新求，一项一项来：
+
+$$\frac{d\ell}{dp} = -\frac{y}{p} + \frac{1-y}{1-p}$$
 
 后一项变成了正的，因为 $\ln(1-p)$ 求导会多出一个 −1，和前面的负号抵消。
 
-再乘上 σ 的斜率 $p(1-p)$。前一项约掉 $p$，后一项约掉 $1-p$：
+两段代进去：
 
-$$\frac{\partial \ell}{\partial z} = -y(1-p) + (1-y)\,p$$
+$$\frac{d\ell}{dz} = \left(-\frac{y}{p} + \frac{1-y}{1-p}\right) \cdot p(1-p)$$
+
+乘进括号，前一项约掉 $p$，后一项约掉 $1-p$，剩下：
+
+$$\frac{d\ell}{dz} = -y(1-p) + (1-y)\,p$$
 
 去括号，$yp$ 一正一负，抵消：
 
-$$\frac{\partial \ell}{\partial z} = -y + yp + p - yp$$
+$$\frac{d\ell}{dz} = -y + yp + p - yp$$
 
 只剩下<mark>概率减答案</mark>：
 
 <Demo name="saturate/minus">
 
-- $\dfrac{\partial \ell}{\partial z}$ 总的斜率
+- $\dfrac{d\ell}{dz}$ 总的斜率
 - $=$
 - $p$ 概率
 - $-$
@@ -188,7 +200,7 @@ $$\frac{\partial \ell}{\partial z} = -y + yp + p - yp$$
 
 <Issui>
 
-我手推 $\frac{\partial \ell}{\partial p}$ 时，第一次写成了 $\frac{-y^2}{p(1-p)}$。检查的办法很简单：代 $y = 1$ 进去，应该得到 $-\frac{1}{p}$，对不上就是错了。后来拆成两项，一项一项求，就没再错。
+我手推 $\frac{d\ell}{dp}$ 时，第一次写成了 $\frac{-y^2}{p(1-p)}$。检查的办法很简单：代 $y = 1$ 进去，应该得到 $-\frac{1}{p}$，对不上就是错了。后来拆成两项，一项一项求，就没再错。
 
 </Issui>
 
