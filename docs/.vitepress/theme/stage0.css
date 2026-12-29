@@ -68,7 +68,6 @@
   & .heat { overflow: hidden; }
   & .heat text { fill: #C9CDD8; }
   & .heat .ring { stroke: #8C92A3; stroke-width: 0.8; }
-  & .heat .wind { stroke: #9BA1B2; stroke-width: 1.1; }
   & .heat .gold { stroke: #F6D97A; stroke-width: 3.4; }
   & .heat .tan { stroke: #B9AAFF; stroke-width: 2.6; }
   & .heat .leg { stroke: #FFF; stroke-width: 3.4; stroke-linecap: round; }
@@ -84,6 +83,13 @@
   & .pl .dot { fill: var(--vp-c-text-1); }
   & .pl .dim2 { opacity: 0.45; }
   & .heat .part { stroke: #B9AAFF; stroke-width: 5; stroke-linecap: round; }
+  & .pair { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
+  & .compass { border-radius: 10px; background: #101218; }
+  & .compass text { fill: #8C92A3; }
+  & .compass .cross { stroke: #3A3F4C; stroke-width: 1; }
+  & .compass .w0 { stroke: #FFF; stroke-width: 3; stroke-linecap: round; }
+  & .compass .w1 { stroke: #7FC4FF; stroke-width: 3; stroke-linecap: round; }
+  & .compass .sum { stroke: #F6D97A; stroke-width: 3.6; stroke-linecap: round; }
   & .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
   & .trio small { display: block; font-size: 14px; color: var(--dim); }
   & .trio code { font: 700 18px/1.5 var(--mono); background: none; padding: 0; color: var(--az-green); }
@@ -239,6 +245,7 @@
   & .part b { min-height: 1.5em; font: 700 clamp(11px, 3.2vw, 13px)/1.5 var(--vp-font-family-mono); color: var(--vp-c-text-1); }
   & .part.gold .sym { color: var(--az-marker); }
   & .part.tan .sym { color: var(--vp-c-brand-1); }
+  & .part.blue .sym { color: var(--az-blue); }
   &.picked .part[aria-pressed='false'] { opacity: 0.4; }
   & .part[aria-pressed='true'] { background: var(--az-shape-bg); }
   & .open[hidden] { display: none; }
