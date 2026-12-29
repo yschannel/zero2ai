@@ -27,6 +27,8 @@ npm run docs:build   # 构建，结束前必须跑通
 - 第 3 到 5 章：共用的计算在 `demos/plot/math.js`（坐标、随机数、softmax 回归的损失和梯度），共用的界面在 `demos/plot/dom.js`（`plot` 坐标图、`range` 滑块、`choose` 选择题、`guess` 先猜、`paint` 正负两色的小图、`surface` 能转的曲面、`ticker` 动画），样式在 `theme/stage0.css`，只对 `setup` 时带 `wide`、`mid`、`choose` 的图生效。正数黄、负数紫，走过的路黄，真相绿。参考答案由 `scripts/chapter3.py`、`scripts/chapter45.py` 算，测试都在 `demos/plot/stage0.test.js`，正文里写到的数也在里面核对。5.1 到 5.4 用同一份“外卖买香蕉”的订单（`demos/linreg/cases.json`）。细线图用 `demos/plot/draw.js` 的几笔（`seg`、`word`、`dot`、`tangentAt`、`on`），`<svg class="pl fine">`，颜色用类名 y、g、p、b、o、n。3.3 是 `demos/residual/`（数字来自 week3 手算的例子），3.4 是 `demos/saturate/`，3.5 是 `demos/blame/`。
 - 练习题的 `inputs` 里可以放函数：`{ "py": "lambda w: …" }`；`tol` 可以把允许的误差收紧。3.7、4.6、5.7 的题在 `gradient.json`、`likelihood.json`、`training.json`；`mse_grad` 在 3.7，5.7 直接拿来用。
 - 第 3 章 2026-12-29 已上线，三种语言都有，改了中文要同步英日。第 4、5 章只在 `stage0-rest` 分支，main 上是占位页（3.7 的 next 是 false，3.3 里提到偏置写“第 5 章”，不放链接），上线时要把这几处改回来。
+- 第 4 章 2026-12-29 照第 3 章的写法重做完（中文，待 Issui 逐节审），第 5 章还是旧写法，等第 4 章审完再重做。第 4 章的主线：4.1 固定谁 → 4.2 乘没了才取对数 → 4.3 概率是 0 才用密度 → 4.4 两个损失都由假设推出 → 4.5 数据少才要先验。4.4 沿用 3.4 的 8 根香蕉和 2.7 的两个模型，4.5 的正则化沿用 4.4 的买香蕉五单。
+- 这个分支上 `docs:build` 会因为英日版 3.3 链到还没翻译的 5.1 而停住，和翻译缺失的测试一样是故意的；要查别的问题，临时加 `ignoreDeadLinks` 看完再还原。
 - 第 4、5 章先只有中文。某一节定稿以后再翻英日，没翻完时 `npm test` 会报错，部署也会停住，这是故意的，不要为了让测试通过去改测试。
 - 往回翻：`theme/lookback.js` 和 `Lookback.vue` 会记下读者从哪一段离开，屏幕底下给一个“回到 1.7 刚才的位置”。正文里提到前面讲过的内容，要链接到那一小节（`/01-3-masking#自己列一张单子`），不要只写“1.3 说过”；改了小节标题，测试会提醒哪些链接断了。
 - 一章的附录写在 `roadmap.js` 的 `extra` 里，不算读者进度。

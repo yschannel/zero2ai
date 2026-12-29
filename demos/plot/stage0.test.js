@@ -11,10 +11,10 @@ import { FIT, LINE, LINEAR, MARKS, RIPE, WAYS, cross, crossSlope, run as roll, s
 import { E as SMALL_E, ERR, G, PICS, SMALL_W, X as X4, scoresOf, SCORES, SEEN, TRUTH, compare, lossOfScores, mixed, push } from '../blame/math.js';
 import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
-import { logL, logsum, product } from '../mle/math.js';
-import { BEST as BELL, BUILD, DATA, area, logLike, sampler } from '../gauss/math.js';
-import { BESTK, CE, LIKELY, mse as mseK, nll } from '../origin/math.js';
-import { peak } from '../prior/math.js';
+import { like, logL, logsum, product, pushes } from '../mle/math.js';
+import { BEST as BELL, BUILD, DATA, area, logLike, partsOf as bellParts, sampler, slab } from '../gauss/math.js';
+import { BESTW, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
+import { DATA as TOSSES, bestW, curve, peak, total } from '../prior/math.js';
 import { BEST, FLOOR, NOBIAS, grad, mse } from '../linreg/math.js';
 import { RIDGE, twin } from '../normal/math.js';
 import { LIMIT, STEEP, factor, ring, run } from '../descent/math.js';
@@ -119,11 +119,38 @@ near([Math.sqrt(size2), 0.001 * size2, 0.0001 * size2], [25.02, 0.626, 0.0626], 
 
 describe('第 4 章', () => {
   it('4.1：表；横着加是 1，竖着不是', () => { near(TABLE, r45.table); TABLE.forEach((row) => expect(row.reduce((a, b) => a + b)).toBeCloseTo(1, 12)); expect(chance([1, 1, 0], 0.5)).toBe(0.125); });
-  it('4.2：0.5 乘 1075 次就没了，相加没事', () => { expect([product(1074) > 0, product(1075)]).toEqual([true, 0]); expect(logsum(1200)).toBeCloseTo(-831.78, 2); expect(r45.zero).toBe('nan'); expect(logL(0.7, 7, 10)).toBeGreaterThan(logL(0.71, 7, 10)); expect(0.5 ** 5).toBeCloseTo(0.03, 2); });
-  it('4.3：最好的钟；第三步以前面积不是 1，第四步是', () => { near([BELL.mu, BELL.v, logLike(DATA, BELL.mu, BELL.s), logLike(DATA, 22, 0.9)], [r45.gauss.mu, r45.gauss.var, r45.gauss.best, r45.gauss.off]); expect(area((x) => BUILD[3](x, 1, 0.7))).toBeCloseTo(1, 6); expect(area(BUILD[0])).toBeCloseTo(Math.sqrt(Math.PI), 6); });
+  it('4.2：0.5 乘 1075 次就没了，相加没事；7 正 3 反的最高点是 0.7', () => {
+    expect([product(1074) > 0, product(1075)]).toEqual([true, 0]); expect(logsum(1200)).toBeCloseTo(-831.78, 2); expect(r45.zero).toBe('nan'); expect(0.5 ** 5).toBeCloseTo(0.03, 2);
+    near([like(0.7), logL(0.7, 7, 10), pushes(0.4).slope], [r45.toss.like, r45.toss.log, r45.toss.slope]); expect(Math.log(like(0.6))).toBeCloseTo(logL(0.6, 7, 10), 12); expect(pushes(0.7).slope).toBeCloseTo(0, 12);
+    for (const p of [0.69, 0.71]) expect(logL(p, 7, 10)).toBeLessThan(logL(0.7, 7, 10));
+  });
+  it('4.3：最好的钟；第三步以前面积不是 1，第四步是；两样扣的加起来就是 ln L', () => {
+    near([BELL.mu, BELL.v, logLike(DATA, BELL.mu, BELL.s), logLike(DATA, 22, 0.9)], [r45.gauss.mu, r45.gauss.var, r45.gauss.best, r45.gauss.off]);
+    expect([BELL.mu.toFixed(2), BELL.s.toFixed(2)]).toEqual(['19.15', '1.43']); // 正文里写到的
+    expect(area((x) => BUILD[3](x, 1, 0.7))).toBeCloseTo(1, 6); expect(area(BUILD[0])).toBeCloseTo(Math.sqrt(Math.PI), 6);
+    for (const [m, s] of [[21.5, 1], [18, 3]]) { const { fat, far } = bellParts(DATA, m, s); expect(-fat - far).toBeCloseTo(logLike(DATA, m, s), 10); }
+  });
+  it('4.3：宽度越小，概率 ÷ 宽度越接近密度', () => {
+    near([slab(1.5).p, slab(1.5).height], [r45.gauss.slab, r45.gauss.height], 6);
+    const gap = [1.6, 0.8, 0.4, 0.2, 0.1].map((h) => Math.abs(slab(h).rest / h)); gap.slice(1).forEach((g, i) => expect(g).toBeLessThan(gap[i])); expect(gap[4]).toBeLessThan(0.01);
+  });
   it('4.3：除以 n 平均偏小 4/5', () => { const draw = sampler(7), v = mean(Array.from({ length: 20000 }, () => draw().v)); expect(v).toBeCloseTo(3.2, 1); near([r45.gauss.bias, r45.gauss.fair], [3.2, 4], 1); });
-  it('4.4：六步走到的就是 2.7 的交叉熵；两条曲线同时到底', () => { expect(CE).toBeCloseTo(ref.entropy.models[1].mean, 12); expect(-Math.log(LIKELY) / 6).toBeCloseTo(CE, 12); for (const d of [-0.05, 0.05]) { expect(mseK(BESTK + d)).toBeGreaterThan(mseK(BESTK)); expect(nll(BESTK + d)).toBeGreaterThan(nll(BESTK)); } });
-  it('4.5：5 正 5 反加 3 次正面', () => expect(peak(3, 0, 5)).toBeCloseTo(8 / 13, 12));
+  it('4.4：乘积取对数、取平均、加负号，就是 2.7 和 3.4 的交叉熵', () => {
+    TWO.forEach((m, k) => { expect(m.ce).toBeCloseTo(ref.entropy.models[k].mean, 12); expect(-Math.log(m.like) / 6).toBeCloseTo(m.ce, 12); });
+    expect(TWO[1].like).toBeGreaterThan(TWO[0].like); expect(TWO[1].ce).toBeLessThan(TWO[0].ce);
+    expect([either(1, 0.7).all, either(0, 0.7).all]).toEqual([0.7, 1 - 0.7]);
+    near([scoreAll(0.8, 6.5).like, scoreAll(0.8, 6.5).ce], [r45.origin.like, r45.origin.ce]); expect(scoreAll(TOP.a, TOP.c).ce).toBeCloseTo(r45.origin.best, 7); // FIT 只存了四位小数
+    for (const [a, c] of [[TOP.a + 0.1, TOP.c], [TOP.a - 0.1, TOP.c], [TOP.a, TOP.c + 0.1], [TOP.a, TOP.c - 0.1]]) expect(scoreAll(a, c).ce).toBeGreaterThan(scoreAll(TOP.a, TOP.c).ce);
+  });
+  it('4.4：钟形的误差，负对数似然 = C + S ÷ 2σ²，和平方和同时到底', () => {
+    near([BESTW, nll(2.2, 1), nll(2.2, 1.7)], [r45.origin.w, r45.origin.nll, r45.origin.wide]);
+    for (const s of [0.6, 1, 2]) { expect(fixed(s) + squares(2.2) / (2 * s * s)).toBeCloseTo(nll(2.2, s), 10); for (const d of [-0.05, 0.05]) expect(nll(BESTW + d, s)).toBeGreaterThan(nll(BESTW, s)); }
+  });
+  it('4.5：先验 × 似然的最高点，和正文的表一样；λ 把 w 拉向 0', () => {
+    expect(peak(3, 0, 5)).toBeCloseTo(8 / 13, 12); near(TOSSES.map(([h, t]) => peak(h, t, 5)), r45.prior.peaks, 3); expect(TOSSES.map(([h, t]) => peak(h, t, 5).toFixed(3))).toEqual(['0.615', '0.600', '0.682', '0.698']);
+    const [a, b, c] = [curve(5, 5), curve(3, 0), curve(8, 5)], k = (a(0.4) * b(0.4)) / c(0.4); for (const p of [0.2, 0.6, 0.9]) expect((a(p) * b(p)) / c(p)).toBeCloseTo(k, 10); // 只差一个系数
+    near([0, 2, 8].map(bestW), r45.prior.ridge); for (const d of [-0.05, 0.05]) expect(total(bestW(2) + d, 2)).toBeGreaterThan(total(bestW(2), 2));
+  });
 });
 
 describe('第 5 章', () => {
