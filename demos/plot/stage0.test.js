@@ -15,11 +15,11 @@ import { like, logL, logsum, product, pushes } from '../mle/math.js';
 import { BEST as BELL, BUILD, DATA, area, logLike, crossOf, partsOf as bellParts, sampler, slab, splitOf } from '../gauss/math.js';
 import { BESTW, BUY, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
 import { DATA as TOSSES, bell, bestW, curve, peak, penalty, total } from '../prior/math.js';
-import { BEST, FLOOR, NOBIAS, grad, mse } from '../linreg/math.js';
-import { RIDGE, twin } from '../normal/math.js';
-import { LIMIT, STEEP, factor, ring, run } from '../descent/math.js';
-import { JIN, METER, setting, standardize, std } from '../scale/math.js';
-import { POINTS, accuracy, loss, prob, run as fitLine } from '../logistic/math.js';
+import { BEST, FLOOR, HAT, NOBIAS, grad, mse } from '../linreg/math.js';
+import { A as AA, BEST4, C as CC, FLOOR4, RIDGE, mse4, slopes4, twin } from '../normal/math.js';
+import { LIMIT, STEEP, factor, ring, run, shrink } from '../descent/math.js';
+import { JIN, KM0, METER, setting, standardize, std, steepOf } from '../scale/math.js';
+import { APART, BLEND, DEMO, POINTS, accuracy, loss, prob, run as fitLine, size } from '../logistic/math.js';
 import { RATE, TEST, blankModel, gradOf, lossOf, score, stepDown, trainSet } from '../train/math.js';
 import { CELLS, KNOWN, clamp, fix, mean, norm, sigmoid } from './math.js';
 
@@ -166,6 +166,9 @@ describe('第 4 章', () => {
 describe('第 5 章', () => {
   const L = r45.linreg;
   it('5.1、5.2：最好的线、没有 b 的线、梯度、碗底', () => { near([BEST, FLOOR, NOBIAS, mse(NOBIAS, 0), grad(1.5, 10)], [L.best, L.floor, L.nobias, L.nobiasMse, L.grad]); near(grad(...BEST), [0, 0]); near([0, 2, 5].map((u) => twin(u, (RIDGE - u) * 2)), Array(3).fill(twin(RIDGE, 0))); });
+  it('5.1：添一列 1，得到的还是那 4 单的总价', () => expect(HAT).toEqual([11, 13, 14, 17]));
+  it('5.2：4 单手算，碗底两个斜率都是 0', () => { near([AA, CC, BEST4, FLOOR4, slopes4(5, 11)], [L.four.A, L.four.c, L.four.w, L.four.floor, L.four.slope]); near(slopes4(...BEST4), [0, 0]); near(BEST4, [2.8, 6.6]); expect(mse4(3, 6.6)).toBeGreaterThan(FLOOR4); });
+  it('5.3：每走一步，离谷底乘上 1 − lr·s', () => { near([shrink(0.1, 2), shrink(0.9, 2), shrink(1.1, 2)], [0.8, -0.8, -1.2]); let w = 0; for (let i = 0; i < 5; i++) w -= 0.9 * 2 * (w - 3); expect(w - 3).toBeCloseTo(-3 * shrink(0.9, 2) ** 5, 12); });
   it('5.3：陡度、上限、四个学习率走 100 步', () => {
     near(STEEP.map((d) => d.size), L.steep); expect(LIMIT).toBeCloseTo(0.101, 3);
     for (const [lr, end] of Object.entries(L.runs)) expect(mse(...run(Number(lr), 100).at(-1)) / end).toBeCloseTo(1, 6);
@@ -176,9 +179,16 @@ describe('第 5 章', () => {
   it('5.4：标准化；换单位以后要走多少步', () => {
     for (const a of [JIN, METER]) near([mean(standardize(a)), std(standardize(a))], [0, 1]);
     for (const k of [1, 2, 5, 10]) expect(Math.abs(setting(k, 0).steps - r45.scale[k])).toBeLessThanOrEqual(1);
+    near([steepOf(KM0), steepOf(KM0.map((v) => v * 3)), steepOf(standardize(METER))], r45.scale.steep); near([steepOf(KM0) * 9, 2], [r45.scale.steep[1], r45.scale.steep[2]]);
+    expect(((1.8 * steepOf(JIN.map((v) => v - mean(JIN)))) / (steepOf(KM0) * 1e6)) * 1e6).toBeCloseTo(2, 0);
     expect([r45.scale[1], r45.scale.tidy, Math.round(r45.scale[1000] / 1e4)]).toEqual([21, 21, 242]);
   });
   it('5.5：训练 600 步', () => { const w = fitLine(600); near([w, loss(w, POINTS), accuracy(w, POINTS)], [r45.logistic.w, r45.logistic.loss, r45.logistic.accuracy]); expect(prob([1, 2, -3], [2, 1])).toBeCloseTo(0.731, 3); });
+  it('5.5：能完全分开，权重一直变大；混在一起，停在 1.81', () => {
+    [APART, BLEND].forEach((pts, k) => near([100, 600, 5000].map((n) => size(fitLine(n, pts))), r45.logistic.grow[k]));
+    const [[, , far], [, mid, end]] = r45.logistic.grow; expect(far).toBeGreaterThan(11); expect([mid, end].map((v) => v.toFixed(2))).toEqual(['1.81', '1.81']);
+    expect(DEMO).toEqual([1, 2, -3]); near([1, 10].map((k) => { const w = fitLine(60).map((v) => v * k); return (w[0] * 1.6 + w[1] * 0.9 + w[2]) / size(w); }).reduce((a, b) => a - b), 0);
+  });
   it('5.6：6 张会背答案，240 张才学得会', () => {
     const ends = [6, 240].map((n) => { const d = trainSet(n), m = blankModel(); expect(lossOf(m, d.X, d.y)).toBeCloseTo(Math.log(3), 12); for (let i = 0; i < 300; i++) stepDown(m, gradOf(m, d.X, d.y), RATE); return [score(m, d), score(m, TEST)]; });
     expect([ends[0][0], ends[1][0]]).toEqual([1, 1]);

@@ -5,6 +5,8 @@ export { BEST, FLOOR, mse };
 /** 二次函数 (w − 3)²：每走一步，离谷底的距离乘上这个数 */
 export const factor = (lr) => 1 - 2 * lr;
 export const toy = (w) => (w - 3) ** 2;
+/** 陡度是 s 的山谷：每走一步，距离乘上 1 − lr·s。上限是 2/s */
+export const shrink = (lr, s) => 1 - lr * s;
 /** 对称 2×2 矩阵的两个方向和各自有多陡 */
 export function eigen([[a, b], [, d]]) {
   const m = (a + d) / 2, r = Math.hypot((a - d) / 2, b), t = Math.atan2(2 * b, a - d) / 2;

@@ -9,6 +9,9 @@ export const JIN = X, METER = KM.map((v) => Math.round(v * 1000));
 /** 总价减掉平均值，两个特征也减掉平均值，就不用管 b 了。单位缩小 k 倍，数就大 k 倍 */
 const center = (a) => { const m = mean(a); return a.map((v) => v - m); };
 export const COST = center(X.map((x, i) => Y[i] + 1.5 * KM[i]));
+/** 一个特征的陡度：(2/n) Σ x²。数大 k 倍，陡 k² 倍；标准化以后正好是 2 */
+export const steepOf = (a) => 2 * mean(a.map((v) => v * v));
+export const KM0 = center(KM);
 export function setting(k, tidy) {
   const A = tidy ? standardize(JIN) : center(JIN), B = tidy ? standardize(KM) : center(KM).map((v) => v * k), n = A.length;
   const H = [[A, A], [A, B], [B, B]].map(([p, q]) => (2 / n) * p.reduce((s, v, i) => s + v * q[i], 0)), g = [A, B].map((p) => (2 / n) * p.reduce((s, v, i) => s + v * COST[i], 0));

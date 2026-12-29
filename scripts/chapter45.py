@@ -53,6 +53,10 @@ def chapter45(root):
             v = v - lr * grad(v)
         runs[str(lr)] = mse(v)
     linreg = {"best": w.tolist(), "floor": mse(w), "nobias": float(X @ y / (X @ X)), "nobiasMse": float(((X * (X @ y / (X @ X)) - y) ** 2).mean()), "grad": grad(np.array([1.5, 10.0])).tolist(), "steep": sorted(np.linalg.eigvalsh(H).tolist(), reverse=True), "runs": runs}
+    X4, y4 = np.array([[1, 1], [2, 1], [4, 1], [5, 1]], dtype=float), np.array([9, 13, 17, 21], dtype=float)
+    A4, c4 = X4.T @ X4, X4.T @ y4
+    w4 = np.linalg.solve(A4, c4)
+    linreg["four"] = {"A": A4.tolist(), "c": c4.tolist(), "w": w4.tolist(), "floor": float(((X4 @ w4 - y4) ** 2).mean()), "slope": (2 / 4 * X4.T @ (X4 @ np.array([5.0, 11.0]) - y4)).tolist()}
     # 5.4：距离从公里换成米，要多少步才能把离谷底的距离缩到 1/100
     cost = y + 1.5 * km
     cost = cost - cost.mean()
@@ -75,6 +79,8 @@ def chapter45(root):
     mid = lambda a: a - a.mean()
     scale = {str(k): steps(np.column_stack([mid(X), mid(km) * k])) for k in (1, 2, 5, 10, 1000)}
     scale["tidy"] = steps(np.column_stack([mid(X) / X.std(), mid(km) / km.std()]))
+    z = (km - km.mean()) / km.std()
+    scale["steep"] = [2 / len(km) * (mid(km) ** 2).sum(), 2 / len(km) * ((mid(km) * 3) ** 2).sum(), 2 / len(km) * (z**2).sum()]
     # 5.5
     P = np.array(read("logistic")["points"], dtype=float)
     F, t, v = np.column_stack([P[:, :2], np.ones(len(P))]), P[:, 2], np.zeros(3)
@@ -82,4 +88,17 @@ def chapter45(root):
         v = v - 0.5 / len(P) * F.T @ (1 / (1 + np.exp(-F @ v)) - t)
     q = 1 / (1 + np.exp(-F @ v))
     logistic = {"w": v.tolist(), "loss": float(-(t * np.log(q) + (1 - t) * np.log(1 - q)).mean()), "accuracy": float(((q >= 0.5) == (t == 1)).mean())}
+    # 能完全分开的，和混在一起的：权重的大小
+    apart = np.array([p for p in P.tolist() if p[:2] != [-0.63, 0.32]])
+    blend = np.vstack([apart, np.array(read("logistic")["mixed"], dtype=float)])
+
+    def sizes(D, marks):
+        F, u, out = np.column_stack([D[:, :2], np.ones(len(D))]), np.zeros(3), []
+        for i in range(1, max(marks) + 1):
+            u = u - 0.5 / len(D) * F.T @ (1 / (1 + np.exp(-F @ u)) - D[:, 2])
+            if i in marks:
+                out.append(float(np.hypot(u[0], u[1])))
+        return out
+
+    logistic["grow"] = [sizes(apart, (100, 600, 5000)), sizes(blend, (100, 600, 5000))]
     return json.loads(json.dumps({"table": table, "zero": zero, "toss": toss, "gauss": gauss, "origin": origin, "prior": prior, "linreg": linreg, "scale": scale, "logistic": logistic}, default=float))

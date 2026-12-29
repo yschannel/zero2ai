@@ -1,9 +1,11 @@
-// 5.4 特征缩放的 demo。在页面里写 <Demo name="scale/ruler" />。
+// 5.4 特征缩放的 demo。在页面里写 <Demo name="scale/squash" />。
 import { make, setup } from '../shelf/dom.js';
-import { axes, fix, mean } from '../plot/math.js';
-import { choose, plot, press, range } from '../plot/dom.js';
+import { axes, clamp, fix, mean } from '../plot/math.js';
+import { choose, press, range } from '../plot/dom.js';
+import { dot, on, seg, word } from '../plot/draw.js';
+import { formula } from '../plot/formula.js';
 import { ring } from '../descent/math.js';
-import { JIN, METER, setting, standardize, std } from './math.js';
+import { JIN, KM0, METER, setting, standardize, std, steepOf } from './math.js';
 import { tr } from '../i18n/index.js';
 
 // ---------- 两列数，放到同一把尺子上 ----------
@@ -27,22 +29,76 @@ function ruler(root) {
   show(0);
 }
 
-// ---------- 换个单位，碗就扁了 ----------
+// ---------- 等高线和走过的路，开头和结尾都用 ----------
+const COUNTS = [1, 4, 10, 20, 34, 52];
+const road = (a, s, id) => `<clipPath id="${id}"><rect x="${a.l}" y="${a.t}" width="${a.w - a.l - a.r}" height="${a.h - a.t - a.b}"/></clipPath><path class="axis" d="M${a.l} ${a.t}V${a.h - a.b}H${a.w - a.r}"/><g clip-path="url(#${id})">${COUNTS.map((c) => `<path class="faint" d="${a.line(ring(s.dirs, s.best, c))}"/>`).join('')}<path class="y" d="${a.line(s.path)}"/>${s.path.map(([u, v]) => dot('fy', [a.X(u), a.Y(v)], 2)).join('')}${dot('fg', [a.X(s.best[0]), a.Y(s.best[1])], 5)}</g>`;
+const steps = (n) => n.toLocaleString('en-US');
+
+// ---------- 开头：换个单位，碗就扁了 ----------
 function squash(root) {
-  const a = axes({ w: 320, h: 260, x: [-2, 8], y: [-3.6, 4.6], l: 30 });
-  const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="plot"></div>${range('k', [1, 10, 0.5], 1, tr`把公里换成更小的单位，数变大几倍`)}<p class="ask small" id="val" aria-live="polite"></p><p class="note tall" id="note"></p>`, 'mid');
-  let tidy = 0;
+  const a = axes({ w: 320, h: 250, x: [-2, 8], y: [-3.6, 4.6], l: 12, r: 12, t: 24, b: 26 });
+  const $ = setup(root, `<div id="top"></div>${range('k', [1, 10, 0.5], 1, tr`把公里换成更小的单位，数变大几倍`)}<p class="ask small" id="val" aria-live="polite"></p><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
   const draw = () => {
-    const k = Number($('k').value), s = setting(k, tidy);
+    const k = Number($('k').value), s = setting(k, 0);
     $('kV').textContent = `×${k}`;
-    $('k').disabled = Boolean(tidy);
-    $('plot').innerHTML = plot(a, { xs: [0, 4, 8], ys: [-2, 0, 2], x: tr`斤的权重`, y: tr`距离的权重`, label: tr`等高线和走过的路` }, `<clipPath id="sq"><rect x="${a.l}" y="${a.t}" width="${a.w - a.l - a.r}" height="${a.h - a.t - a.b}"/></clipPath><g clip-path="url(#sq)">${[1, 4, 10, 20, 34, 52].map((c) => `<path class="ring" d="${a.line(ring(s.dirs, s.best, c))}"/>`).join('')}<path class="hops" d="${a.line(s.path)}"/>${s.path.map(([u, v]) => `<circle class="spot" cx="${a.X(u)}" cy="${a.Y(v)}" r="2"/>`).join('')}<path class="star" d="M${a.X(s.best[0]) - 6} ${a.Y(s.best[1])}h12M${a.X(s.best[0])} ${a.Y(s.best[1]) - 6}v12"/></g>`);
-    $('val').innerHTML = tr`走到谷底旁边，要 ${`<b>${s.steps.toLocaleString('en-US')}</b>`} 步`;
-    $('note').textContent = tidy ? tr`标准化以后，碗几乎是圆的，几乎直奔谷底。原来用什么单位，都一样。` : k < 2 ? tr`两个特征大小差不多，碗不算扁。把滑块往右拖。` : tr`距离这一列的数大了 ${k} 倍，这个方向陡了大约 ${Math.round(k * k)} 倍。学习率只能迁就最陡的方向，平缓的方向就只剩小碎步。`;
-    press(tabs, tidy);
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 250" role="img" aria-label="${tr`等高线和走过的路`}">${road(a, s, 'sq')}<text x="18" y="16">${tr`↑ 距离的权重`}</text><text x="308" y="242" text-anchor="end">${tr`斤的权重 →`}</text></svg>`;
+    $('val').innerHTML = tr`走到谷底旁边，要 ${`<b>${steps(s.steps)}</b>`} 步`;
+    $('note').textContent = k < 2 ? tr`绿点是谷底。学习率取上限的九成。把滑块往右拖。` : tr`订单一点没变，只是距离那一列的数大了 ${k} 倍，碗就扁了。`;
   };
-  const tabs = [tr`原来的`, tr`标准化以后`].map((t, i) => make('btn', t, () => { tidy = i; draw(); }));
+  $('k').addEventListener('input', draw);
+  draw();
+}
+
+// ---------- 数大 k 倍，陡 k² 倍 ----------
+function steep(root, eqEl) {
+  const a = axes({ w: 320, h: 200, x: [-3, 3], y: [0, 14], l: 12, r: 12, t: 24, b: 24 }), S = steepOf(KM0);
+  const $ = setup(root, `<small class="cap">${tr`只看距离这一个特征，已经减去了平均值`}</small><div id="top"></div>${range('k', [1, 5, 0.1], 2, tr`数变大几倍 k`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  let lit = '';
+  const draw = () => {
+    const k = Number($('k').value), s0 = Number(S.toFixed(2)), kk = Number((k * k).toFixed(2)), s1 = s0 * kk, end = (s) => Math.min(3, Math.sqrt(28 / s)), U = 15, cuts = [1, 2, 3, 4].filter((c) => c < k - 0.01);
+    $('kV').textContent = `×${k.toFixed(1)}`;
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 296" role="img" aria-label="${tr`两条山谷，蓝的是原来的，绿的是数变大以后的。下面用小方块的面积表示放大了多少`}"><path class="axis" d="M12 ${a.Y(0)}H308"/><text x="18" y="16">${tr`↑ 损失`}</text><text x="308" y="194" text-anchor="end">${tr`离谷底多远 →`}</text>
+      <g class="${on(lit, 'old')}"><path class="b" d="${a.path((x) => (S / 2) * x * x, 100, -end(S), end(S))}"/></g><g class="${on(lit, 'new')}"><path class="g" d="${a.path((x) => ((S * k * k) / 2) * x * x, 100, -end(S * k * k), end(S * k * k))}"/></g>
+      <g class="${on(lit, 'kk')}"><rect class="sq unit" x="22" y="${284 - U}" width="${U}" height="${U}"/>${word('n', 28 + U, 281, 'start', tr`原来 1 份`)}<rect class="sq many" x="124" y="${(284 - U * k).toFixed(1)}" width="${(U * k).toFixed(1)}" height="${(U * k).toFixed(1)}"/>${cuts.map((c) => `<path class="faint" d="M${(124 + c * U).toFixed(1)} 284v${(-U * k).toFixed(1)}M124 ${(284 - c * U).toFixed(1)}h${(U * k).toFixed(1)}"/>`).join('')}${word('o', 130 + U * k, 281, 'start', tr`现在 k² = ${kk} 份`)}</g></svg>`;
+    eq.set('new', fix(s1)); eq.set('kk', fix(kk)); eq.set('old', fix(s0));
+    $('note').textContent = lit === 'kk' ? tr`橙：x 变大 k 倍，是边长变大 k 倍。陡度里的是 x²，是面积，变大 k² 倍。` : k < 1.05 ? tr`两条重合。往右拖。` : tr`学习率的上限是 2 ÷ 陡度，从 ${fix(2 / s0)} 降到了 ${fix(2 / s1, 3)}。`;
+  };
+  const eq = formula(eqEl, ['new green', 'kk orange', 'old blue'], (name) => { lit = name; draw(); });
+  $('k').addEventListener('input', draw);
+  draw();
+}
+
+// ---------- 一个数，标准化以后是几 ----------
+function zscore(root, eqEl) {
+  const $ = setup(root, `<div class="tabs" id="tabs"></div><div id="top"></div>${range('i', [1, JIN.length, 1], 8, tr`看第几单`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  let c = 0, lit = '';
+  const draw = () => {
+    const data = [JIN, METER][c], unit = [tr`斤`, tr`米`][c], d = c ? 0 : 2, i = Number($('i').value) - 1, m = Number(mean(data).toFixed(d)), s = Number(std(data).toFixed(d)), x = data[i], off = x - m, X = (v) => 160 + ((v - m) / s) * 62;
+    $('iV').textContent = i + 1;
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 170" role="img" aria-label="${tr`上面是原来的数，下面是标准化以后的数，点的位置一样`}"><text class="big" x="12" y="16">${tr`原来的（${unit}）`}</text><path class="axis" d="M12 64H308"/><text x="160" y="82" text-anchor="middle">${tr`平均 ${fix(m, d)}`}</text>${data.map((v, n) => (n === i ? '' : dot('fv', [X(v), 64], 3.5))).join('')}
+      <g class="${on(lit, 'off')}">${seg('b bar3', [160, 50], [X(x), 50])}${word('b', clamp((160 + X(x)) / 2, 40, 280), 42, 'middle', fix(off, d))}</g><g class="${on(lit, 'std')}">${[-2, -1, 0, 1].map((n) => seg('o', [160 + n * 62 + 2, 96], [160 + (n + 1) * 62 - 2, 96])).join('')}${word('o', 191, 112, 'middle', fix(s, d))}</g>
+      <text class="big" x="12" y="124">${tr`标准化以后`}</text><path class="axis" d="M12 142H308"/>${[-2, -1, 0, 1, 2].map((n) => `<text x="${160 + n * 62}" y="160" text-anchor="middle">${fix(n, 0)}</text>`).join('')}${data.map((v, n) => (n === i ? '' : dot('fv', [X(v), 142], 3.5))).join('')}<path class="guide" d="M${X(x).toFixed(1)} 64V142"/>${dot('fn', [X(x), 64], 5)}<g class="${on(lit, 'z')}">${dot('fg', [X(x), 142], 5.5)}</g></svg>`;
+    eq.set('z', fix(off / s)); eq.set('off', fix(off, d)); eq.set('std', fix(s, d));
+    $('note').textContent = lit === 'std' ? tr`橙：一段是一个标准差，${fix(s, d)} ${unit}。拿它当尺子，一段一段地量。` : lit === 'off' ? tr`蓝：比平均多了多少，单位还是${unit}。` : tr`第 ${i + 1} 单是 ${fix(x, c ? 0 : 1)} ${unit}，在平均值${off < 0 ? tr`下面` : tr`上面`} ${Math.abs(off / s).toFixed(2)} 个标准差。`;
+    press(tabs, c);
+  };
+  const tabs = [tr`斤数`, tr`距离（米）`].map((t, k) => make('btn', t, () => { c = k; draw(); }));
   $('tabs').append(...tabs);
+  const eq = formula(eqEl, ['z green', 'off blue', 'std orange'], (name) => { lit = name; draw(); });
+  $('i').addEventListener('input', draw);
+  draw();
+}
+
+// ---------- 对照：同一批订单，不处理和标准化以后 ----------
+function after(root) {
+  const A = [0, 1].map((k) => axes({ w: 320, h: 190, x: [-2, 9], y: [-3.6, 7], l: k ? 166 : 8, r: k ? 8 : 166, t: 36, b: 12 }));
+  const $ = setup(root, `<div id="top"></div>${range('k', [1, 10, 0.5], 5, tr`距离那一列的数，变大几倍`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const draw = () => {
+    const k = Number($('k').value), two = [setting(k, 0), setting(k, 1)];
+    $('kV').textContent = `×${k}`;
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 190" role="img" aria-label="${tr`左边没处理，碗越来越扁；右边标准化以后，碗不变`}">${two.map((s, i) => `<text class="big" x="${A[i].l}" y="14">${i ? tr`标准化以后` : tr`不处理`}</text>${word(i ? 'g' : 'p', A[i].l, 30, 'start', tr`${steps(s.steps)} 步`)}${road(A[i], s, `af${i}`)}`).join('')}</svg>`;
+    $('note').textContent = tr`左边从 21 步涨到 ${steps(two[0].steps)} 步。右边一直是 ${two[1].steps} 步，用什么单位都一样。`;
+  };
   $('k').addEventListener('input', draw);
   draw();
 }
@@ -53,4 +109,4 @@ const quiz = choose([
   { ask: '新来一份订单要估价，它该减去谁的平均值？', options: ['它自己的', '训练时那批订单的', '不用减'], right: 1, why: '参数是配着训练时那把尺子学出来的，新数据也得用同一把尺子量。' }
 ]);
 
-export const mounts = { ruler, squash, quiz };
+export const mounts = { squash, steep, ruler, zscore, after, quiz };
