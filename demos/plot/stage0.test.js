@@ -13,8 +13,8 @@ import { CASES, COUNT, RIGHT, byScale } from '../check/math.js';
 import { TABLE, chance } from '../likelihood/math.js';
 import { like, logL, logsum, product, pushes } from '../mle/math.js';
 import { BEST as BELL, BUILD, DATA, area, logLike, crossOf, partsOf as bellParts, sampler, slab, splitOf } from '../gauss/math.js';
-import { BESTW, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
-import { DATA as TOSSES, bestW, curve, peak, total } from '../prior/math.js';
+import { BESTW, BUY, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
+import { DATA as TOSSES, bell, bestW, curve, peak, penalty, total } from '../prior/math.js';
 import { BEST, FLOOR, NOBIAS, grad, mse } from '../linreg/math.js';
 import { RIDGE, twin } from '../normal/math.js';
 import { LIMIT, STEEP, factor, ring, run } from '../descent/math.js';
@@ -151,6 +151,10 @@ describe('第 4 章', () => {
   it('4.4：钟形的误差，负对数似然 = C + S ÷ 2σ²，和平方和同时到底', () => {
     near([BESTW, nll(2.2, 1), nll(2.2, 1.7)], [r45.origin.w, r45.origin.nll, r45.origin.wide]);
     for (const s of [0.6, 1, 2]) { expect(fixed(s) + squares(2.2) / (2 * s * s)).toBeCloseTo(nll(2.2, s), 10); for (const d of [-0.05, 0.05]) expect(nll(BESTW + d, s)).toBeGreaterThan(nll(BESTW, s)); }
+  });
+  it('4.5：−ln(似然 × 先验) 的最低点，就是 λ = σ² ÷ nτ² 时的最低点', () => {
+    for (const [w, t] of [[1.5, 1], [-2, 0.8]]) { const { all, rest, sq } = penalty(w, t); expect(rest + sq).toBeCloseTo(all, 12); }
+    for (const [s, t] of [[1, 1], [2, 0.7]]) { const w = bestW(s ** 2 / (BUY.length * t ** 2)), f = (v) => nll(v, s) - Math.log(bell(v, t)); for (const d of [-0.01, 0.01]) expect(f(w + d)).toBeGreaterThan(f(w)); expect((f(w + 1e-5) - f(w - 1e-5)) / 2e-5).toBeCloseTo(0, 4); }
   });
   it('4.5：先验 × 似然的最高点，和正文的表一样；λ 把 w 拉向 0', () => {
     expect(peak(3, 0, 5)).toBeCloseTo(8 / 13, 12); near(TOSSES.map(([h, t]) => peak(h, t, 5)), r45.prior.peaks, 3); expect(TOSSES.map(([h, t]) => peak(h, t, 5).toFixed(3))).toEqual(['0.615', '0.600', '0.682', '0.698']);

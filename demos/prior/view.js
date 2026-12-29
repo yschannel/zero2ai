@@ -2,9 +2,9 @@
 import { make, setup } from '../shelf/dom.js';
 import { axes, clamp, fix } from '../plot/math.js';
 import { choose, press, range } from '../plot/dom.js';
-import { dot, on, word } from '../plot/draw.js';
+import { dot, on, seg, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
-import { DATA, bestW, curve, fitLoss, peak, total } from './math.js';
+import { DATA, bell, bestW, curve, fitLoss, peak, penalty, total } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const safe = (f) => (p) => f(clamp(p, 1e-9, 1 - 1e-9));
@@ -43,6 +43,25 @@ function tug(root, eqEl) {
   draw();
 }
 
+// ---------- 先验取负对数：越不可信，罚得越重 ----------
+function flip(root, eqEl) {
+  const a = axes({ w: 320, h: 290, x: [-3, 3], y: [0, 0.52], l: 12, r: 12, t: 24, b: 166 }), b = axes({ w: 320, h: 290, x: [-3, 3], y: [0, 8], l: 12, r: 12, t: 158, b: 26 });
+  const $ = setup(root, `<div id="top"></div>${range('w', [-3, 3, 0.05], 1.5, 'w')}${range('t', [0.8, 3, 0.05], 1, 'τ')}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  let lit = '';
+  const draw = () => {
+    const w = Number($('w').value), t = Number($('t').value), { rest, sq } = penalty(w, t), X = a.X(w), c = Number(rest.toFixed(2)), q = Number(sq.toFixed(2)), far = Math.abs(w) > 2, low = far ? 'middle' : w < 0 ? 'end' : 'start', at = far ? clamp(X, 32, 288) : X + (w < 0 ? -7 : 7);
+    $('wV').textContent = fix(w); $('tV').textContent = t.toFixed(2);
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 290" role="img" aria-label="${tr`上面是先验这座钟，下面是它的负对数，像一只碗`}"><text x="14" y="16">↑ P(w)</text><text x="14" y="150">↑ −ln P(w)</text><path class="axis" d="M12 ${a.Y(0)}H308M12 ${b.Y(0)}H308"/>${[-2, 0, 2].map((v) => `<text x="${a.X(v)}" y="${b.Y(0) + 16}" text-anchor="middle">${fix(v, 0)}</text>`).join('')}<text x="308" y="${b.Y(0) + 16}" text-anchor="end">w →</text>
+      <path class="curve" d="${a.path((x) => bell(x, t), 120)}"/>${seg('b bar3', [X, a.Y(0)], [X, a.Y(bell(w, t))])}${word('b', at, a.Y(bell(w, t)) - (far ? 12 : 5), low, fix(bell(w, t), 3))}
+      <g class="${on(lit, 'all')}"><path class="p" d="${b.path((x) => penalty(x, t).all, 120)}"/>${dot('fp', [X, b.Y(rest + sq)], 4.5)}</g><g class="${on(lit, 'rest')}">${seg('n bar3', [X, b.Y(0)], [X, b.Y(rest)])}<path class="guide" d="M12 ${b.Y(rest).toFixed(1)}H308"/></g><g class="${on(lit, 'sq')}">${seg('o bar3', [X, b.Y(rest)], [X, b.Y(rest + sq)])}</g></svg>`;
+    eq.set('all', fix(c + q)); eq.set('rest', fix(c)); eq.set('sq', fix(q));
+    $('note').textContent = lit === 'rest' ? tr`白：不管 w 是多少，都是这么多，不影响最低点。` : lit === 'sq' ? tr`橙：离 0 越远越高，按平方涨。` : Math.abs(w) < 0.05 ? tr`w = 0，先验最高，罚得最轻。` : tr`左右拖 w：上面的蓝线越短，下面的粉点越高。τ 越小，钟越窄，碗越陡。`;
+  };
+  const eq = formula(eqEl, ['all pink', 'rest', 'sq orange'], (name) => { lit = name; draw(); });
+  ['w', 't'].forEach((id) => $(id).addEventListener('input', draw));
+  draw();
+}
+
 // ---------- 正则化：损失里多了一只以 0 为底的碗 ----------
 function pull(root, eqEl) {
   const a = axes({ w: 320, h: 220, x: [0, 4.4], y: [0, 40], l: 12, r: 12, t: 24, b: 26 });
@@ -68,4 +87,4 @@ const quiz = choose([
   { ask: '训练时在损失里加上 λ·‖w‖²，相当于相信什么？', options: ['权重应该大一些', '权重应该不大', '权重应该是整数'], right: 1, why: '这就是一个以 0 为中心的高斯先验，取负对数以后正好是平方。它叫正则化，用来防止模型死记硬背。' }
 ]);
 
-export const mounts = { believe, tug, pull, quiz };
+export const mounts = { believe, tug, flip, pull, quiz };
