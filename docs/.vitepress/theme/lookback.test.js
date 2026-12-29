@@ -53,4 +53,4 @@ it('指向某一小节的链接，那一小节真的存在', async () => {
   const links = [...Object.values(html).flatMap((h) => [...h.matchAll(/href="(\/[^"#]+)#([^"]+)"/g)].map((m) => [m[1].replace('.html', ''), m[2]])), ...['', '/en', '/ja'].flatMap((lang) => [cases, chapter2, chapter3].flatMap((c) => c.tasks).map((t) => (lang + t.see.link).split('#')))]
   expect(links.length).toBeGreaterThan(24)
   for (const [page, id] of links) expect([page, id, html[page]?.includes(`id="${decodeURIComponent(id)}"`)]).toEqual([page, id, true])
-})
+}, 30000) // 要把所有页面渲染一遍，GitHub 的机器慢，默认的 5 秒不够
