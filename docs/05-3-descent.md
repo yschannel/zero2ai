@@ -159,7 +159,7 @@ $w$ 先变 $z_i$，$z_i$ 再变 $p_i$：
 
 $$\frac{dp_i}{dw} = \frac{dp_i}{dz_i} \cdot \frac{dz_i}{dw}$$
 
-其中 $\frac{dp_i}{dz_i}$ 是 [σ 的导数](/03-4-logistic#照搬平方误差)，等于 $p_i(1 - p_i)$；$\frac{dz_i}{dw}$ 是 $x_i$。代进去，两个 $x_i$ 乘成平方：
+其中 $\frac{dp_i}{dz_i}$ 是 [σ 的导数](/03-4-logistic#照搬平方误差)，等于 $p_i(1 - p_i)$；$\frac{dz_i}{dw}$ 是 $x_i$，因为 $z_i = w x_i$，$x_i$ [是常数](/03-3-linear#一单-一个权重)。代进去，两个 $x_i$ 乘成平方：
 
 $$L''(w) = \frac{1}{n}\sum_i p_i(1 - p_i)\, x_i^2$$
 
