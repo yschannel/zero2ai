@@ -14,7 +14,7 @@ export const roadmap = [
     short: '地基',
     title: '地基：从 NumPy 到手写回归',
     sub: '从数字到训练，手写一个认得香蕉的模型',
-    status: 'doing',
+    status: 'done',
     items: [
       {
         tag: '第 1 章', title: 'NumPy 入门', status: 'done', link: '/01-numpy',

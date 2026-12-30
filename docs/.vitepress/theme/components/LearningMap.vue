@@ -10,8 +10,10 @@ import { canRead, roadmap as original, statusLabel } from '../roadmap.js'
 // 显示用当前语言的地图；算进度用原来的，勾都记在中文页的链接上
 const { roadmap, tr } = useLang()
 
-// 正在更新的阶段默认展开，其余收起
-const open = ref(original.map((s) => s.status === 'doing'))
+// 正在更新的阶段默认展开，其余收起。都没在更新时，展开最后完结的那个
+const busy = original.some((s) => s.status === 'doing')
+const lastDone = original.map((s) => s.status).lastIndexOf('done')
+const open = ref(original.map((s, i) => (busy ? s.status === 'doing' : i === lastDone)))
 const toggle = (i) => { open.value[i] = !open.value[i] }
 
 const { stages, dots, doneTo, current } = placeOnCurve(roadmap.value)
