@@ -124,7 +124,7 @@ A quick quiz:
 
 ## The road so far {#走过的路}
 
-The whole of stage one is in this circle. Tap a link to see where it came from:
+The whole of stage zero is in this circle. Tap a link to see where it came from:
 
 <Demo name="train/loop" />
 
