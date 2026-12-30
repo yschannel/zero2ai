@@ -170,7 +170,8 @@ describe('第 5 章', () => {
   it('5.2：4 单手算，碗底两个斜率都是 0', () => { near([AA, CC, BEST4, FLOOR4, slopes4(5, 11)], [L.four.A, L.four.c, L.four.w, L.four.floor, L.four.slope]); near(slopes4(...BEST4), [0, 0]); near(BEST4, [2.8, 6.6]); expect(mse4(3, 6.6)).toBeGreaterThan(FLOOR4); });
   it('5.2：投影那三单，误差和每一列都垂直；斤和公斤，走法有无穷多种', () => {
     const P = L.plane, sq = (v) => inner(v, v), e = miss(JIN3, ONE3, ...BEST3);
-    near([BEST3, e, KGA, KGC], [P.w, P.r, P.A, P.c]); near([BEST3, e], [[2, 6], [4, -4, 0]]); near([inner(e, JIN3), inner(e, ONE3)], [0, 0]); near([KGA, KGC], [[[18, 9], [9, 4.5]], [72, 36]]); expect(P.rank).toEqual([2, 1]);
+    near([BEST3, e, KGA, KGC], [P.w, P.r, P.A, P.c]); near([BEST3, e], [[2, 6], [4, -4, 0]]); near([inner(e, JIN3), inner(e, ONE3)], [0, 0]); near([KGA, KGC], [[[18, 9], [9, 4.5]], [72, 36]]); expect(P.rank).toEqual([2, 1, 1]); near([P.A1, P.c1], [[[18, 6], [6, 3]], [72, 30]]);
+    near([0, 1, 2, -3].map((t) => miss(JIN3, KG3, 4 - t / 2, t)), Array(4).fill(miss(JIN3, KG3, 4, 0))); // 全部的解：(4, 0) + t(−1/2, 1)
     near([0, 1, 2.5, 4].map((u) => { const v = rest(JIN3, KG3, u); return [u + v / 2, sq(miss(JIN3, KG3, u, v))]; }), Array(4).fill([4, 68]));
     expect(rest(JIN3, ONE3, 2)).toBeCloseTo(6, 12); [1.9, 2.1].forEach((u) => expect(sq(miss(JIN3, ONE3, u, rest(JIN3, ONE3, u)))).toBeGreaterThan(32));
     near([lay(JIN3)[2], lay(ONE3)[2]], [0, 0]); near([JIN3, ONE3, Y3].map((v) => sq(lay(v))), [JIN3, ONE3, Y3].map(sq)); // 转过去以后长度不变，两列都躺在平面里
