@@ -103,5 +103,20 @@ def chapter45(root):
                 out.append(float(np.hypot(u[0], u[1])))
         return out
 
+    # 5.3 换一个损失：只看有多黄，一个权重，交叉熵
+    cx, cy = P[:, 0], P[:, 2]
+    sig = lambda z: 1 / (1 + np.exp(-z))
+    cg = lambda u: float(((sig(u * cx) - cy) * cx).mean())
+    best1 = 0.0
+    for _ in range(5000):
+        best1 -= 4 * cg(best1)
+    walks = []
+    for lr in (1, 4, 10, 40):
+        u, line = 0.0, [0.0]
+        for _ in range(400):
+            u -= lr * cg(u)
+            line.append(u)
+        walks.append(line[:12] + line[-2:])
+    logistic["single"] = {"best": best1, "max": float((cx**2).mean() / 4), "loss": [float((np.logaddexp(0, u * cx) - cy * u * cx).mean()) for u in (0, 2, 8)], "bend": float((sig(3 * cx) * (1 - sig(3 * cx)) * cx**2).mean()), "walks": walks}
     logistic["grow"] = [sizes(apart, (100, 600, 5000)), sizes(blend, (100, 600, 5000))]
     return json.loads(json.dumps({"table": table, "zero": zero, "toss": toss, "gauss": gauss, "origin": origin, "prior": prior, "linreg": linreg, "scale": scale, "logistic": logistic}, default=float))

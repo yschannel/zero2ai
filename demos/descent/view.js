@@ -4,7 +4,7 @@ import { axes, clamp, fix } from '../plot/math.js';
 import { choose, guess, press, range, ticker } from '../plot/dom.js';
 import { dot, on, seg, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
-import { BEST, FLOOR, STEEP, factor, mse, ring, run, shrink, toy } from './math.js';
+import { BEST, CBEST, FLOOR, STEEP, cross, crossSlope, factor, meanBend, mse, ring, run, shrink, toy } from './math.js';
 import { tr } from '../i18n/index.js';
 
 const far = (v) => (Math.abs(v) > 999 ? '999+' : fix(Math.abs(v)));
@@ -76,6 +76,33 @@ function limit(root, eqEl) {
   draw();
 }
 
+// ---------- 换成交叉熵：上面是山谷，下面是它的斜率，谷底连到 w 的那条线有多斜，就是平均陡度 ----------
+function other(root, eqEl) {
+  const X = [-1, 11], v = axes({ w: 320, h: 330, x: X, y: [0, 1.5], l: 12, r: 12, t: 24, b: 212 }), g = axes({ w: 320, h: 330, x: X, y: [-0.9, 0.16], l: 12, r: 12, t: 196, b: 22 }), RATES = [1, 4, 10, 40];
+  const $ = setup(root, `<small class="cap">${tr`60 根香蕉，只看有多黄。按钮是学习率`}</small><div class="tabs" id="tabs"></div><div id="top"></div><div class="acts"><button class="act" id="one" type="button">${tr`走一步`}</button><button class="btn" id="ten" type="button">${tr`走 10 步`}</button><button class="btn" id="zero" type="button">${tr`回到起点`}</button></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  let k = 1, w = 0, n = 0, lit = '';
+  const inside = (x) => x >= X[0] && x <= X[1], P = (x) => clamp(v.X(x), 3, 317);
+  const draw = () => {
+    const lr = RATES[k], slope = crossSlope(w), next = w - lr * slope, s = meanBend(w), q = shrink(lr, s), old = w - CBEST;
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 330" role="img" aria-label="${tr`上面是交叉熵的山谷和这一步，下面是斜率，粉线从谷底连到现在的 w`}"><text x="18" y="16">${tr`↑ 损失`}</text><path class="axis" d="M12 ${v.Y(0)}H308"/><path class="curve" d="${v.path(cross, 120)}"/><path class="guide" d="M${v.X(CBEST).toFixed(1)} 40V${g.Y(0).toFixed(1)}"/>
+      ${inside(w) && inside(next) ? `<path class="n dash" d="M${v.X(w).toFixed(1)} ${v.Y(cross(w)).toFixed(1)}L${v.X(next).toFixed(1)} ${v.Y(cross(next)).toFixed(1)}"/>` : ''}${inside(next) ? `<circle class="ring" cx="${v.X(next).toFixed(1)}" cy="${v.Y(cross(next)).toFixed(1)}" r="5"/>` : ''}${inside(w) ? dot('fn', [v.X(w), v.Y(cross(w))], 5) : ''}
+      <g class="${on(lit, 'old')}">${seg('b bar3', [v.X(CBEST), 136], [P(w), 136])}${word('b', 308, 132, 'end', tr`现在`)}</g><g class="${on(lit, 'new')}">${seg('g bar3', [v.X(CBEST), 160], [P(next), 160])}${word('g', 308, 156, 'end', tr`走完`)}</g>
+      <text x="308" y="${g.Y(-0.9) + 18}" text-anchor="end">w →</text><text x="18" y="188">${tr`↑ 斜率`}</text><path class="axis" d="M12 ${g.Y(0).toFixed(1)}H308"/><path class="curve" d="${g.path(crossSlope, 120)}"/><g class="${on(lit, 's')}">${inside(w) ? seg('p', [g.X(CBEST), g.Y(0)], [g.X(w), g.Y(slope)]) + word('p', 308, 262, 'end', tr`平均陡度 ${fix(s, 3)}`) : ''}</g>${dot('fg', [g.X(CBEST), g.Y(0)], 4.5)}${inside(w) ? dot('fn', [g.X(w), g.Y(slope)], 5) : ''}</svg>`;
+    eq.set('new', fix(next - CBEST)); eq.set('s', fix(q)); eq.set('old', fix(old));
+    const size = Math.abs(q);
+    $('note').textContent = lit === 's' ? tr`粉线有多斜，就是平均陡度。1 减去学习率乘它，是 ${fix(q)}。` : Math.abs(old) < 0.005 ? tr`走了 ${n} 步，到谷底了。` : (inside(w) ? '' : tr`w = ${fix(w, 1)}，跑到图外面了。`) + (n ? tr`走了 ${n} 步。` : '') + (size < 1 ? tr`这一步乘上 ${fix(q)}，会更近。` : tr`这一步乘上 ${fix(q)}，会更远。`);
+    press(tabs, k);
+  };
+  const go = (m) => { for (let i = 0; i < m; i++) { w -= RATES[k] * crossSlope(w); n++; } draw(); }, back = () => { w = 0; n = 0; draw(); };
+  const tabs = RATES.map((r, i) => make('btn', String(r), () => { k = i; back(); }));
+  $('tabs').append(...tabs);
+  $('one').addEventListener('click', () => go(1));
+  $('ten').addEventListener('click', () => go(10));
+  $('zero').addEventListener('click', back);
+  const eq = formula(eqEl, ['new green', 's pink', 'old blue'], (name) => { lit = name; draw(); });
+  draw();
+}
+
 // ---------- 真的那只碗，从上往下看：一个方向陡，一个方向平 ----------
 function bowl(root, eqEl) {
   const a = axes({ w: 320, h: 260, x: [-1, 7], y: [-3, 14], l: 12, r: 12, t: 24, b: 26 }), b = axes({ w: 320, h: 130, x: [0, 100], y: [-0.7, 4], l: 30, r: 12, t: 24, b: 24 });
@@ -106,9 +133,10 @@ function bowl(root, eqEl) {
 
 const alias = guess({ ask: '走完以后，w0 还是 [0, 0, 0] 吗？', code: 'w0 = np.zeros(3)\nw = w0\nw -= 0.1 * grad(w)', options: ['还是', '也被改了', '报错'], right: 1 });
 const quiz = choose([
+  { ask: '交叉熵的陡度各处不同。学习率小于 2 ÷ 最大的陡度，会怎样？', options: ['一定走得到谷底', '有时会飞出去', '一步就到谷底'], right: 0, why: '平均陡度不会超过最大的陡度，所以每一步乘上的数，绝对值都小于 1。' },
   { ask: '损失一路往上涨，你先查什么？', options: ['直接把学习率调小', '先在头几步做梯度检验，过了再怪学习率', '多训练一会儿'], right: 1, why: '公式的正负号反了，损失也会涨，这时调学习率没有用。检验过了，才轮到学习率。' },
   { ask: '损失是 (w − 3)²，学习率 0.9，每走一步，离谷底的距离变成原来的几倍？', options: ['0.8 倍，而且跳到对面', '1.8 倍', '0.1 倍'], right: 0, why: '1 − 2 × 0.9 = −0.8。绝对值小于 1，所以还是越来越近。' },
   { ask: '学习率不变，为什么越走步子越小？', options: ['学习率会自动变小', '越靠近谷底，梯度越小', '电脑的误差'], right: 1, why: '一步的长度是学习率乘梯度。谷底附近很平，梯度小，步子自己就小了。' }
 ]);
 
-export const mounts = { versus, ratio, limit, bowl, alias, quiz };
+export const mounts = { versus, ratio, limit, other, bowl, alias, quiz };

@@ -17,7 +17,7 @@ import { BESTW, BUY, TOP, TWO, either, fixed, nll, score as scoreAll, squares } 
 import { DATA as TOSSES, bell, bestW, curve, peak, penalty, total } from '../prior/math.js';
 import { BEST, FLOOR, HAT, NOBIAS, grad, mse } from '../linreg/math.js';
 import { A as AA, BEST3, BEST4, C as CC, FLOOR4, JIN3, KG3, KGA, KGC, ONE3, Y3, inner, lay, miss, mse4, rest, slopes4 } from '../normal/math.js';
-import { LIMIT, STEEP, factor, ring, run, shrink } from '../descent/math.js';
+import { CBEST, CMAX, LIMIT, STEEP, cross as entropyAt, crossBend, crossRun, factor, meanBend, ring, run, shrink } from '../descent/math.js';
 import { JIN, KM0, METER, setting, standardize, std, steepOf } from '../scale/math.js';
 import { APART, BLEND, DEMO, POINTS, accuracy, loss, prob, run as fitLine, size } from '../logistic/math.js';
 import { RATE, TEST, blankModel, gradOf, lossOf, score, stepDown, trainSet } from '../train/math.js';
@@ -177,6 +177,15 @@ describe('第 5 章', () => {
     near([lay(JIN3)[2], lay(ONE3)[2]], [0, 0]); near([JIN3, ONE3, Y3].map((v) => sq(lay(v))), [JIN3, ONE3, Y3].map(sq)); // 转过去以后长度不变，两列都躺在平面里
   });
   it('5.3：每走一步，离谷底乘上 1 − lr·s', () => { near([shrink(0.1, 2), shrink(0.9, 2), shrink(1.1, 2)], [0.8, -0.8, -1.2]); let w = 0; for (let i = 0; i < 5; i++) w -= 0.9 * 2 * (w - 3); expect(w - 3).toBeCloseTo(-3 * shrink(0.9, 2) ** 5, 12); });
+  it('5.3：换成交叉熵，平均陡度让式子一分不差；上限 4.31，没过一定更近，过了没有保证', () => {
+    const S = r45.logistic.single, RATES = [1, 4, 10, 40], W = RATES.map((r) => crossRun(r, 400));
+    near([CBEST, CMAX, [0, 2, 8].map(entropyAt), crossBend(3)], [S.best, S.max, S.loss, S.bend], 7); near(W.map((l) => [...l.slice(0, 12), ...l.slice(-2)]), S.walks, 6);
+    W.forEach((l, k) => l.slice(0, 30).forEach((w, i) => { if (Math.abs(w - CBEST) > 1e-6) expect(l[i + 1] - CBEST).toBeCloseTo((1 - RATES[k] * meanBend(w)) * (w - CBEST), 9); }));
+    expect(crossBend(0)).toBeCloseTo(CMAX, 12); for (let w = -10; w <= 30; w += 0.5) { expect(crossBend(w)).toBeLessThanOrEqual(CMAX + 1e-12); expect(meanBend(w)).toBeGreaterThan(0); }
+    expect([CMAX.toFixed(3), (2 / CMAX).toFixed(2), CBEST.toFixed(2)]).toEqual(['0.464', '4.31', '2.29']);
+    const gap = W.map((l) => l.map((w) => Math.abs(w - CBEST))); [0, 1].forEach((k) => gap[k].slice(1, 40).forEach((d, i) => expect(d).toBeLessThan(gap[k][i])));
+    expect(gap[2][1]).toBeGreaterThan(gap[2][0]); expect(gap[2].at(-1)).toBeLessThan(1e-6); expect(Math.min(...gap[3].slice(-20))).toBeGreaterThan(0.4); expect(Math.max(...gap[3])).toBeLessThan(20);
+  });
   it('5.3：陡度、上限、四个学习率走 100 步', () => {
     near(STEEP.map((d) => d.size), L.steep); expect(LIMIT).toBeCloseTo(0.101, 3);
     for (const [lr, end] of Object.entries(L.runs)) expect(mse(...run(Number(lr), 100).at(-1)) / end).toBeCloseTo(1, 6);
