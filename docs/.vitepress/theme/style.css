@@ -149,6 +149,11 @@
 
 /* ---------- 顶部目录 ---------- */
 .az-toc { position: relative; }
+/* 顶栏从左到右是明暗（NavLight）、目录、设置（NavSettings），代替 VitePress 自带的“⋯”和手机菜单 */
+.VPNavBar .VPNavBarExtra, .VPNavBar .VPNavBarHamburger { display: none; }
+.VPNavBar .VPNavBarMenu { display: flex; }
+/* 没开搜索时，它的空壳会占满中间，把明暗按钮挤到最左边 */
+.VPNavBarSearch:empty { display: none; }
 .az-toc-btn { height: var(--vp-nav-height); padding: 0 12px; background: none; border: 0; font-size: 14px; font-weight: 500; color: var(--vp-c-text-1); cursor: pointer; }
 .az-toc-btn:hover, .az-toc-btn[aria-expanded='true'] { color: var(--vp-c-brand-1); }
 .az-toc-panel { position: absolute; top: calc(100% - 6px); right: 0; width: 400px; max-height: calc(100vh - var(--vp-nav-height) - 16px); overflow-y: auto; white-space: normal; box-sizing: border-box; padding: 6px 20px; border: 1px solid var(--az-line-strong); border-radius: 12px; background: var(--vp-c-bg-elv); }
@@ -166,7 +171,15 @@ a.az-toc-item { font-weight: 700; color: var(--vp-c-text-1); }
 a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-toc-tag { flex: none; }
 .az-toc-title { flex: 1; min-width: 0; }
-.az-toc.is-screen .az-toc-panel { position: static; width: auto; max-height: none; padding: 0; border: 0; background: none; }
+/* 手机上：面板占满屏幕宽度，顶栏的三个按钮挨紧，更窄时只留香蕉、不写站名 */
+@media (max-width: 767px) {
+  .az-toc-panel { position: fixed; top: calc(var(--vp-nav-height) - 1px); left: 12px; right: 12px; width: auto; max-height: calc(100dvh - var(--vp-nav-height) - 16px); overscroll-behavior: contain; }
+  .VPNavBar .content-body { column-gap: 0; }
+  .VPNavBar .VPNavBarTitle .title { font-size: 15px; }
+  .az-toc-btn { padding: 0 6px; }
+}
+@media (max-width: 354px) { .VPNavBarTitle .title > span { display: none; } }
+@media (max-width: 384px) { :lang(en) .VPNavBarTitle .title > span { display: none; } }
 
 /* 正在读的那一章的小节 */
 .az-toc .az-toc-subs { margin-left: 4px; padding: 0 0 6px 17px; border-left: 1px solid var(--az-line-strong); }
