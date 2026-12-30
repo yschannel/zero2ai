@@ -65,7 +65,7 @@ $$L'(w) = \frac{2}{n}\sum_i (w x_i - y_i)\, x_i$$
 
 $$L'(w) = \frac{2}{n}\sum_i x_i^2 \cdot w - \frac{2}{n}\sum_i x_i y_i$$
 
-两串都只看数据，和 $w$ 无关。前一串记作 $s$，后一串记作 $c$：
+两串都只看数据。前一串记作 $s$，后一串记作 $c$：
 
 $$L'(w) = s\,w - c$$
 
