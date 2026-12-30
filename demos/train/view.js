@@ -58,7 +58,7 @@ function versus(root) {
   const draw = () => {
     two.forEach(({ m, n, log, data }, k) => {
       paint($(`w${k}`), m.W[0], Math.max(biggest(m.W[0]) * 0.8, 1e-6));
-      $(`p${k}`).innerHTML = `<svg class="pl fine" viewBox="0 0 150 142" role="img" aria-label="${tr`两条损失曲线，一条是训练的图，一条是没见过的图`}"><text x="18" y="11">${tr`↑ 损失`}</text><path class="axis" d="M16 20V122H144"/>${[0, 1, 2].map((v) => `<text x="11" y="${a.Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<text x="144" y="137" text-anchor="end">${tr`步数 →`}</text><path class="n" d="${a.line(log.map(([i, , l]) => [i, l]))}"/><path class="y" d="${a.line(log.map(([i, l]) => [i, l]))}"/></svg>`;
+      $(`p${k}`).innerHTML = `<svg class="pl fine" viewBox="0 0 150 142" role="img" aria-label="${tr`两条损失曲线，一条是训练的图，一条是没见过的图`}"><text x="18" y="11">${tr`↑ 损失`}</text><path class="axis" d="M16 20V122H144"/>${[0, 1, 2].map((v) => `<text x="11" y="${a.Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<text x="144" y="137" text-anchor="end">${tr`练了几步 →`}</text><path class="n" d="${a.line(log.map(([i, , l]) => [i, l]))}"/><path class="y" d="${a.line(log.map(([i, l]) => [i, l]))}"/></svg>`;
       $(`v${k}`).innerHTML = `${tr`训练的`} <b class="seen">${n ? percent(score(m, data)) : '–'}</b><br>${tr`没见过的`} <b>${n ? percent(score(m, TEST)) : '–'}</b>`;
     });
     const n = two[0].n;
