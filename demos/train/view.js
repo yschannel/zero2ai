@@ -3,8 +3,10 @@ import { make, setup } from '../shelf/dom.js';
 import { H, SAMPLES, W as WIDE, blank, drawing, stroke } from '../nearest/math.js';
 import { NAMES } from '../gradient/math.js';
 import { axes, cloneModel } from '../plot/math.js';
-import { biggest, canvasPic, choose, guess, paint, plot, press, ticker } from '../plot/dom.js';
+import { word } from '../plot/draw.js';
+import { biggest, canvasPic, choose, guess, paint, plot, press, range, ticker } from '../plot/dom.js';
 import { RATE, SIZES, TEST, blankModel, chances, gradOf, lossOf, score, stepDown, trainSet } from './math.js';
+import ONE from './one.json';
 import { localLink, tr } from '../i18n/index.js';
 
 let trained = null; // 上面训练好的模型，画画那张图接着用
@@ -48,7 +50,7 @@ function run(root) {
 
 // ---------- 对照：6 张和 240 张，别的都一样 ----------
 function versus(root) {
-  const a = axes({ w: 150, h: 130, x: [0, LAST], y: [0, 2], l: 16, r: 6, t: 8, b: 20 }), USE = [SIZES[0], SIZES[2]];
+  const a = axes({ w: 150, h: 142, x: [0, LAST], y: [0, 2], l: 16, r: 6, t: 20, b: 20 }), USE = [SIZES[0], SIZES[2]];
   const $ = setup(root, `<div class="acts"><button class="act" id="go" type="button"></button><button class="btn" id="zero" type="button">${tr`重来`}</button></div>
     <div class="vs6">${USE.map((s, k) => `<figure><b>${tr`只给 ${s} 张`}</b>${canvasPic(`w${k}`)}<figcaption>${tr`香蕉的权重`}</figcaption><div id="p${k}"></div><p id="v${k}" aria-live="polite"></p></figure>`).join('')}</div>
     <p class="keyline"><i class="k3"></i>${tr`训练的图`}<i class="k0"></i>${tr`没见过的图`}</p><p class="note tall" id="note" aria-live="polite"></p>`, 'wide');
@@ -56,12 +58,12 @@ function versus(root) {
   const draw = () => {
     two.forEach(({ m, n, log, data }, k) => {
       paint($(`w${k}`), m.W[0], Math.max(biggest(m.W[0]) * 0.8, 1e-6));
-      $(`p${k}`).innerHTML = `<svg class="pl fine" viewBox="0 0 150 130" role="img" aria-label="${tr`两条损失曲线，一条是训练的图，一条是没见过的图`}"><path class="axis" d="M16 8V110H144"/>${[0, 1, 2].map((v) => `<text x="11" y="${a.Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<text x="144" y="125" text-anchor="end">${tr`步数 →`}</text><path class="n" d="${a.line(log.map(([i, , l]) => [i, l]))}"/><path class="y" d="${a.line(log.map(([i, l]) => [i, l]))}"/></svg>`;
+      $(`p${k}`).innerHTML = `<svg class="pl fine" viewBox="0 0 150 142" role="img" aria-label="${tr`两条损失曲线，一条是训练的图，一条是没见过的图`}"><text x="18" y="11">${tr`↑ 损失`}</text><path class="axis" d="M16 20V122H144"/>${[0, 1, 2].map((v) => `<text x="11" y="${a.Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<text x="144" y="137" text-anchor="end">${tr`步数 →`}</text><path class="n" d="${a.line(log.map(([i, , l]) => [i, l]))}"/><path class="y" d="${a.line(log.map(([i, l]) => [i, l]))}"/></svg>`;
       $(`v${k}`).innerHTML = `${tr`训练的`} <b class="seen">${n ? percent(score(m, data)) : '–'}</b><br>${tr`没见过的`} <b>${n ? percent(score(m, TEST)) : '–'}</b>`;
     });
     const n = two[0].n;
     $('go').textContent = goText(t, n);
-    $('note').textContent = !n ? tr`起点、学习率、步数都一样，只有图的数量不同。考的是同样的 150 张没见过的图。` : n < LAST ? tr`第 ${n} 步。盯住没见过的那条。` : tr`没见过的图，左边的损失刚降一点就往上走，右边的一路往下。左边的权重图里，连噪点都记了下来。`;
+    $('note').textContent = !n ? tr`起点、学习率、步数都一样，只有图的数量不同。考的是同样的 150 张没见过的图。` : n < LAST ? tr`第 ${n} 步。盯住没见过的那条。` : tr`没见过的图，左边的损失刚降一点就往上走，右边的一路往下。`;
   };
   const reset = () => { t.stop(); two = USE.map(trainee); draw(); };
   const t = ticker(() => { for (let i = two[0].n < 12 ? 1 : 3; i && two[0].n < LAST; i--) two.forEach((v) => v.step()); if (two[0].n >= LAST) t.on = false; draw(); return two[0].n < LAST; });
@@ -69,6 +71,24 @@ function versus(root) {
   $('zero').addEventListener('click', reset);
   reset();
   return () => t.stop();
+}
+
+// ---------- 盯住一张没见过的香蕉：两个模型越练越肯定，一个肯定错了 ----------
+function one(root) {
+  const X0 = 12, L = 296, last = ONE.steps.length - 1;
+  const $ = setup(root, `<small class="cap">${tr`一张没见过的图，画的是香蕉`}</small><div class="solo">${canvasPic('pic')}</div><div id="top"></div>${range('i', [0, last, 1], 0, tr`练了几步`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  paint($('pic'), TEST.X[0], 1);
+  const draw = () => {
+    const i = Number($('i').value), now = ONE.p.map((p) => p[i]);
+    $('iV').textContent = ONE.steps[i];
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 172" role="img" aria-label="${tr`两个模型把概率分给香蕉、苹果、樱桃，黄色是香蕉`}">${now.map((p, k) => {
+      const y = k * 86 + 14; let x = X0;
+      return `<text class="big" x="${X0}" y="${y}">${k ? tr`练了 240 张的` : tr`练了 6 张的`}</text>${word(k ? 'g' : 'p', X0 + L, y, 'end', tr`损失 ${(-Math.log(p[0])).toFixed(2)}`)}${p.map((v, j) => { const w = v * L, c = x + w / 2, show = w > 62; x += w; return `<rect class="slab ${j ? '' : 'ban'}" x="${(x - w).toFixed(1)}" y="${y + 10}" width="${w.toFixed(1)}" height="26"/>${show ? `<text class="lab ${j ? 'n' : 'dark'}" x="${c.toFixed(1)}" y="${y + 28}" text-anchor="middle">${tr(NAMES[j])} ${percent(v)}</text>` : ''}`; }).join('')}<text x="${X0}" y="${y + 52}">${tr`给香蕉 ${percent(p[0])}`}</text>`;
+    }).join('')}</svg>`;
+    $('note').textContent = !i ? tr`还没练，三个答案一样多。往右拖。` : i === 1 ? tr`才走一步，两个都偏向苹果。` : i < 4 ? tr`下面的改过来了，偏向香蕉。上面的还是偏向苹果。` : tr`两个都越练越肯定。上面的是越来越肯定它是苹果，所以损失越来越大。`;
+  };
+  $('i').addEventListener('input', draw);
+  draw();
 }
 
 // ---------- 画一张给它认 ----------
@@ -115,4 +135,4 @@ const quiz = choose([
   { ask: '权重从全 0 开始，第 0 步的损失应该是多少？3 个答案。', options: ['0', 'ln 3，约 1.099', '1'], right: 1, why: '每个答案都是 1/3，−ln(1/3) = ln 3。第 0 步的损失不是这个数，说明哪里写错了，这是个很好用的检查。' }
 ]);
 
-export const mounts = { run, versus, draw, loop, cram, quiz };
+export const mounts = { run, versus, one, draw, loop, cram, quiz };

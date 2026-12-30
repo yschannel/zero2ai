@@ -20,7 +20,8 @@ import { A as AA, BEST3, BEST4, C as CC, FLOOR4, JIN3, KG3, KGA, KGC, ONE3, Y3, 
 import { CBEST, CMAX, LIMIT, STEEP, cross as entropyAt, crossBend, crossRun, factor, meanBend, ring, run, shrink } from '../descent/math.js';
 import { JIN, KM0, METER, setting, standardize, std, steepOf } from '../scale/math.js';
 import { APART, BLEND, DEMO, POINTS, accuracy, loss, prob, run as fitLine, size } from '../logistic/math.js';
-import { RATE, TEST, blankModel, gradOf, lossOf, score, stepDown, trainSet } from '../train/math.js';
+import { RATE, TEST, blankModel, chances, gradOf, lossOf, score, stepDown, trainSet } from '../train/math.js';
+import LONE from '../train/one.json';
 import { CELLS, KNOWN, clamp, fix, mean, norm, sigmoid } from './math.js';
 
 const r3 = ref.ch3, r45 = ref.ch45;
@@ -206,6 +207,13 @@ describe('第 5 章', () => {
     const [[, , far], [, mid, end]] = r45.logistic.grow; expect(far).toBeGreaterThan(11); expect([mid, end].map((v) => v.toFixed(2))).toEqual(['1.81', '1.81']);
     expect(DEMO).toEqual([1, 2, -3]); near([1, 10].map((k) => { const w = fitLine(60).map((v) => v * k); return (w[0] * 1.6 + w[1] * 0.9 + w[2]) / size(w); }).reduce((a, b) => a - b), 0);
   });
+  it('5.6：没见过的那张香蕉，6 张的模型越来越肯定它是苹果；认对的比例没怎么变，损失却在涨', () => {
+    const wrong = [], hits = [], losses = [];
+    LONE.p.forEach((rows, k) => { const d = trainSet([6, 240][k]), m = blankModel(); for (let i = 0; i <= 300; i++) { const at = LONE.steps.indexOf(i); if (at >= 0) { near(chances(m, [TEST.X[0]])[0], rows[at], 4); if (!k && i) { hits.push(score(m, TEST)); losses.push(lossOf(m, TEST.X, TEST.y)); wrong.push(rows[at]); } } stepDown(m, gradOf(m, d.X, d.y), RATE); } });
+    expect(TEST.y[0]).toBe(0); wrong.forEach((p) => expect(p[1]).toBeGreaterThan(p[0])); expect(LONE.p[1].at(-1)[0]).toBeGreaterThan(0.98);
+    expect([LONE.p[0][1][0], LONE.p[0].at(-1)[0]].map((p) => (-Math.log(p)).toFixed(2))).toEqual(['1.24', '3.08']);
+    hits.forEach((h) => { expect(h).toBeGreaterThan(0.4); expect(h).toBeLessThan(0.5); }); expect(losses.at(-1)).toBeGreaterThan(1.8); expect(Math.min(...losses)).toBeLessThan(1.05);
+  }, 30000);
   it('5.6：6 张会背答案，240 张才学得会', () => {
     const ends = [6, 240].map((n) => { const d = trainSet(n), m = blankModel(); expect(lossOf(m, d.X, d.y)).toBeCloseTo(Math.log(3), 12); for (let i = 0; i < 300; i++) stepDown(m, gradOf(m, d.X, d.y), RATE); return [score(m, d), score(m, TEST)]; });
     expect([ends[0][0], ends[1][0]]).toEqual([1, 1]);
