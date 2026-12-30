@@ -1561,7 +1561,7 @@
  "走完以后，w0 还是 [0, 0, 0] 吗？": "Afterwards, is w0 still [0, 0, 0]?",
  "还是": "Yes, still",
  "也被改了": "No, it changed too",
- "逻辑回归的交叉熵，陡度各处不同。学习率小于 2 ÷ 最大的陡度，会怎样？": "The cross-entropy of logistic regression has a different steepness everywhere. What happens if the learning rate is below 2 ÷ the largest steepness?",
+ "逻辑回归的交叉熵有谷底，但陡度各处不同。学习率小于 2 ÷ 最大的陡度，会怎样？": "A logistic regression's cross-entropy has a bottom, but its steepness differs from place to place. What happens if the learning rate is below 2 ÷ the largest steepness?",
  "一定走得到谷底": "It surely reaches the bottom",
  "有时会飞出去": "It sometimes flies off",
  "一步就到谷底": "It reaches the bottom in one step",

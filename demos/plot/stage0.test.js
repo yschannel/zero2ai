@@ -177,6 +177,7 @@ describe('第 5 章', () => {
     expect(rest(JIN3, ONE3, 2)).toBeCloseTo(6, 12); [1.9, 2.1].forEach((u) => expect(sq(miss(JIN3, ONE3, u, rest(JIN3, ONE3, u)))).toBeGreaterThan(32));
     near([lay(JIN3)[2], lay(ONE3)[2]], [0, 0]); near([JIN3, ONE3, Y3].map((v) => sq(lay(v))), [JIN3, ONE3, Y3].map(sq)); // 转过去以后长度不变，两列都躺在平面里
   });
+  it('5.2：两列几乎一样，solve 差得极小，inv 差得很多（末位随电脑变，只查数量级）', () => { expect(L.near[0]).toBeLessThan(1e-5); expect(L.near[1]).toBeGreaterThan(1); });
   it('5.3：每走一步，离谷底乘上 1 − lr·s', () => { near([shrink(0.1, 2), shrink(0.9, 2), shrink(1.1, 2)], [0.8, -0.8, -1.2]); let w = 0; for (let i = 0; i < 5; i++) w -= 0.9 * 2 * (w - 3); expect(w - 3).toBeCloseTo(-3 * shrink(0.9, 2) ** 5, 12); });
   it('5.3：换成交叉熵，平均陡度让式子一分不差；上限 4.31，没过一定更近，过了没有保证', () => {
     const S = r45.logistic.single, RATES = [1, 4, 10, 40], W = RATES.map((r) => crossRun(r, 400));

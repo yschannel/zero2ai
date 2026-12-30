@@ -60,6 +60,10 @@ def chapter45(root):
     X3, K3, y3 = np.array([[1, 1], [1, 1], [4, 1.0]]), np.array([[1, 0.5], [1, 0.5], [4, 2.0]]), np.array([4, 12, 14.0])
     w3 = np.linalg.solve(X3.T @ X3, X3.T @ y3)
     linreg["plane"] = {"w": w3.tolist(), "r": (X3 @ w3 - y3).tolist(), "A": (K3.T @ K3).tolist(), "c": (K3.T @ y3).tolist(), "rank": [int(np.linalg.matrix_rank(X3)), int(np.linalg.matrix_rank(K3)), int(np.linalg.matrix_rank(np.column_stack([X, X * 1.1023])))], "A1": (X3.T @ X3).tolist(), "c1": (X3.T @ y3).tolist()}
+    # 5.2：两列几乎一样时，solve 和 inv 的解代回去，和 c 最多差多少
+    N2 = np.column_stack([X, X + 1e-7 * km])
+    An, cn = N2.T @ N2, N2.T @ y
+    linreg["near"] = [float(np.abs(An @ v - cn).max()) for v in (np.linalg.solve(An, cn), np.linalg.inv(An) @ cn)]
     # 5.4：距离从公里换成米，要多少步才能把离谷底的距离缩到 1/100
     cost = y + 1.5 * km
     cost = cost - cost.mean()

@@ -227,12 +227,12 @@ w = np.linalg.solve(A, c)  # [2.99, 6.06]
 
 These are the two numbers from "Best fit". The size of `A` depends only on the number of features, not on the number of orders.
 
-Textbooks write $w = (X^\top X)^{-1}X^\top y$, which copied literally is `np.linalg.inv(A) @ c`. Inverting first and multiplying afterwards is a detour: slower, with more error piling up. I measured it once on two columns that differ by one part in ten million, putting the solution back into $Aw$ to see how far it is from $c$:
+Textbooks write $w = (X^\top X)^{-1}X^\top y$, which copied literally is `np.linalg.inv(A) @ c`. Inverting first and multiplying afterwards is a detour: slower, with more error piling up. I measured it once on the 8 orders: the first column is the jin, the second is the jin plus one ten-millionth of the km, so the two are almost the same. Then I put the solution back into $Aw$ to see how far it is from $c$:
 
 | written as | largest gap from c |
 | --- | --- |
-| `np.linalg.solve(A, c)` | 0 |
-| `np.linalg.inv(A) @ c` | 53.7 |
+| `np.linalg.solve(A, c)` | 0.00000016 |
+| `np.linalg.inv(A) @ c` | 30.7 |
 
 When columns are linearly dependent, `solve` doesn't always raise an error. With jin and kg it does. With jin and pounds (times 1.1023), rounding means elimination doesn't end in an exact 0, so it hands you some numbers as usual and nothing looks wrong. So check the rank first:
 

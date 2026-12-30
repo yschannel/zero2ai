@@ -84,7 +84,7 @@ From school: the distance from a point to a line is $z$ divided by $\sqrt{w_1^2 
 
 </Demo>
 
-The line didn't move, so $d$ didn't change. With $\lVert w \rVert$ 10 times larger, $z$ is 10 times larger and $p$ is closer to 0 or 1. <mark>The direction decides where the line is, the size decides how sure the model is</mark>.
+The line didn't move, so $d$ didn't change. With $\lVert w \rVert$ 10 times larger, $z$ is 10 times larger and $p$ is closer to 0 or 1. <mark>The direction decides which way the line faces, the size decides how sure the model is</mark>.
 
 ## Does it grow forever? {#会一直变大吗}
 

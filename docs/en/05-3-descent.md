@@ -173,13 +173,13 @@ For the 60 bananas in the figure it is 0.464, so the limit is 2 ÷ 0.464, about 
 - 10 is above it, and the first step ends up further away. Later it reaches flatter ground and arrives after all.
 - 40 keeps jumping from one side of the bottom to the other. It never stops, and never flies off.
 
-A parabola above its limit always flies off. For other losses, as long as the steepness is positive everywhere, <mark>below the limit you are sure to arrive, and above it there is no guarantee</mark>.
+A parabola above its limit always flies off. For other losses, as long as there is a bottom and the steepness is positive everywhere, <mark>below the limit you are sure to arrive, and above it there is no guarantee</mark>.
 
 ::: details More: if every step gets closer, are you sure to arrive?
 
 Getting closer isn't enough. You might slow down more and more and stop halfway.
 
-Since every step gets closer, $w$ never leaves a range as wide as the distance from the start to the bottom. Inside that range the steepness is always positive. Let its smallest value be $s_{\min}$. Then the absolute value of each multiplier is at most the larger of these two, which we call $\rho$:
+Since every step gets closer, $w$ is never further from the bottom than the start was. It stays within that distance on either side. Inside that range the steepness is always positive. Let its smallest value be $s_{\min}$. Then the absolute value of each multiplier is at most the larger of these two, which we call $\rho$:
 
 $$|1 - \text{lr}\, s_{\min}|, \quad |1 - \text{lr}\, s_{\max}|$$
 
@@ -187,7 +187,7 @@ With the learning rate between 0 and $2/s_{\max}$, both are less than 1, so $\rh
 
 :::
 
-There are places where this really fails: where the steepness is negative, near a hilltop for example. $\bar s$ is negative, the multiplier is greater than 1, and you move away. The loss of a neural network has many bottoms and hilltops, and <mark>this analysis covers only the neighbourhood of one bottom</mark>.
+There is a place where this really fails: over the top of a hill. There $\bar s$ is negative, the multiplier is greater than 1, and you move away. The loss of a neural network has many bottoms and hilltops, and <mark>this analysis covers only the neighbourhood of one bottom</mark>.
 
 ## In code {#写成代码}
 
@@ -201,7 +201,7 @@ def gradient_descent(grad, w0, lr, steps):
 
 `grad` is a function: give it `w` and it returns the gradient. Swap in another `grad` and the same code works for other models.
 
-Can the `.copy()` on the first line be left out? Guess first:
+If the update were written `w -= lr * grad(w)`, could the `.copy()` on the first line be left out? Guess first:
 
 <Guess name="descent/alias">
 
@@ -268,7 +268,7 @@ A quick quiz:
 <Term name="diverge">To move further and further away while the loss keeps growing.</Term>
 <Term name="limit on the learning rate">
 
-When the loss is quadratic, the steepness is the second derivative (with several parameters, the largest eigenvalue of the matrix of second derivatives) $\lambda_{\max}$, and convergence requires $\text{lr} < 2 / \lambda_{\max}$. For other losses whose steepness is positive everywhere, use the largest steepness instead: below the limit it is sure to converge, above it it doesn't necessarily diverge.
+When the loss is quadratic, the steepness is the second derivative (with several parameters, the largest eigenvalue of the matrix of second derivatives) $\lambda_{\max}$, and convergence requires $\text{lr} < 2 / \lambda_{\max}$. For other losses that have a bottom and whose steepness is positive everywhere, use the largest steepness instead: below the limit it is sure to converge, above it it doesn't necessarily diverge.
 
 </Term>
 </Def>
