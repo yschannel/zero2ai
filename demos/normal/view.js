@@ -2,11 +2,11 @@
 import { make, setup } from '../shelf/dom.js';
 import { axes, clamp, fix, sum } from '../plot/math.js';
 import { choose, drag, press, range, surface } from '../plot/dom.js';
-import { dot, on } from '../plot/draw.js';
+import { dot, on, seg, word } from '../plot/draw.js';
 import { formula } from '../plot/formula.js';
 import { CW, RH, brackets, cell, pickable, tag } from '../plot/matrix.js';
 import { eigen, ring } from '../descent/math.js';
-import { A, BEST4, C, H4, RIDGE, X4, XB, Y4, mse4, slopes4, twin } from './math.js';
+import { A, BEST3, BEST4, C, H4, JIN3, KG3, ONE3, X4, XB, Y3, Y4, inner, lay, miss, mse4, rest, slopes4 } from './math.js';
 import { tr } from '../i18n/index.js';
 
 // ---------- 开头：把球推到碗底，盯着两个斜率 ----------
@@ -66,30 +66,61 @@ function cross(root, eqEl) {
   draw();
 }
 
-// ---------- 对照：有一列是多余的，碗变成沟 ----------
-function twins(root) {
-  const $ = setup(root, `<div class="tabs" id="tabs"></div><canvas class="hill" id="c" role="img" aria-label="${tr`两个参数和平方误差组成的曲面，可以拖着转`}"></canvas><pre class="code2" id="two"></pre><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
-  let s = null;
-  const show = (k) => {
-    s?.stop();
-    const old = $('c'), c = old.cloneNode();
-    old.replaceWith(c);
-    c.id = 'c';
-    if (k) { s = surface(c, { f: twin, box: [[0, 7], [-4, 10]], top: 160, names: [tr`斤的权重`, tr`公斤的权重`], turn: 0.9 }); s.draw({ trail: Array.from({ length: 9 }, (_, i) => { const u = 0.2 + i * 0.75; return [u, (RIDGE - u) * 2]; }) }); } else { s = surface(c, { f: mse4, box: [[0, 6], [0, 14]], top: 160, names: ['w', 'b'], turn: 0.6 }); s.draw({ ball: BEST4 }); }
-    $('two').textContent = k ? '46 w₁ + 23   w₂ = 208\n23 w₁ + 11.5 w₂ = 104' : '46 w + 12 b = 208\n12 w +  4 b =  60';
-    $('note').textContent = k ? tr`第二个方程就是第一个的一半，等于只有一个方程。黄线上每一点都是底，一样低。` : tr`两个方程，两条不同的线，一个交点，一个底。`;
-    press(tabs, k);
+// ---------- 两列张成一张平面，最近的那一点，误差垂直于平面 ----------
+const vec = (r) => `(${r.map((v) => fix(v, 1).replace(/\.0$/, '')).join(', ')})`;
+/** 一支细箭头，从 p 到 q（画面上的点） */
+const ray = (cls, p, q, head = 8) => {
+  const t = Math.atan2(q[1] - p[1], q[0] - p[0]), len = Math.hypot(q[0] - p[0], q[1] - p[1]), h = Math.min(head, len * 0.6);
+  return len < 1 ? '' : seg(cls, p, q) + [2.7, -2.7].map((d) => seg(cls, q, [q[0] + h * Math.cos(t + d), q[1] + h * Math.sin(t + d)])).join('');
+};
+function plane(root, eqEl) {
+  const $ = setup(root, `<small class="cap">${tr`左右拖动图，可以转着看`}</small><div id="top"></div>${range('w', [0, 4, 0.1], 3, 'w')}${range('b', [0, 8, 0.1], 2, 'b')}<div class="trio" id="val" aria-live="polite"></div><p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 186" role="img" aria-label="${tr`两个列向量张成一张平面，真实的价钱在平面外面`}"><g id="in"></g></svg>`;
+  let turn = 0.3, lit = '', from = 0;
+  const M = [14, 4.5], at = ([x, y, z]) => { const u = x - M[0], v = y - M[1], cs = Math.cos(turn), sn = Math.sin(turn); return [160 + 9.8 * (u * cs - v * sn), 112 - 9.8 * (0.5 * (u * sn + v * cs) + 0.87 * z)]; };
+  const flat = (x, y) => at([x, y, 0]);
+  const draw = () => {
+    const w = Number($('w').value), b = Number($('b').value), r = miss(JIN3, ONE3, w, b), O = flat(0, 0), one = at(lay(ONE3.map((v) => v * b))), hat = lay(r.map((v, i) => v + Y3[i])), H = at([hat[0], hat[1], 0]), Y = at(lay(Y3)), dots = [inner(JIN3, r), inner(ONE3, r)], done = Math.hypot(...dots) < 0.01;
+    $('wV').textContent = w.toFixed(1); $('bV').textContent = b.toFixed(1);
+    const grid = [0, 7, 14, 21, 28].map((x) => seg('faint', flat(x, -1.5), flat(x, 10.5))).join('') + [-1.5, 2.5, 6.5, 10.5].map((y) => seg('faint', flat(0, y), flat(28, y))).join('');
+    const [fx, fy] = lay(Y3), k = 1.5, angle = done ? [[[fx - k, fy, 0], [fx - k, fy, k], [fx, fy, k]], [[fx, fy - k, 0], [fx, fy - k, k], [fx, fy, k]]].map((t) => `<path class="n" d="M${t.map((q) => at(q).map((v) => v.toFixed(1)).join(' ')).join('L')}"/>`).join('') : '';
+    $('in').innerHTML = `<path class="fv area" d="M${[[0, -1.5], [28, -1.5], [28, 10.5], [0, 10.5]].map((q) => flat(...q).map((v) => v.toFixed(1)).join(' ')).join('L')}Z"/>${grid}
+      <g class="${on(lit, 'one')}">${ray('o', O, one)}</g><g class="${on(lit, 'jin')}">${ray('b', one, H)}</g><g class="${on(lit, 'hat')}">${ray('g', O, H)}</g><g class="${on(lit, 'r')}">${seg('p', H, Y)}</g>${angle}${dot('fg', H, 4.5)}${dot('fn', Y, 5)}${dot('fn', O, 2.5)}${word('n', Y[0] + 9, Y[1] - 4, 'start', 'y')}${word('g', H[0] + 8, H[1] + 16, 'start', 'ŷ')}`;
+    eq.set('jin', tr`${w.toFixed(1)} 份`); eq.set('one', tr`${b.toFixed(1)} 份`);
+    $('val').innerHTML = [[tr`误差的平方和`, sum(r.map((v) => v * v))], [tr`a₁ · 误差`, dots[0]], [tr`a₂ · 误差`, dots[1]]].map(([n, v]) => `<div><small>${n}</small><code>${fix(v, 1)}</code></div>`).join('');
+    $('note').textContent = done ? tr`最近了。误差 ${vec(r)} 和两列都垂直，点积都是 0。` : lit === 'hat' ? tr`ŷ = ${vec(r.map((v, i) => v + Y3[i]))}。随便调，它都离不开这张平面。` : tr`粉线是误差。调 w 和 b，让它最短。`;
   };
-  const tabs = [tr`一列斤数，一列 1`, tr`斤数写了两遍`].map((t, k) => make('btn', t, () => show(k)));
-  $('tabs').append(...tabs);
-  show(0);
-  return () => s?.stop();
+  const eq = formula(eqEl, ['hat green', 'jin blue', 'one orange'], (name) => { lit = name; draw(); });
+  ['w', 'b'].forEach((id) => $(id).addEventListener('input', draw));
+  drag(root.querySelector('svg'), (x, _, first) => { if (!first) turn = clamp(turn + (x - from) * 0.006, -0.45, 0.6); from = x; draw(); });
+  draw();
+}
+
+// ---------- 对照：两列方向不同，和两列在同一条线上 ----------
+function twins(root) {
+  const SETS = [[JIN3, ONE3], [JIN3, KG3]], W = 150, S = 7, spot = (k) => ([x, y]) => [k * 166 + 8 + x * S, 122 - y * S];
+  const $ = setup(root, `<small class="cap">${tr`从正上方看。绿点是垂足，走到它就是最好`}</small><div id="top"></div>${range('u', [0, 4, 0.1], 0.5, tr`第一列走几份`)}<p class="note tall" id="note" aria-live="polite"></p>`, 'mid');
+  const draw = () => {
+    const u = Number($('u').value);
+    $('uV').textContent = u.toFixed(1);
+    const parts = SETS.map(([p, q], k) => {
+      const v = rest(p, q, u), P = spot(k), one = lay(p.map((x) => x * u)), end = lay(p.map((x, i) => x * u + q[i] * v)), top = k ? 4 : BEST3[0], goal = lay(p.map((x, i) => x * top + q[i] * rest(p, q, top))), r = miss(p, q, u, v), hit = Math.hypot(end[0] - goal[0], end[1] - goal[1]) < 0.01;
+      return { v, hit, loss: sum(r.map((x) => x * x)), art: `<text class="big" x="${8 + k * 166}" y="14">${k ? tr`斤和公斤：一条线` : tr`斤和 1：一张平面`}</text>${k ? seg('axis', P([0, 0]), P(lay(p.map((x) => x * 4.7)))) : `<rect class="fv area" x="${4 + k * 166}" y="24" width="${W}" height="108"/>`}
+        ${dot('fg', P(goal), 6)}${ray('b', P([0, 0]), P(one))}${ray('o', P(one), P(end))}${hit ? '' : seg('p dash', P(end), P(goal))}${dot('fn', P([0, 0]), 2.5)}
+        ${word('b', 8 + k * 166, 152, 'start', tr`第一列 ${u.toFixed(1)} 份`)}${word('o', 8 + k * 166, 168, 'start', tr`第二列 ${v.toFixed(1)} 份`)}${word(hit ? 'g' : 'p', 8 + k * 166, 184, 'start', hit ? tr`走到了` : tr`还差一点`)}` };
+    });
+    $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 192" role="img" aria-label="${tr`左边两列方向不同，只有一种走法；右边两列在同一条线上，怎么走都到`}">${parts.map((p) => p.art).join('')}</svg>`;
+    $('note').textContent = parts[0].hit ? tr`左边只有这一种走法：2 份和 6 份。` : tr`第二列已经替你选了最好的份数。左边走不到，右边总能走到。`;
+  };
+  $('u').addEventListener('input', draw);
+  draw();
 }
 
 const quiz = choose([
   { ask: '10000 份订单，每份 5 个特征。Xᵀ X 有多大？', options: ['(10000, 10000)', '(5, 5)', '(10000, 5)'], right: 1, why: '(5, 10000) @ (10000, 5)。它只和特征的个数有关，订单再多也是 5 × 5。' },
+  { ask: '在最好的 w 那里，误差 Xw − y 和 X 的每一列点乘，得多少？', options: ['都是 0', '都是 1', '要看数据'], right: 0, why: '误差和每一列都垂直。把这几个 0 摞起来，就是正规方程。' },
   { ask: '下面哪种情况，Xᵀ X 一定不可逆？', options: ['数据有误差', '只有 3 份订单，却有 5 个特征', '特征里有负数'], right: 1, why: '3 个条件定不下 5 个未知数，能让误差一样小的答案有无穷多个。' },
   { ask: '为什么写 np.linalg.solve(A, c)，不写 np.linalg.inv(A) @ c？', options: ['inv 算出来是错的', '少绕一步，更快，误差也更小', '两个没有区别'], right: 1, why: '好比算 6 ÷ 3，先算 1/3 ≈ 0.333 再乘 6，绕了路，还多丢了一点精度。A 接近不可逆时，这点误差会被放得很大。' }
 ]);
 
-export const mounts = { seek, build, cross, twins, quiz };
+export const mounts = { seek, build, cross, plane, twins, quiz };

@@ -16,7 +16,7 @@ import { BEST as BELL, BUILD, DATA, area, logLike, crossOf, partsOf as bellParts
 import { BESTW, BUY, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
 import { DATA as TOSSES, bell, bestW, curve, peak, penalty, total } from '../prior/math.js';
 import { BEST, FLOOR, HAT, NOBIAS, grad, mse } from '../linreg/math.js';
-import { A as AA, BEST4, C as CC, FLOOR4, RIDGE, mse4, slopes4, twin } from '../normal/math.js';
+import { A as AA, BEST3, BEST4, C as CC, FLOOR4, JIN3, KG3, KGA, KGC, ONE3, Y3, inner, lay, miss, mse4, rest, slopes4 } from '../normal/math.js';
 import { LIMIT, STEEP, factor, ring, run, shrink } from '../descent/math.js';
 import { JIN, KM0, METER, setting, standardize, std, steepOf } from '../scale/math.js';
 import { APART, BLEND, DEMO, POINTS, accuracy, loss, prob, run as fitLine, size } from '../logistic/math.js';
@@ -165,9 +165,16 @@ describe('第 4 章', () => {
 
 describe('第 5 章', () => {
   const L = r45.linreg;
-  it('5.1、5.2：最好的线、没有 b 的线、梯度、碗底', () => { near([BEST, FLOOR, NOBIAS, mse(NOBIAS, 0), grad(1.5, 10)], [L.best, L.floor, L.nobias, L.nobiasMse, L.grad]); near(grad(...BEST), [0, 0]); near([0, 2, 5].map((u) => twin(u, (RIDGE - u) * 2)), Array(3).fill(twin(RIDGE, 0))); });
+  it('5.1、5.2：最好的线、没有 b 的线、梯度、碗底', () => { near([BEST, FLOOR, NOBIAS, mse(NOBIAS, 0), grad(1.5, 10)], [L.best, L.floor, L.nobias, L.nobiasMse, L.grad]); near(grad(...BEST), [0, 0]); });
   it('5.1：添一列 1，得到的还是那 4 单的总价', () => expect(HAT).toEqual([11, 13, 14, 17]));
   it('5.2：4 单手算，碗底两个斜率都是 0', () => { near([AA, CC, BEST4, FLOOR4, slopes4(5, 11)], [L.four.A, L.four.c, L.four.w, L.four.floor, L.four.slope]); near(slopes4(...BEST4), [0, 0]); near(BEST4, [2.8, 6.6]); expect(mse4(3, 6.6)).toBeGreaterThan(FLOOR4); });
+  it('5.2：投影那三单，误差和每一列都垂直；斤和公斤，走法有无穷多种', () => {
+    const P = L.plane, sq = (v) => inner(v, v), e = miss(JIN3, ONE3, ...BEST3);
+    near([BEST3, e, KGA, KGC], [P.w, P.r, P.A, P.c]); near([BEST3, e], [[2, 6], [4, -4, 0]]); near([inner(e, JIN3), inner(e, ONE3)], [0, 0]); near([KGA, KGC], [[[18, 9], [9, 4.5]], [72, 36]]); expect(P.rank).toEqual([2, 1]);
+    near([0, 1, 2.5, 4].map((u) => { const v = rest(JIN3, KG3, u); return [u + v / 2, sq(miss(JIN3, KG3, u, v))]; }), Array(4).fill([4, 68]));
+    expect(rest(JIN3, ONE3, 2)).toBeCloseTo(6, 12); [1.9, 2.1].forEach((u) => expect(sq(miss(JIN3, ONE3, u, rest(JIN3, ONE3, u)))).toBeGreaterThan(32));
+    near([lay(JIN3)[2], lay(ONE3)[2]], [0, 0]); near([JIN3, ONE3, Y3].map((v) => sq(lay(v))), [JIN3, ONE3, Y3].map(sq)); // 转过去以后长度不变，两列都躺在平面里
+  });
   it('5.3：每走一步，离谷底乘上 1 − lr·s', () => { near([shrink(0.1, 2), shrink(0.9, 2), shrink(1.1, 2)], [0.8, -0.8, -1.2]); let w = 0; for (let i = 0; i < 5; i++) w -= 0.9 * 2 * (w - 3); expect(w - 3).toBeCloseTo(-3 * shrink(0.9, 2) ** 5, 12); });
   it('5.3：陡度、上限、四个学习率走 100 步', () => {
     near(STEEP.map((d) => d.size), L.steep); expect(LIMIT).toBeCloseTo(0.101, 3);

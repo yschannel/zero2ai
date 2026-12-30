@@ -14,7 +14,16 @@ export const FLOOR4 = mse4(...BEST4);
 export const slopes4 = (w, b) => A.map(([p, q], r) => (2 / X4.length) * (p * w + q * b - C[r]));
 /** 等高线用：陡度矩阵 (2/n)A */
 export const H4 = A.map((row) => row.map((v) => (2 / X4.length) * v));
-/** 同一个斤数写了两列，一列按斤，一列按公斤（正好是一半）：两个方程是同一个，碗变成一条沟 */
-export const twin = (u, v) => mean(X4.map((x, i) => (u * x + (v * x) / 2 - Y4[i]) ** 2));
-/** 沟底：u + v/2 等于这个数的，都一样好 */
-export const RIDGE = C[0] / A[0][0];
+/** 用列向量看：3 单（1 斤 4 元、1 斤 12 元、4 斤 14 元），每一列是空间里的一个向量 */
+export const Y3 = [4, 12, 14], JIN3 = [1, 1, 4], ONE3 = [1, 1, 1], KG3 = JIN3.map((v) => v / 2);
+export const BEST3 = solve2([[dot2(JIN3, JIN3), dot2(JIN3, ONE3)], [dot2(ONE3, JIN3), dot2(ONE3, ONE3)]], [dot2(JIN3, Y3), dot2(ONE3, Y3)]);
+/** 误差 r = u·p + v·q − y */
+export const miss = (p, q, u, v) => p.map((x, i) => u * x + v * q[i] - Y3[i]);
+export const inner = dot2;
+/** 平面上的坐标：第一轴沿着那列 1，第二轴在平面里和它垂直，第三轴垂直于平面，朝着 y 那边 */
+const S3 = Math.sqrt(3), S6 = Math.sqrt(6), S2 = Math.SQRT2;
+export const lay = ([a, b, c]) => [(a + b + c) / S3, (2 * c - a - b) / S6, (b - a) / S2];
+/** 第一列走了 u 份以后，第二列走几份最好 */
+export const rest = (p, q, u) => dot2(q, Y3.map((y, i) => y - u * p[i])) / dot2(q, q);
+/** 斤和公斤：u + v/2 等于 4 的都一样好 */
+export const KGA = [[dot2(JIN3, JIN3), dot2(JIN3, KG3)], [dot2(KG3, JIN3), dot2(KG3, KG3)]], KGC = [dot2(JIN3, Y3), dot2(KG3, Y3)];

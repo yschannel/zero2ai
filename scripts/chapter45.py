@@ -57,6 +57,9 @@ def chapter45(root):
     A4, c4 = X4.T @ X4, X4.T @ y4
     w4 = np.linalg.solve(A4, c4)
     linreg["four"] = {"A": A4.tolist(), "c": c4.tolist(), "w": w4.tolist(), "floor": float(((X4 @ w4 - y4) ** 2).mean()), "slope": (2 / 4 * X4.T @ (X4 @ np.array([5.0, 11.0]) - y4)).tolist()}
+    X3, K3, y3 = np.array([[1, 1], [1, 1], [4, 1.0]]), np.array([[1, 0.5], [1, 0.5], [4, 2.0]]), np.array([4, 12, 14.0])
+    w3 = np.linalg.solve(X3.T @ X3, X3.T @ y3)
+    linreg["plane"] = {"w": w3.tolist(), "r": (X3 @ w3 - y3).tolist(), "A": (K3.T @ K3).tolist(), "c": (K3.T @ y3).tolist(), "rank": [int(np.linalg.matrix_rank(X3)), int(np.linalg.matrix_rank(K3))]}
     # 5.4：距离从公里换成米，要多少步才能把离谷底的距离缩到 1/100
     cost = y + 1.5 * km
     cost = cost - cost.mean()
