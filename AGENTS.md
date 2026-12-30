@@ -19,6 +19,9 @@ npm run docs:build   # 构建，结束前必须跑通
 - VitePress 1.x（稳定版，不要升级到 2.0 alpha）。
 - `docs/`：页面。`docs/.vitepress/theme/` 是主题和组件，`roadmap.js` 是首页学习地图的数据，`progress.js` 管读者进度（只存浏览器，按目标的原文记，改了 `goals` 的文字旧勾就作废）。
 - `demos/<名字>/`：每个交互 demo 一个目录。`math.js` 只做纯计算，`view.js` 只管界面，导出 `mount(el)` 并返回清理函数。demo 不依赖 Vue，由 `Demo.vue` 挂载。
+- 首页（2026-12-30 重做）：首屏是 AI 把同一根香蕉认成月亮、电话……，Hitomi 扒着框边看，看不下去才纠正。只留一个按钮，指向学习地图；学习地图的损失曲线不要大改。香蕉的形状、摆法、道具在 `components/guess.js`，样式在 `theme/home.css`，字在 `HomePage.vue` 里包 `tr`。页面和仓库里提到 Issui 用 TA，英日直接写 Issui，不用 he / 彼。
+- Q 版 Hitomi 的五张图是 `public/hitomi-q*.webp`（平静、开口 `talk`、闭眼 `shut`、被戳 `ouch`、探头 `peek`），512×512 透明底；前四张叠着切换，换图时头和身体的位置要对齐。只用在首页和分享封面，各章里仍用 `hitomi.png`。
+- 分享封面：每完结一个阶段换一套。`node scripts/make-cover.mjs <阶段编号> <答案的 id>` 出三种语言的图，再改 `config.mts` 的 `COVER`。阶段 0 用的是 `phone`；后面的阶段换没用过的答案，封面上的字只有答案和站名。
 - 第 1 章的 demo 按页分目录（`array-shape`、`indexing`、`masking`），一个 `view.js` 导出 `mounts = { 名字: mount }`，页面里写 `<Demo name="indexing/find" />`。共用的数据和计算在 `demos/shelf/math.js`，界面小工具在 `demos/shelf/dom.js`，样式在 `theme/shelf.css`（都写在 `.nb` 下面）。题目写在 `demos/shelf/cases.json`，`make_reference.py` 会用 NumPy 把每题跑一遍当答案，加题后要重新生成。
 - 第 2 章起也按页分目录：2.1 是 `demos/nearest/`，题目在它自己的 `cases.json`，苹果和樱桃在 `fruits.json`（22×24，和香蕉一样大）。四格小图用 `.four` 和 `pixel/math.js` 的 `px`，底色就是亮度。2.2 是 `demos/pairs/`，测速的数字来自 Issui 电脑上的实测，不要随手改。
 - 连续变换的动画用 `demos/pairs/dom.js` 的 `film`：`math.js` 给出每个格子在每一步的位置，它负责播放、一步步走和拖进度条。2.3（`demos/matmul/`）也用它，`@` 统一画成“行在左下、列在右上、交叉处是结果”，紫色框一行，蓝色框一列。2.4（`demos/linear/`）也用它；参数（权重和偏置）画成紫色的空心格子，和图里的格子分开。2.5（`demos/softmax/`）也用它；概率统一画成一整条，按比例分段（`.share`），最大的一段是黄色。2.6 是 `demos/stable/`，“装不装得下”统一画成一把尺子（`.ruler`），左边是 0，右边是 inf。2.7 是 `demos/entropy/`，6 张新图的得分统一用 2.4 的结果除以 500。
@@ -62,7 +65,7 @@ npm run docs:build   # 构建，结束前必须跑通
 - 原则：简约、直观、让读者觉得学到了东西。
 - 强调色只有两种用途：紫色（#5B47C8）标能点的东西、shape 和学习地图上“正在更新”的部分，黄色标答案。其余用黑、白、灰。例外：书柜里“切两刀”用紫色表示层、蓝色表示格，两刀都切中的是黄色。
 - 划重点统一用 `<mark>`，显示成一条黄色下划线。
-- 不加漫画风、发光、渐变之类的装饰。唯一的例外是卡通 banana（`public/nana-*.svg`，三个表情：懵、笑、开心），它是 logo、第 1 章讲述者的头像，也是首页学习地图上代表读者进度的角色，别处不要乱放。给读者看的文字里叫它 banana，不要写“你的小香蕉”，有歧义。
+- 不加漫画风、发光、渐变之类的装饰。例外是首页和封面上的 Q 版 Hitomi，以及卡通 banana（`public/nana-*.svg`，三个表情：懵、笑、开心），它是 logo、第 1 章讲述者的头像，也是首页学习地图上代表读者进度的角色，别处不要乱放。给读者看的文字里叫它 banana，不要写“你的小香蕉”，有歧义。
 - 香蕉的例子不用长度、厘米、粗细，容易让人想歪（Issui 2026-12-29 指出）；要连续的数就用重量（克）、价钱或颜色。
 - 主线是“一根香蕉学到底”：首页、每节开头和四个阶段的目标都围着香蕉讲。
 

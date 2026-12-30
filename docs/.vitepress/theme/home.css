@@ -1,0 +1,73 @@
+/* 首页：AI 认错香蕉的首屏、“需要先会什么”、Hitomi 介绍 Issui。学习地图的样式在 style.css */
+.hm-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 0 56px; }
+.hm-look, .hm-face { position: relative; background: 
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 0 0 / 28px 2px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 0 0 / 2px 28px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 100% 0 / 28px 2px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 100% 0 / 2px 28px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 0 100% / 28px 2px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 0 100% / 2px 28px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 100% 100% / 28px 2px,
+  linear-gradient(var(--vp-c-text-3), var(--vp-c-text-3)) 100% 100% / 2px 28px; background-repeat: no-repeat; }
+.hm-look { width: min(100%, 580px, 72vh); margin-top: 24px; }
+.hm-poke { display: block; width: 100%; cursor: pointer; }
+.hm-her { position: absolute; right: 1%; bottom: 0; width: 32%; aspect-ratio: 1; pointer-events: none; clip-path: inset(-30% -30% 0); }
+.hm-peek { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; pointer-events: auto; cursor: pointer; transition: transform .5s .25s cubic-bezier(.3, 1.3, .5, 1); }
+.hm-her:hover .hm-peek { transform: translateY(8%); }
+.hm-her.is-up .hm-peek { transform: translateY(64%); transition: transform .2s ease-in; }
+.hm-rise { display: block; transform: translateY(102%); transition: transform .25s ease-in; }
+.hm-her.is-up .hm-rise { transform: none; transition: transform .7s .15s cubic-bezier(.3, 1.6, .5, 1); }
+@media (max-width: 640px) { .hm-her.is-said .hm-rise { transform: translateY(-14%); } } /* 台词条别盖住嘴 */
+.hm-faces img { display: block; width: 100%; height: auto; visibility: hidden; }
+.hm-faces img + img { position: absolute; inset: 0; }
+.hm-faces .is-on { visibility: visible; }
+.hm-faces { display: block; position: relative; top: 1%; transform-origin: 50% 100%; animation: hm-breath 3.2s ease-in-out infinite; }
+.hm-peel path { fill: var(--az-peel); }
+.hm-peel .is-light { fill: var(--az-peel-hi); }
+.hm-peel .is-dark { fill: var(--az-peel-lo); }
+.hm-peel .is-stem, .hm-peel .is-tip { fill: var(--az-peel-end); }
+@keyframes hm-breath { 50% { transform: scale(1.018, .975); } }
+.hm-jelly { display: block; transform-origin: 50% 100%; pointer-events: auto; cursor: pointer; animation: hm-jelly .8s ease-out; }
+@keyframes hm-jelly { 0% { transform: none; } 20% { transform: scale(1.14, .82); } 42% { transform: scale(.93, 1.09); } 62% { transform: scale(1.05, .95); } 80% { transform: scale(.98, 1.02); } 100% { transform: none; } }
+.hm-reply { position: absolute; right: 0; bottom: -19px; padding: 0 14px; background: var(--az-her); color: #FFFFFF; font-size: 20px; line-height: 38px; font-weight: 800; white-space: nowrap; }
+.hm-reply small { margin-right: 10px; font-size: 13px; font-weight: 600; opacity: .8; }
+.hm-her:focus-visible { outline: 2px solid var(--vp-c-brand-1); }
+.hm-poke:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 6px; }
+.hm-look svg { display: block; width: 100%; overflow: visible; }
+.hm-say { position: absolute; left: 0; top: -19px; z-index: 1; padding: 0 14px; background: var(--az-answer-bg); color: var(--az-answer-fg); font-size: 20px; line-height: 38px; font-weight: 800; white-space: nowrap; }
+.hm-banana { transition: transform .75s cubic-bezier(.34, 1.45, .5, 1); }
+.hm-props > g { opacity: 0; transition: opacity .15s; fill: none; stroke: var(--vp-c-text-1); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.hm-props > .hm-fill { fill: var(--vp-c-text-1); stroke: none; }
+.hm-props text { font: 700 72px var(--vp-font-family-mono); }
+.hm-props .hm-line { stroke: var(--vp-c-text-1); stroke-width: 7; }
+.hm-props > .is-on { opacity: 1; transition: opacity .3s .45s; }
+.hm-title { margin: 44px 0 0; font-size: clamp(33px, 9.1vw, 68px); line-height: 1.2; font-weight: 900; letter-spacing: -.01em; }
+.hm-title span { display: inline-block; } /* 放不下时在两截之间换行 */
+.hm-lead { text-wrap: balance; margin: 14px 0 0; font-size: 18px; color: var(--vp-c-text-2); }
+.az-btn.hm-go { margin-top: 26px; }
+.hm-about { display: grid; gap: 72px; padding-top: 96px; }
+.hm-about h2 { margin: 0; padding: 0; border: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.3; font-weight: 800; }
+.hm-need-head { display: flex; justify-content: space-between; align-items: center; height: 84px; }
+.hm-need-head img { align-self: flex-end; flex: none; width: 124px; height: 84px; margin-right: 6%; object-fit: cover; object-position: 50% 100%; }
+.hm-cards { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; margin: 0; padding: 0; }
+.hm-cards li { margin: 0; min-width: 0; }
+.hm-cards a { display: block; color: inherit; }
+.hm-cards svg { display: block; width: 100%; margin-bottom: 12px; border: 1px solid var(--az-line); border-radius: 10px; background: var(--az-card); }
+.hm-cards a:hover svg { border-color: var(--vp-c-brand-1); }
+.hm-cards b { display: block; font-size: 18px; line-height: 1.5; font-weight: 800; }
+.hm-cards span { text-wrap: balance; display: block; font-size: 14px; line-height: 1.6; color: var(--vp-c-brand-1); }
+.hm-cards .is-need { color: var(--az-green); }
+.hm-cards text { font-size: 16px; font-weight: 800; }
+.hm-ink, .hm-corner { fill: none; stroke: var(--vp-c-text-1); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.hm-corner { stroke: var(--vp-c-text-3); stroke-width: 2; }
+.hm-me { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; align-content: start; }
+.hm-face { padding: 26px 18px 14px; flex: none; margin-top: 19px; }
+.hm-face img { width: 132px; height: 132px; object-fit: cover; }
+.hm-me p { margin: 12px 0 0; line-height: 1.75; color: var(--vp-c-text-2); }
+.hm-me .hm-who { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--vp-c-brand-1); }
+.hm-who img { width: 64px; height: 64px; }
+.hm-intro { flex: 1 1 280px; min-width: 0; }
+.hm-me .hm-quote { color: var(--vp-c-text-1); font-weight: 600; }
+.hm-me a { display: inline-block; margin-top: 8px; line-height: 44px; font-weight: 600; }
+@media (min-width: 960px) { .hm-about { grid-template-columns: 5fr 6fr; } }
+@media (prefers-reduced-motion: reduce) { .hm-banana, .hm-rise, .hm-peek, .hm-props > g { transition: none !important; } .hm-jelly, .hm-faces { animation: none !important; } }

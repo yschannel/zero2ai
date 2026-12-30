@@ -1,6 +1,7 @@
 import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import './style.css'
+import './home.css'
 import './shelf.css'
 import './stage0.css'
 import HomePage from './components/HomePage.vue'

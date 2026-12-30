@@ -57,6 +57,9 @@ const locales = {
 const unwritten = roadmap.flatMap((stage) => stage.items).flatMap((item) => [item, ...(item.children ?? []), ...(item.extra ? [item.extra] : [])])
   .filter((item) => item.link && !canRead(item)).map((item) => `**${item.link}.md`)
 
+// 分享封面是哪个阶段的。完结一个阶段就出一套新的：node scripts/make-cover.mjs
+const COVER = 0
+
 export default defineConfig({
   srcExclude: unwritten,
   lang: 'zh-CN',
@@ -92,7 +95,7 @@ export default defineConfig({
       }
       tags.push(
         og('og:url', `${origin}${base}${path}`),
-        og('og:image', `${origin}${base}share.png`),
+        og('og:image', `${origin}${base}share-${COVER}${/^(en|ja)\//.test(path) ? `-${path.slice(0, 2)}` : ''}.png`),
         og('og:image:width', '1200'),
         og('og:image:height', '630'),
         ['meta', { name: 'twitter:card', content: 'summary_large_image' }]

@@ -2,7 +2,7 @@
    从一根香蕉学 AI 底层 · 主题
    默认终端风（.dark），日间版在 :root。
    颜色只有两种强调用途：紫色 = 能点的东西和 shape，黄色 = 答案。
-   唯一的例外是首页那根香蕉。
+   例外是首页那根香蕉和 Q 版 Hitomi。
    ========================================================= */
 
 :root {
@@ -40,7 +40,14 @@
   --az-shape-fg: #3F2FA0;
   --az-draft: #B07A00;
 
-  /* 首页的凝胶香蕉：lo 暗处，hi 亮处。view.js 按 #RRGGBB 读取 */
+  /* 首页那根香蕉的皮，和 Hitomi 的台词条，两种模式一样 */
+  --az-peel: #FFD13B;
+  --az-peel-hi: #FFE27A;
+  --az-peel-lo: #E3A71A;
+  --az-peel-end: #5A3A12;
+  --az-her: #5B47C8;
+
+  /* demos/banana 的凝胶香蕉：lo 暗处，hi 亮处。view.js 按 #RRGGBB 读取 */
   --az-banana-lo: #7A5614;
   --az-banana-hi: #F5CB45;
   --az-gel-lo: #0F4A38;
@@ -175,96 +182,6 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 
 /* ---------- 首页 ---------- */
 .az-home { max-width: 1104px; margin: 0 auto; padding: 0 24px 80px; }
-
-.az-hero { padding: 28px 0 48px; }
-.az-hero-title {
-  margin: 0;
-  font-size: clamp(48px, 17vw, 96px); /* 手机上一行放得下五个字 */
-  line-height: 1.14;
-  font-weight: 800;
-  white-space: nowrap;
-  border: 0;
-  padding: 0;
-}
-/* 英语、日语的标题更长，字号跟着小一些，一行才放得下 */
-:lang(en) .az-hero-title { font-size: clamp(30px, 10.8vw, 64px); }
-:lang(ja) .az-hero-title { font-size: clamp(36px, 12.6vw, 80px); }
-.az-hero-lead span { display: inline-block; } /* 按句子换行 */
-.az-hero-lead { max-width: 25em; margin: 20px 0 0; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.75; color: var(--vp-c-text-1); }
-.az-hero-need { margin: 14px 0 0; font-size: 14px; color: var(--vp-c-text-2); }
-.az-hero .az-actions { margin-top: 24px; }
-.az-banana { width: 100%; max-width: 420px; margin: 36px auto 0; aspect-ratio: 1 / 1.15; }
-.az-banana canvas { display: block; width: 100%; height: 100%; }
-
-@media (min-width: 860px) {
-  .az-hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: calc(100svh - var(--vp-nav-height));
-    padding: 0;
-  }
-  .az-hero-main { flex: 0 1 auto; min-width: 0; } /* 中等宽度时让说明换行，不挤出屏幕 */
-  .az-hero-title { font-size: clamp(60px, 7.6vw, 112px); }
-  :lang(en) .az-hero-title { font-size: clamp(44px, 4.9vw, 72px); }
-  :lang(ja) .az-hero-title { font-size: clamp(50px, 5.9vw, 88px); }
-  .az-hero .az-actions { margin-top: 32px; }
-  /* 宽度同时受屏幕高度限制，保证滴落的数字留在第一屏；宽屏时往右探出正文栏 */
-  .az-banana {
-    flex: none;
-    width: clamp(380px, min(51vw, (100svh - var(--vp-nav-height)) / 1.17), 730px);
-    max-width: none;
-    margin: 0 calc(-1 * clamp(0px, (100vw - 1104px) / 2 - 24px, 172px)) 0 0;
-  }
-}
-
-/* 首屏下面：零基础清单和名片 */
-.az-about {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 40px 56px;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 56px 0 64px;
-  border-top: 1px solid var(--az-line);
-  border-bottom: 1px solid var(--az-line);
-}
-
-.az-zero { flex: 999 1 480px; min-width: 0; max-width: 640px; }
-.az-zero-title { margin: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.3; font-weight: 800; border: 0; padding: 0; }
-.az-zero-array { margin: 14px 0 0; font-family: var(--vp-font-family-mono); font-size: clamp(20px, 5.6vw, 28px); line-height: 1.5; font-weight: 700; }
-/* 等宽字体里没有中文，不指定会掉成宋体 */
-.az-zero-name { font-family: var(--vp-font-family-base); }
-.az-zero-off { color: var(--vp-c-text-3); }
-.az-zero-legend { margin: 6px 0 0; font-size: 14px; color: var(--vp-c-text-2); }
-.az-zero-list { list-style: none; margin: 16px 0 0; padding: 0; }
-.az-zero-list li { display: flex; align-items: center; gap: 28px; padding: 14px 0; border-bottom: 1px solid var(--az-line); }
-.az-zero-list li:last-child { border-bottom: 0; }
-.az-zero-list b { flex: none; width: 1ch; font-family: var(--vp-font-family-mono); font-size: clamp(48px, 13vw, 64px); line-height: 1; font-weight: 700; color: var(--az-green); }
-.az-zero-list span { min-width: 0; font-size: clamp(17px, 4.6vw, 19px); line-height: 1.6; font-weight: 600; }
-.az-zero-list small { display: block; margin-top: 2px; font-size: 15px; font-weight: 400; color: var(--vp-c-text-2); }
-.az-zero-list .is-off b { color: var(--vp-c-text-3); }
-.az-zero-list .is-off span { color: var(--vp-c-text-2); }
-
-.az-actions { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
-
-.az-card {
-  flex: 1 1 320px;
-  min-width: 0;
-  max-width: 360px;
-  box-sizing: border-box;
-  padding: 24px;
-  border: 1px solid var(--az-line);
-  border-radius: 16px;
-  background: var(--az-card);
-}
-.az-card-cmd { margin: 0 0 16px; font-family: var(--vp-font-family-mono); font-size: 13px; color: var(--vp-c-text-2); }
-.az-card-who { display: flex; gap: 14px; align-items: center; }
-.az-card-who img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: 0 0 64px; }
-.az-card-name { margin: 0; font-size: 19px; font-weight: 800; }
-.az-card-meta { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--vp-c-text-2); }
-.az-card-quote { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--az-line); font-size: 18px; line-height: 1.7; font-weight: 600; }
-.az-card-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-size: 14px; font-weight: 600; }
 
 /* 学习地图 */
 .az-map { padding-top: 64px; scroll-margin-top: 80px; }
