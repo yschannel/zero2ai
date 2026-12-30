@@ -15,6 +15,13 @@ import { like, logL, logsum, product, pushes } from '../mle/math.js';
 import { BEST as BELL, BUILD, DATA, area, logLike, crossOf, partsOf as bellParts, sampler, slab, splitOf } from '../gauss/math.js';
 import { BESTW, BUY, TOP, TWO, either, fixed, nll, score as scoreAll, squares } from '../origin/math.js';
 import { DATA as TOSSES, bell, bestW, curve, peak, penalty, total } from '../prior/math.js';
+import { BEST, FLOOR, HAT, NOBIAS, grad, mse } from '../linreg/math.js';
+import { A as AA, BEST3, BEST4, C as CC, FLOOR4, JIN3, KG3, KGA, KGC, ONE3, Y3, inner, lay, miss, mse4, rest, slopes4 } from '../normal/math.js';
+import { CBEST, CMAX, LIMIT, STEEP, cross as entropyAt, crossBend, crossRun, factor, meanBend, ring, run, shrink } from '../descent/math.js';
+import { JIN, KM0, METER, setting, standardize, std, steepOf } from '../scale/math.js';
+import { APART, BLEND, DEMO, POINTS, accuracy, loss, prob, run as fitLine, size } from '../logistic/math.js';
+import { RATE, TEST, blankModel, chances, gradOf, lossOf, score, stepDown, trainSet } from '../train/math.js';
+import LONE from '../train/one.json';
 import { CELLS, KNOWN, clamp, fix, mean, norm, sigmoid } from './math.js';
 
 const r3 = ref.ch3, r45 = ref.ch45;
@@ -155,6 +162,63 @@ describe('第 4 章', () => {
     const [a, b, c] = [curve(5, 5), curve(3, 0), curve(8, 5)], k = (a(0.4) * b(0.4)) / c(0.4); for (const p of [0.2, 0.6, 0.9]) expect((a(p) * b(p)) / c(p)).toBeCloseTo(k, 10); // 只差一个系数
     near([0, 2, 8].map(bestW), r45.prior.ridge); for (const d of [-0.05, 0.05]) expect(total(bestW(2) + d, 2)).toBeGreaterThan(total(bestW(2), 2));
   });
+});
+
+describe('第 5 章', () => {
+  const L = r45.linreg;
+  it('5.1、5.2：最好的线、没有 b 的线、梯度、碗底', () => { near([BEST, FLOOR, NOBIAS, mse(NOBIAS, 0), grad(1.5, 10)], [L.best, L.floor, L.nobias, L.nobiasMse, L.grad]); near(grad(...BEST), [0, 0]); });
+  it('5.1：添一列 1，得到的还是那 4 单的总价', () => expect(HAT).toEqual([11, 13, 14, 17]));
+  it('5.2：4 单手算，碗底两个斜率都是 0', () => { near([AA, CC, BEST4, FLOOR4, slopes4(5, 11)], [L.four.A, L.four.c, L.four.w, L.four.floor, L.four.slope]); near(slopes4(...BEST4), [0, 0]); near(BEST4, [2.8, 6.6]); expect(mse4(3, 6.6)).toBeGreaterThan(FLOOR4); });
+  it('5.2：投影那三单，误差和每一列都垂直；斤和公斤，走法有无穷多种', () => {
+    const P = L.plane, sq = (v) => inner(v, v), e = miss(JIN3, ONE3, ...BEST3);
+    near([BEST3, e, KGA, KGC], [P.w, P.r, P.A, P.c]); near([BEST3, e], [[2, 6], [4, -4, 0]]); near([inner(e, JIN3), inner(e, ONE3)], [0, 0]); near([KGA, KGC], [[[18, 9], [9, 4.5]], [72, 36]]); expect(P.rank).toEqual([2, 1, 1]); near([P.A1, P.c1], [[[18, 6], [6, 3]], [72, 30]]);
+    near([0, 1, 2, -3].map((t) => miss(JIN3, KG3, 4 - t / 2, t)), Array(4).fill(miss(JIN3, KG3, 4, 0))); // 全部的解：(4, 0) + t(−1/2, 1)
+    near([0, 1, 2.5, 4].map((u) => { const v = rest(JIN3, KG3, u); return [u + v / 2, sq(miss(JIN3, KG3, u, v))]; }), Array(4).fill([4, 68]));
+    expect(rest(JIN3, ONE3, 2)).toBeCloseTo(6, 12); [1.9, 2.1].forEach((u) => expect(sq(miss(JIN3, ONE3, u, rest(JIN3, ONE3, u)))).toBeGreaterThan(32));
+    near([lay(JIN3)[2], lay(ONE3)[2]], [0, 0]); near([JIN3, ONE3, Y3].map((v) => sq(lay(v))), [JIN3, ONE3, Y3].map(sq)); // 转过去以后长度不变，两列都躺在平面里
+  });
+  it('5.3：每走一步，离谷底乘上 1 − lr·s', () => { near([shrink(0.1, 2), shrink(0.9, 2), shrink(1.1, 2)], [0.8, -0.8, -1.2]); let w = 0; for (let i = 0; i < 5; i++) w -= 0.9 * 2 * (w - 3); expect(w - 3).toBeCloseTo(-3 * shrink(0.9, 2) ** 5, 12); });
+  it('5.3：换成交叉熵，平均陡度让式子一分不差；上限 4.31，没过一定更近，过了没有保证', () => {
+    const S = r45.logistic.single, RATES = [1, 4, 10, 40], W = RATES.map((r) => crossRun(r, 400));
+    near([CBEST, CMAX, [0, 2, 8].map(entropyAt), crossBend(3)], [S.best, S.max, S.loss, S.bend], 7); near(W.map((l) => [...l.slice(0, 12), ...l.slice(-2)]), S.walks, 6);
+    W.forEach((l, k) => l.slice(0, 30).forEach((w, i) => { if (Math.abs(w - CBEST) > 1e-6) expect(l[i + 1] - CBEST).toBeCloseTo((1 - RATES[k] * meanBend(w)) * (w - CBEST), 9); }));
+    expect(crossBend(0)).toBeCloseTo(CMAX, 12); for (let w = -10; w <= 30; w += 0.5) { expect(crossBend(w)).toBeLessThanOrEqual(CMAX + 1e-12); expect(meanBend(w)).toBeGreaterThan(0); }
+    expect([CMAX.toFixed(3), (2 / CMAX).toFixed(2), CBEST.toFixed(2)]).toEqual(['0.464', '4.31', '2.29']);
+    const gap = W.map((l) => l.map((w) => Math.abs(w - CBEST))); [0, 1].forEach((k) => gap[k].slice(1, 40).forEach((d, i) => expect(d).toBeLessThan(gap[k][i])));
+    expect(gap[2][1]).toBeGreaterThan(gap[2][0]); expect(gap[2].at(-1)).toBeLessThan(1e-6); expect(Math.min(...gap[3].slice(-20))).toBeGreaterThan(0.4); expect(Math.max(...gap[3])).toBeLessThan(20);
+  });
+  it('5.3：陡度、上限、四个学习率走 100 步', () => {
+    near(STEEP.map((d) => d.size), L.steep); expect(LIMIT).toBeCloseTo(0.101, 3);
+    for (const [lr, end] of Object.entries(L.runs)) expect(mse(...run(Number(lr), 100).at(-1)) / end).toBeCloseTo(1, 6);
+    expect([5, 5].map((n, i) => Number(mse(...run([0.093, 0.05][i], n).at(-1)).toFixed(1)))).toEqual([40.4, 4.9]);
+    near([0.01, 0.5, 0.9, 1.1].map(factor), [0.98, 0, -0.8, -1.2]);
+    ring(STEEP, BEST, 5).forEach(([w, b]) => expect(mse(w, b) - FLOOR).toBeCloseTo(5, 9));
+  });
+  it('5.4：标准化；换单位以后要走多少步', () => {
+    for (const a of [JIN, METER]) near([mean(standardize(a)), std(standardize(a))], [0, 1]);
+    for (const k of [1, 2, 5, 10]) expect(Math.abs(setting(k, 0).steps - r45.scale[k])).toBeLessThanOrEqual(1);
+    near([steepOf(KM0), steepOf(KM0.map((v) => v * 3)), steepOf(standardize(METER))], r45.scale.steep); near([steepOf(KM0) * 9, 2], [r45.scale.steep[1], r45.scale.steep[2]]);
+    expect(((1.8 * steepOf(JIN.map((v) => v - mean(JIN)))) / (steepOf(KM0) * 1e6)) * 1e6).toBeCloseTo(2, 0);
+    expect([r45.scale[1], r45.scale.tidy, Math.round(r45.scale[1000] / 1e4)]).toEqual([21, 21, 242]);
+  });
+  it('5.5：训练 600 步', () => { const w = fitLine(600); near([w, loss(w, POINTS), accuracy(w, POINTS)], [r45.logistic.w, r45.logistic.loss, r45.logistic.accuracy]); expect(prob([1, 2, -3], [2, 1])).toBeCloseTo(0.731, 3); });
+  it('5.5：能完全分开，权重一直变大；混在一起，停在 1.81', () => {
+    [APART, BLEND].forEach((pts, k) => near([100, 600, 5000].map((n) => size(fitLine(n, pts))), r45.logistic.grow[k]));
+    const [[, , far], [, mid, end]] = r45.logistic.grow; expect(far).toBeGreaterThan(11); expect([mid, end].map((v) => v.toFixed(2))).toEqual(['1.81', '1.81']);
+    expect(DEMO).toEqual([1, 2, -3]); near([1, 10].map((k) => { const w = fitLine(60).map((v) => v * k); return (w[0] * 1.6 + w[1] * 0.9 + w[2]) / size(w); }).reduce((a, b) => a - b), 0);
+  });
+  it('5.6：没见过的那张香蕉，6 张的模型越来越肯定它是苹果；认对的比例没怎么变，损失却在涨', () => {
+    const wrong = [], hits = [], losses = [];
+    LONE.p.forEach((rows, k) => { const d = trainSet([6, 240][k]), m = blankModel(); for (let i = 0; i <= 300; i++) { const at = LONE.steps.indexOf(i); if (at >= 0) { near(chances(m, [TEST.X[0]])[0], rows[at], 4); if (!k && i) { hits.push(score(m, TEST)); losses.push(lossOf(m, TEST.X, TEST.y)); wrong.push(rows[at]); } } stepDown(m, gradOf(m, d.X, d.y), RATE); } });
+    expect(TEST.y[0]).toBe(0); wrong.forEach((p) => expect(p[1]).toBeGreaterThan(p[0])); expect(LONE.p[1].at(-1)[0]).toBeGreaterThan(0.98);
+    expect([LONE.p[0][1][0], LONE.p[0].at(-1)[0]].map((p) => (-Math.log(p)).toFixed(2))).toEqual(['1.24', '3.08']);
+    hits.forEach((h) => { expect(h).toBeGreaterThan(0.4); expect(h).toBeLessThan(0.5); }); expect(losses.at(-1)).toBeGreaterThan(1.8); expect(Math.min(...losses)).toBeLessThan(1.05);
+  }, 30000);
+  it('5.6：6 张会背答案，240 张才学得会', () => {
+    const ends = [6, 240].map((n) => { const d = trainSet(n), m = blankModel(); expect(lossOf(m, d.X, d.y)).toBeCloseTo(Math.log(3), 12); for (let i = 0; i < 300; i++) stepDown(m, gradOf(m, d.X, d.y), RATE); return [score(m, d), score(m, TEST)]; });
+    expect([ends[0][0], ends[1][0]]).toEqual([1, 1]);
+    expect(ends[0][1]).toBeLessThan(0.5); expect(ends[1][1]).toBeGreaterThan(0.95);
+  }, 30000);
 });
 
 it('小工具', () => { expect([clamp(5, 0, 3), fix(-0.001), fix(-1.5, 1)]).toEqual([3, '0.00', '−1.5']); expect(readFileSync(new URL('./dom.js', import.meta.url), 'utf8')).toContain('surface'); });

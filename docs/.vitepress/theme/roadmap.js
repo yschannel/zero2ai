@@ -65,7 +65,18 @@ export const roadmap = [
           { tag: '4.6', title: '动手写似然', sub: '四个函数，当场运行', pic: 'code', status: 'done', link: '/04-6-practice' }
         ]
       },
-      { tag: '第 5 章', title: '从零训练线性回归和逻辑回归', status: 'todo', link: '/05-regression' }
+      {
+        tag: '第 5 章', title: '从零训练', status: 'done', link: '/05-regression',
+        children: [
+          { tag: '5.1', title: '偏置', sub: '让直线能上下挪', pic: 'shift', status: 'done', link: '/05-1-bias' },
+          { tag: '5.2', title: '正规方程', sub: '解一个方程，一步到底', pic: 'bowl', status: 'done', link: '/05-2-normal-equation' },
+          { tag: '5.3', title: '梯度下降', sub: '步子多大才合适', pic: 'hops', status: 'done', link: '/05-3-descent' },
+          { tag: '5.4', title: '特征缩放', sub: '尺度一致，训练才快', pic: 'scale', status: 'done', link: '/05-4-scaling' },
+          { tag: '5.5', title: '决策边界', sub: '用一条线分开两类', pic: 'split', status: 'done', link: '/05-5-boundary' },
+          { tag: '5.6', title: '训练一个认香蕉的模型', sub: '从全 0 练到认得香蕉', pic: 'grown', status: 'done', link: '/05-6-train' },
+          { tag: '5.7', title: '动手写训练', sub: '四个函数，当场运行', pic: 'code', status: 'done', link: '/05-7-practice' }
+        ]
+      }
     ]
   },
   {

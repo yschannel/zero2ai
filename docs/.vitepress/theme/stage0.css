@@ -60,7 +60,7 @@
   & .keyline i:not(:first-child) { margin-left: 12px; }
   & .keyline b { margin-left: auto; font: 700 15px var(--mono); color: var(--on); }
   & .keyline .plus { background: #FFDE64; } & .keyline .less { background: #9682FF; }
-  & .keyline .k1 { background: var(--on); } & .keyline .k2 { background: var(--dim); } & .keyline .k3 { background: var(--az-marker); }
+  & .keyline .k0 { background: var(--vp-c-text-1); } & .keyline .k1 { background: var(--on); } & .keyline .k2 { background: var(--dim); } & .keyline .k3 { background: var(--az-marker); }
 
   /* 3.1 */
   & .pl .off { opacity: 0.22; }
@@ -246,9 +246,12 @@
   /* 5.5 */
   & .field { max-width: 380px; margin-inline: auto; border-radius: 10px; background: var(--cell); overflow: hidden; }
   & .field .yes { fill: var(--az-marker); } & .field .non { fill: #7F6BF0; }
+  & .pl .rung path { stroke: var(--az-orange); stroke-width: 1.2; opacity: 0.75; fill: none; } & .pl .rung.off, & .pl .hit.off { opacity: 0.12; } & .pl .hit circle { fill: var(--az-green); stroke: none; }
+  & .pl .sq.unit { fill: none; stroke: var(--vp-c-text-1); } & .pl .sq.many { fill: none; stroke: var(--az-orange); stroke-width: 1.8; }
+  & .pl .todot { stroke: var(--az-blue); stroke-width: 2; fill: none; } & .pl .todot.off { opacity: 0.1; }
   & .field .border { stroke: var(--vp-c-text-1); stroke-width: 2.4; }
   & .field .ripe { fill: var(--az-answer-bg); stroke: var(--az-answer-fg); } & .field .raw { fill: #7F6BF0; stroke: #FFF; }
-  & .field text { fill: var(--vp-c-text-1); } & .field rect { shape-rendering: crispEdges; }
+  & .field text { fill: var(--vp-c-text-1); paint-order: stroke; stroke: var(--cell); stroke-width: 4; stroke-linejoin: round; } & .field rect { shape-rendering: crispEdges; }
   & .field circle { stroke-width: 1; }
   & .field .miss { stroke: var(--az-bad-bd); stroke-width: 3; }
 
@@ -261,6 +264,9 @@
   & .bars u { display: block; height: 100%; background: var(--dim); }
   & .bars .best u { background: var(--az-marker); }
   & .bars code { font: 700 15px var(--mono); background: none; padding: 0; text-align: right; color: var(--vp-c-text-1); }
+  & .solo { width: 132px; margin: 0 auto 8px; } & .solo canvas { width: 100%; }
+  & .pl .slab { fill: var(--vp-c-text-1); fill-opacity: 0.12; stroke: var(--az-card); stroke-width: 1.5; } & .pl .slab.ban { fill: var(--az-marker); fill-opacity: 1; } & .pl .lab.dark { fill: #14120a; stroke: none; }
+  & .vs6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } & .vs6 figure { margin: 0; min-width: 0; } & .vs6 figcaption { margin: 4px 0 8px; font-size: 14px; color: var(--dim); } & .vs6 p { margin: 6px 0 0; font-size: 15px; line-height: 1.7; } & .vs6 b { font-weight: 700; } & .vs6 .seen { color: var(--az-marker); }
   & .wheel { position: relative; width: 100%; max-width: 360px; margin-inline: auto; aspect-ratio: 1; }
   & .wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   & .wheel circle { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-dasharray: 6 5; }

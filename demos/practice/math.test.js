@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { TASKS, TASKS2, TASKS3, TASKS4, bundle, passed, restore, solution, starter, why } from './math.js';
+import { TASKS, TASKS2, TASKS3, TASKS4, TASKS5, bundle, passed, restore, solution, starter, why } from './math.js';
 
 let run, run2, more;
 beforeAll(async () => {
@@ -24,7 +24,7 @@ beforeAll(async () => {
     return { ok: passed(r), oks: r.tests?.map((x) => x.ok), say: passed(r) ? '' : why(t, r), r };
   };
   more = (name, body) => {
-    const t = [...TASKS3, ...TASKS4].find((x) => x.name === name);
+    const t = [...TASKS3, ...TASKS4, ...TASKS5].find((x) => x.name === name);
     const r = JSON.parse(check(body.startsWith('def') ? body : starter(t) + body.split('; ').join('\n    '), name, JSON.stringify(t.tests)));
     return { ok: passed(r), say: passed(r) ? '' : why(t, r), r };
   };
@@ -78,7 +78,7 @@ it('奇怪的返回值不会把检查弄坏', () => {
   }
 });
 it('只测一层，会放过忘写 axis 的错', () => expect(run('center_rows', 'x - x.mean()').oks).toEqual([false, true]));
-it('存下来的是空代码，就还给开头那一行；写过的原样留着', () => [...TASKS, ...TASKS2, ...TASKS3, ...TASKS4].forEach((t) => { for (const blank of [undefined, '', ' \n  ']) expect(restore(t, blank)).toBe(starter(t)); expect(restore(t, 'x = 1')).toBe('x = 1'); }));
+it('存下来的是空代码，就还给开头那一行；写过的原样留着', () => [...TASKS, ...TASKS2, ...TASKS3, ...TASKS4, ...TASKS5].forEach((t) => { for (const blank of [undefined, '', ' \n  ']) expect(restore(t, blank)).toBe(starter(t)); expect(restore(t, 'x = 1')).toBe('x = 1'); }));
 it('复制走的是六个函数', () => expect(bundle(TASKS.map(solution)).match(/def /g).length).toBe(6));
 
 describe('2.8：softmax 和交叉熵', () => {
@@ -131,14 +131,17 @@ describe('2.8：softmax 和交叉熵', () => {
   it('合起来的文件带上 math', () => { const f = bundle(TASKS2.map(solution)); expect([f.match(/def /g).length, f.startsWith('import math\n\nimport numpy as np')]).toEqual([4, true]); });
 });
 
-describe('3.7、4.6', () => {
-  it('答案都能过', () => [...TASKS3, ...TASKS4].forEach((t) => expect([t.name, more(t.name, solution(t)).say, more(t.name, solution(t)).ok]).toEqual([t.name, '', true])));
+describe('3.7、4.6、5.7', () => {
+  it('答案都能过', () => [...TASKS3, ...TASKS4, ...TASKS5].forEach((t) => expect([t.name, more(t.name, solution(t)).say, more(t.name, solution(t)).ok]).toEqual([t.name, '', true])));
   it('别的正确写法也能过', () => {
     for (const [name, body] of [
       ['numerical_grad', 'I = np.eye(len(w)) * 1e-5; return np.array([(f(w + e) - f(w - e)) / 2e-5 for e in I])'],
       ['weight_grad', "return np.einsum('ij,ik->jk', P - Y, X) / len(X)"],
       ['log_likelihood', 'return np.log(p) * x.sum() + np.log(1 - p) * (1 - x).sum()'],
-      ['gaussian_mle', 'return np.array([np.mean(x), np.var(x)])']
+      ['gaussian_mle', 'return np.array([np.mean(x), np.var(x)])'],
+      ['add_bias', 'return np.column_stack([X, np.ones(len(X))])'],
+      ['gradient_descent', 'w = np.array(w0); a = [w := w - lr * grad(w) for _ in range(steps)]; return w'],
+      ['predict', 'return np.where(X @ w >= 0, 1, 0)']
     ]) expect([body, more(name, body).say]).toEqual([body, '']);
   });
   it.each([
@@ -150,10 +153,14 @@ describe('3.7、4.6', () => {
     ['best_p', 'return values[np.argmax(grid)]', ''],
     ['gaussian_mle', 'return np.array([x.mean(), x.std()])', 'μ 对了'],
     ['nll', 'return -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean()', '两头都要'],
+    ['add_bias', 'return np.hstack((X, np.ones(X.shape[0])))', ''],
+    ['standardize', 'return (X - X.mean(axis=1, keepdims=True)) / X.std(axis=1, keepdims=True)', ''],
     ['mse_grad', 'return X.T @ (X @ w - y) / len(X)', '掉下来一个 2'],
     ['mse_grad', 'return 2 * X.T @ (X @ w - y)', '忘了除以 n'],
     ['logistic_grad', 'p = 1 / (1 + np.exp(-(X @ w)))\n    return 2 / len(X) * X.T @ (p - y)', '不用乘 2'],
     ['logistic_grad', 'p = 1 / (1 + np.exp(-(X @ w)))\n    return X.T @ (y - p) / len(X)', '正负全反了'],
-    ['logistic_grad', 'return X.T @ (X @ w - y) / len(X)', '']
+    ['logistic_grad', 'return X.T @ (X @ w - y) / len(X)', ''],
+    ['gradient_descent', 'w = w0\n    for i in range(steps):\n        w -= lr * grad(w)\n    return w', '也被改了'],
+    ['predict', 'return (X @ w > 0).astype(int)', '']
   ])('写错的 %s：%s', (name, body, part) => { const got = more(name, body); expect([got.ok, got.say.length > 0]).toEqual([false, true]); expect(got.say).toContain(part); });
 });

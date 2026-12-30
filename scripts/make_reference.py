@@ -187,7 +187,7 @@ def given(x):
     return eval(x["py"], {"np": np}) if isinstance(x, dict) else np.array(x) if isinstance(x, list) else x
 
 
-for t in [t for name in ("softmax", "gradient", "likelihood") for t in json.loads((practice_dir / f"{name}.json").read_text(encoding="utf-8"))["tasks"]]:
+for t in [t for name in ("softmax", "gradient", "likelihood", "training") for t in json.loads((practice_dir / f"{name}.json").read_text(encoding="utf-8"))["tasks"]]:
     scope = {"np": np, "math": math}
     exec(f"def f({', '.join(t['args'])}):\n    " + "\n    ".join(t["answer"]), scope)
     outs = [np.asarray(scope["f"](*map(given, c["inputs"]))) for c in t["tests"] if "inputs" in c]

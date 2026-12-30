@@ -9,7 +9,9 @@ goals:
 prev:
   text: 4.5 Priors
   link: /en/04-5-prior
-next: false
+next:
+  text: Chapter 5 Training from scratch
+  link: /en/05-regression
 ---
 
 <p class="az-kicker">4.6</p>

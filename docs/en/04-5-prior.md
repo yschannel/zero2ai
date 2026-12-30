@@ -151,7 +151,7 @@ $\lambda = \frac{\sigma^2}{n\tau^2}$ has $n$ in the denominator, so more data me
 
 In real training neither σ nor τ is known, so people usually skip this formula and simply try out a value of λ.
 
-With many weights it becomes $\lambda \lVert w \rVert^2$, with the square of every weight added in. This is called **regularization**. Chapter 5 will show how a model with no restraint learns the answers by heart.
+With many weights it becomes $\lambda \lVert w \rVert^2$, with the square of every weight added in. This is called **regularization**. [5.6](/en/05-6-train) will show how a model with no restraint learns the answers by heart.
 
 A quick quiz:
 

@@ -4,6 +4,7 @@ import cases from './cases.json';
 import chapter2 from './softmax.json';
 import chapter3 from './gradient.json';
 import chapter4 from './likelihood.json';
+import chapter5 from './training.json';
 import want from './want.json';
 import { tr } from '../i18n/index.js';
 
@@ -17,7 +18,7 @@ const tidy = (t, x) => ({
 });
 export const TASKS = cases.tasks.map((t) => tidy(t, cases.x));
 export const TASKS2 = chapter2.tasks.map((t) => tidy(t));
-export const [TASKS3, TASKS4] = [chapter3, chapter4].map((c) => c.tasks.map((t) => tidy(t)));
+export const [TASKS3, TASKS4, TASKS5] = [chapter3, chapter4, chapter5].map((c) => c.tasks.map((t) => tidy(t)));
 /** 一行能写完的，return 已经写好；要写好几行的，从空行开始 */
 export const starter = (t) => `def ${t.name}(${t.args.join(', ')}):\n    ${t.oneLine ? 'return ' : ''}`;
 /** 存下来的代码要是空的，就当没写过，还给开头那一行 */
@@ -68,6 +69,7 @@ function closer(task, i, t) {
     if (task.name === 'logistic_grad' && times(2)) return tr`每一格都大了一倍。这里没有平方，不用乘 2。`;
   }
   if (task.name === 'gaussian_mle' && sized && Math.abs(a[0] - b[0]) < 1e-6) return tr`μ 对了，σ² 不对。除以的是 n，而且不要开方。`;
+  if (task.name === 'standardize' && nan) return tr`算出了 nan。看看是不是沿错了方向，有一层正好全一样。`;
   return null;
 }
 

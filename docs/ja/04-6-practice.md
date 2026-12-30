@@ -9,7 +9,9 @@ goals:
 prev:
   text: 4.5 事前分布
   link: /ja/04-5-prior
-next: false
+next:
+  text: 第5章 ゼロから訓練する
+  link: /ja/05-regression
 ---
 
 <p class="az-kicker">4.6</p>

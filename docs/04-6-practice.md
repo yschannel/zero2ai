@@ -9,7 +9,9 @@ goals:
 prev:
   text: 4.5 先验
   link: /04-5-prior
-next: false
+next:
+  text: 第 5 章 从零训练
+  link: /05-regression
 ---
 
 <p class="az-kicker">4.6</p>
