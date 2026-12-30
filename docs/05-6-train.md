@@ -76,11 +76,11 @@ $$L = -\ln\frac{1}{3} = \ln 3$$
 
 </Guess>
 
-不用等练完才考。每练几步，就停下来，用当时的权重考一次，记下损失：
+不用等练完才考。每练一步，都可以停下来，用当时的权重考一次，记下损失：
 
 ```python
 for step in range(300):
-    ...                        # 练：更新 W、b
+    ...  # 练：更新 W、b
     P = softmax_rows(X_test @ W.T + b)
     test_loss = cross_entropy(P, Y_test)
 ```
