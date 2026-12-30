@@ -58,4 +58,4 @@ I stumbled in several places when I explained it myself: I said the update subtr
 
 <Learned />
 
-That is the end of stage zero. You have a model trained from scratch, but each answer has only one picture of weights, so turn the banana on its side and it may not know it. What if we put a few more layers in between, so that it first learns to see edges and curves, and only then bananas? The gradient would have to pass through many layers, and deriving each by hand is too tiring. In the next stage we write a little engine that differentiates by itself.
+That is the end of stage 0. You have a model trained from scratch, but each answer has only one picture of weights, so turn the banana on its side and it may not know it. What if we put a few more layers in between, so that it first learns to see edges and curves, and only then bananas? The gradient would have to pass through many layers, and deriving each by hand is too tiring. In the next stage we write a little engine that differentiates by itself.
