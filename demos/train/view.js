@@ -83,7 +83,7 @@ function one(root) {
     $('iV').textContent = ONE.steps[i];
     $('top').innerHTML = `<svg class="pl fine" viewBox="0 0 320 172" role="img" aria-label="${tr`两个模型把概率分给香蕉、苹果、樱桃，黄色是香蕉`}">${now.map((p, k) => {
       const y = k * 86 + 14; let x = X0;
-      return `<text class="big" x="${X0}" y="${y}">${k ? tr`练了 240 张的` : tr`练了 6 张的`}</text>${word(k ? 'g' : 'p', X0 + L, y, 'end', tr`损失 ${(-Math.log(p[0])).toFixed(2)}`)}${p.map((v, j) => { const w = v * L, c = x + w / 2, show = w > 62; x += w; return `<rect class="slab ${j ? '' : 'ban'}" x="${(x - w).toFixed(1)}" y="${y + 10}" width="${w.toFixed(1)}" height="26"/>${show ? `<text class="lab ${j ? 'n' : 'dark'}" x="${c.toFixed(1)}" y="${y + 28}" text-anchor="middle">${tr(NAMES[j])} ${percent(v)}</text>` : ''}`; }).join('')}<text x="${X0}" y="${y + 52}">${tr`给香蕉 ${percent(p[0])}`}</text>`;
+      return `<text class="big" x="${X0}" y="${y}">${k ? tr`练了 240 张的` : tr`练了 6 张的`}</text>${word(k ? 'g' : 'p', X0 + L, y, 'end', tr`损失 ${(-Math.log(p[0])).toFixed(2)}`)}${p.map((v, j) => { const w = v * L, c = x + w / 2, say = `${tr(NAMES[j])} ${percent(v)}`, show = w > 10 + [...say].reduce((n, t) => n + (t > '\u2e80' ? 13 : 8), 0); x += w; return `<rect class="slab ${j ? '' : 'ban'}" x="${(x - w).toFixed(1)}" y="${y + 10}" width="${w.toFixed(1)}" height="26"/>${show ? `<text class="lab ${j ? 'n' : 'dark'}" x="${c.toFixed(1)}" y="${y + 28}" text-anchor="middle">${say}</text>` : ''}`; }).join('')}<text x="${X0}" y="${y + 52}">${tr`给香蕉 ${percent(p[0])}`}</text>`;
     }).join('')}</svg>`;
     $('note').textContent = !i ? tr`还没练，三个答案一样多。往右拖。` : i === 1 ? tr`才走一步，两个都偏向苹果。` : i < 4 ? tr`下面的改过来了，偏向香蕉。上面的还是偏向苹果。` : tr`两个都越练越肯定。上面的是越来越肯定它是苹果，所以损失越来越大。`;
   };
