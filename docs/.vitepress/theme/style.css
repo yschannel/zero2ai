@@ -214,7 +214,7 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-curve-dot.is-doing { width: 16px; height: 16px; border-color: var(--az-doing); background: var(--az-doing); }
 .az-curve-now { position: absolute; margin: -26px 0 0 28px; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; color: var(--az-doing); }
 .az-curve-plot path.is-me { stroke: var(--vp-c-text-1); }
-/* 代表读者进度的小香蕉，和 logo 同一个。三个表情：懵、笑、开心 */
+/* 代表读者进度的小香蕉。三个表情：懵、笑、开心 */
 .az-nana { display: inline-block; flex: none; width: 22px; height: 22px; background: center / contain no-repeat; }
 .az-nana.is-dizzy { background-image: url('/nana-dizzy.svg'); }
 .az-nana.is-smile { background-image: url('/nana-smile.svg'); }

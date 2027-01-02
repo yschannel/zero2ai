@@ -72,7 +72,7 @@ export default defineConfig({
   appearance: 'dark',
   lastUpdated: false,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}hitomi-icon.png` }],
     ['meta', { name: 'theme-color', content: '#0E1015' }]
   ],
   // 分享到社交平台时显示的标题、简介和图片。
@@ -119,8 +119,8 @@ export default defineConfig({
     }
   },
   themeConfig: {
-    // 小香蕉，和首页学习地图上的是同一个
-    logo: { src: '/nana-smile.svg', alt: '' },
+    // Hitomi，和标签页图标是同一张
+    logo: { src: '/hitomi-icon.png', alt: '' },
     langMenuLabel: '切换语言',
     siteTitle: '从一根香蕉学 AI 底层',
     // 目录的内容来自 theme/roadmap.js
