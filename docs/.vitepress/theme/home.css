@@ -66,8 +66,11 @@
 .hm-me p { margin: 12px 0 0; line-height: 1.75; color: var(--vp-c-text-2); }
 .hm-me .hm-who { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--vp-c-brand-1); }
 .hm-who img { width: 64px; height: 64px; }
-.hm-intro { flex: 1 1 280px; min-width: 0; }
-.hm-me .hm-quote { color: var(--vp-c-text-1); font-weight: 600; }
+/* 介绍的框是一根香蕉：三层皮描边，右上角是果柄，左下角是果尖 */
+.hm-intro { position: relative; flex: 1 1 280px; min-width: 0; box-sizing: border-box; margin: 19px 8px 8px; padding: 22px 24px 16px 26px; border: 2px solid var(--az-peel-lo); border-radius: 80px 6px; box-shadow: inset 0 0 0 3px var(--az-peel), inset 0 0 0 4px var(--az-peel-hi); }
+.hm-intro::before, .hm-intro::after { content: ''; position: absolute; background: var(--az-peel-end); transform: rotate(45deg); }
+.hm-intro::before { top: -16px; right: -8px; width: 13px; height: 24px; border-radius: 2px; }
+.hm-intro::after { bottom: -8px; left: -6px; width: 11px; height: 11px; border-radius: 2px; }
 .hm-me a { display: inline-block; margin-top: 8px; line-height: 44px; font-weight: 600; }
 @media (min-width: 960px) { .hm-about { grid-template-columns: 5fr 6fr; } }
 @media (prefers-reduced-motion: reduce) { .hm-banana, .hm-rise, .hm-peek, .hm-props > g { transition: none !important; } .hm-jelly, .hm-faces { animation: none !important; } }

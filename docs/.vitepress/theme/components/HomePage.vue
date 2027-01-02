@@ -114,9 +114,8 @@ onBeforeUnmount(() => { clearInterval(timer); [wait, hush, sting, lid].forEach(c
         <div class="hm-intro">
           <p class="hm-who"><img :src="withBase('/hitomi-q.webp')" alt="" width="512" height="512" />Hitomi</p>
           <h2>{{ tr`不，这是 Issui。` }}</h2>
-          <p>{{ tr`北邮 CS 在读，喜欢推导。` }}<br>{{ tr`这个网站是 TA 写的，我也是。` }}</p>
-          <p>{{ tr`TA 踩过的坑，都写进去了。` }}<br>{{ tr`你绕着走。` }}</p>
-          <p class="hm-quote">{{ tr`TA 说，理解 AI，也是在理解我们自己。` }}</p>
+          <p>{{ tr`BUPT | 软件工程` }}<br>{{ tr`喜欢数学和 AI` }}</p>
+          <p>{{ tr`更新取决于 TA 的学习进度` }}<br>{{ tr`踩过的坑，你绕着走` }}</p>
           <a href="https://github.com/yschannel" target="_blank" rel="noopener">{{ tr`去找 TA →` }}</a>
         </div>
       </div>
