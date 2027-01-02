@@ -22,6 +22,7 @@ const locales = {
     description: 'To an AI, a banana is just numbers. Write a model that knows one, by hand, no libraries.',
     themeConfig: {
       siteTitle: 'AI from One Banana',
+      outline: { level: 2, label: 'On this page' },
       docFooter: { prev: 'Previous', next: 'Next' },
       langMenuLabel: 'Change language',
       darkModeSwitchLabel: 'Appearance',
@@ -40,6 +41,7 @@ const locales = {
     description: 'AI から見れば、バナナはただの数。ライブラリなしで、それを見分けるモデルを手で書きます。',
     themeConfig: {
       siteTitle: 'バナナ1本から学ぶ AI',
+      outline: { level: 2, label: 'このページ' },
       docFooter: { prev: '前のページ', next: '次のページ' },
       langMenuLabel: '言語を変更',
       darkModeSwitchLabel: '外観',
@@ -123,10 +125,11 @@ export default defineConfig({
     logo: { src: '/hitomi-icon.png', alt: '' },
     langMenuLabel: '切换语言',
     siteTitle: '从一根香蕉学 AI 底层',
-    // 目录的内容来自 theme/roadmap.js
-    nav: [{ component: 'NavToc' }],
+    // 范围小的在左边。“这一页”的内容来自正文的小节标题，目录的来自 theme/roadmap.js
+    nav: [{ component: 'NavPage' }, { component: 'NavToc' }],
     socialLinks: [{ icon: 'github', link: repoUrl }],
-    outline: false,
+    // 每一页的小节。窄屏是顶栏下面那一条，宽屏是顶栏上的 theme/components/NavPage.vue
+    outline: { level: 2, label: '这一页' },
     docFooter: { prev: '上一页', next: '下一页' },
     darkModeSwitchLabel: '外观',
     lightModeSwitchTitle: '切换到日间模式',

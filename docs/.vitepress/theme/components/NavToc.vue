@@ -39,7 +39,7 @@ watch([open, path], () => { expanded.value = reading() })
           <small aria-hidden="true">{{ expanded[i] ? '▴' : '▾' }}</small>
         </button>
         <ul v-if="expanded[i]">
-          <li v-for="it in st.items" :key="it.title">
+          <li v-for="it in st.items" :key="it.title" :class="{ 'is-here': isHere(it) }">
             <component
               :is="canRead(it) ? 'a' : 'span'"
               class="az-toc-item"

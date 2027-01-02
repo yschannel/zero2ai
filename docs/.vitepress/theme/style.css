@@ -156,8 +156,13 @@
 .VPNavBarSearch:empty { display: none; }
 .az-toc-btn { height: var(--vp-nav-height); padding: 0 12px; background: none; border: 0; font-size: 14px; font-weight: 500; color: var(--vp-c-text-1); cursor: pointer; }
 .az-toc-btn:hover, .az-toc-btn[aria-expanded='true'] { color: var(--vp-c-brand-1); }
-.az-toc-panel { position: absolute; top: calc(100% - 6px); right: 0; width: 400px; max-height: calc(100vh - var(--vp-nav-height) - 16px); overflow-y: auto; white-space: normal; box-sizing: border-box; padding: 6px 20px; border: 1px solid var(--az-line-strong); border-radius: 12px; background: var(--vp-c-bg-elv); }
-.az-toc-stage + .az-toc-stage { border-top: 1px solid var(--az-line); }
+.az-toc-panel { position: absolute; top: calc(100% - 6px); right: 0; width: 400px; max-height: calc(100vh - var(--vp-nav-height) - 16px); overflow-y: auto; white-space: normal; box-sizing: border-box; padding: 10px; border: 1px solid var(--az-line-strong); border-radius: 12px; background: var(--vp-c-bg-elv); }
+/* 每个部分一个圆角框：阶段、章，还有“这一页”里的每一节 */
+.az-toc-stage, .az-toc-stage > ul > li { border: 1px solid var(--az-line-strong); border-radius: 10px; padding: 0 12px; }
+.az-toc-stage > ul > li { border-radius: 8px; }
+.az-toc-stage > ul > li.is-here, .az-toc-stage > ul > li:has(> a:hover) { border-color: var(--vp-c-brand-1); }
+.az-toc-stage > ul > li > .az-toc-item { margin: 0 -12px; padding: 0 12px; } /* 整个框都能点 */
+.az-toc-stage + .az-toc-stage { margin-top: 8px; }
 .az-toc-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0; background: none; border: 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: left; color: var(--vp-c-text-1); cursor: pointer; }
 .az-toc-head.is-todo { font-weight: 500; color: var(--vp-c-text-2); }
 .az-toc-head:hover { color: var(--vp-c-brand-1); }
@@ -165,26 +170,33 @@
 .az-toc-head span { flex: 1; }
 .az-toc small { flex: none; font-size: 13px; font-weight: 500; color: var(--vp-c-text-2); }
 .az-toc small.is-here, .is-here small { color: var(--vp-c-brand-1); }
-.az-toc ul { list-style: none; margin: 0; padding: 0 0 10px 21px; }
+.az-toc ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0 0 12px; }
 .az-toc-item { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 1.5; color: var(--vp-c-text-2); }
 a.az-toc-item { font-weight: 700; color: var(--vp-c-text-1); }
 a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-toc-tag { flex: none; }
 .az-toc-title { flex: 1; min-width: 0; }
-/* 手机上：面板占满屏幕宽度，顶栏的三个按钮挨紧，更窄时只留香蕉、不写站名 */
+/* 手机上：面板占满屏幕宽度，顶栏的三个按钮挨紧，左边只留头像；站名藏起来，读屏软件还念得到 */
 @media (max-width: 767px) {
   .az-toc-panel { position: fixed; top: calc(var(--vp-nav-height) - 1px); left: 12px; right: 12px; width: auto; max-height: calc(100dvh - var(--vp-nav-height) - 16px); overscroll-behavior: contain; }
   .VPNavBar .content-body { column-gap: 0; }
-  .VPNavBar .VPNavBarTitle .title { font-size: 15px; }
+  .VPNavBar .VPNavBarTitle .title > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .az-toc-btn { padding: 0 6px; }
 }
-@media (max-width: 354px) { .VPNavBarTitle .title > span { display: none; } }
-@media (max-width: 384px) { :lang(en) .VPNavBarTitle .title > span { display: none; } }
 
 /* 正在读的那一章的小节 */
-.az-toc .az-toc-subs { margin-left: 4px; padding: 0 0 6px 17px; border-left: 1px solid var(--az-line-strong); }
+.az-toc .az-toc-subs { gap: 0; margin: 0 0 12px 4px; padding: 0 0 0 17px; border-left: 1px solid var(--az-line-strong); }
 .az-toc-subs .az-toc-item { font-weight: 500; }
 .az-toc-subs .az-toc-tag { min-width: 1.8em; font-family: var(--vp-font-family-mono); }
+
+/* 这一页的小节，窄屏时是顶栏下面那一条（VitePress 自带的，改得和 NavPage.vue 的面板一样） */
+.VPLocalNav .VPLocalNavOutlineDropdown button { font-size: 14px; }
+.VPLocalNavOutlineDropdown .outline-link, .VPLocalNavOutlineDropdown .top-link { padding: 0 12px; border: 1px solid var(--az-line-strong); border-radius: 8px; font-size: 15px; line-height: 44px; }
+.VPLocalNavOutlineDropdown .outline-link { color: var(--vp-c-text-1); }
+.VPLocalNavOutlineDropdown .VPDocOutlineItem { display: grid; gap: 8px; padding: 0; }
+.VPLocalNavOutlineDropdown .items { gap: 8px; padding: 10px; border-color: var(--az-line-strong); border-radius: 12px; background: var(--vp-c-bg-elv); box-shadow: none; }
+.VPLocalNavOutlineDropdown .items > div { padding: 0; background: none; }
+@media (min-width: 960px) { .VPLocalNav { display: none; } }
 
 /* 往回翻以后，底下那个“回到刚才的位置” */
 .az-back { position: fixed; z-index: 15; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; border-radius: 24px; background: #5B47C8; color: #FFFFFF; box-shadow: 0 2px 12px rgb(0 0 0 / 0.35); }
@@ -276,6 +288,11 @@ a.az-toc-item:hover, .az-toc-item.is-here { color: var(--vp-c-brand-1); }
 .az-chapter .vp-doc h2 + .az-kicker,
 .az-chapter .vp-doc .az-kicker + h2 { margin-top: 6px; }
 .az-chapter .vp-doc .az-kicker { margin-top: 56px; font-size: 13px; line-height: 1.6; }
+/* 窄屏时，正文紧跟在“这一页”那一条下面：页面开头的编号不用再和上一段拉开 */
+@media (max-width: 959px) {
+  .az-chapter .VPDoc { padding-top: 24px; }
+  .az-chapter .vp-doc > div > .az-kicker:first-child { margin-top: 0; }
+}
 .az-lede { font-size: clamp(17px, 4.5vw, 19px) !important; color: var(--vp-c-text-2); }
 
 /* shape 徽章 */
